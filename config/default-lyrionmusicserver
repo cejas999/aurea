@@ -1,3 +1,4 @@
 # AUREA optimized Lyrion Music Server options (LMS 9.1.1+)
+# Note: Do NOT pass --nodebuglog alone — LMS 9.1.1 Queries.pm:1010/1378 crashes artistsQuery() if DEBUGLOG=0 while INFOLOG=1.
 SLIMUSER=squeezeboxserver
-SLIMOPTIONS="--quiet --nosb1slimp3sync --nodebuglog"
+SLIMOPTIONS="--quiet --nosb1slimp3sync"

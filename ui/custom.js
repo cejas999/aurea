@@ -616,8 +616,9 @@
 
   function syncMaterialLibrary(id, name) {
     try {
+      var target = id ? String(id) : (typeof LMS_DEFAULT_LIBRARY !== "undefined" ? LMS_DEFAULT_LIBRARY : "-1");
       if (typeof store !== "undefined" && store.commit) {
-        store.commit("setLibrary", id ? id : null);
+        store.commit("setLibrary", target);
       }
       if (typeof bus !== "undefined") {
         bus.$emit("libraryChanged");
@@ -843,6 +844,17 @@
         wrap.style.display = "none";
         return;
       }
+      // Keep Material Skin's Vuex library state synchronized with server's active library
+      try {
+        var desired = d.active_library_id ? String(d.active_library_id) : (typeof LMS_DEFAULT_LIBRARY !== "undefined" ? LMS_DEFAULT_LIBRARY : "-1");
+        if (typeof store !== "undefined" && store.state && store.commit) {
+          var cur = store.state.library ? String(store.state.library) : "-1";
+          if (cur === "0") cur = "-1";
+          if (cur !== desired) {
+            store.commit("setLibrary", desired);
+          }
+        }
+      } catch (e) {}
       if (libsPainted && wrap.children.length === d.libraries.length) {
         updateLibPillActive();
         return;
@@ -876,7 +888,6 @@
     };
     if (cachedLibs) {
       paint(cachedLibs);
-      return;
     }
     fetch("/signal/api/library").then(function (r) { return r.json(); }).then(function (d) {
       cachedLibs = d;
