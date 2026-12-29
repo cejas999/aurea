@@ -254,7 +254,7 @@ grep -q "Ignoring invalid user.getArl response" "${MNT}/var/lib/squeezeboxserver
 grep -q "quality: LOSSLESS" "${MNT}/var/lib/squeezeboxserver/prefs/plugin/deezer.prefs" || { echo "ERROR: Deezer quality not LOSSLESS!"; exit 1; }
 grep -q "DontStopTheMusic: enabled" "${MNT}/var/lib/squeezeboxserver/prefs/plugin/state.prefs" || { echo "ERROR: DontStopTheMusic not enabled!"; exit 1; }
 grep -q -- "--nosb1slimp3sync" "${MNT}/etc/default/lyrionmusicserver" || { echo "ERROR: LMS tuning flags missing!"; exit 1; }
-! grep -q -- "--nodebuglog" "${MNT}/etc/default/lyrionmusicserver" || { echo "ERROR: --nodebuglog breaks LMS 9.1.1 artistsQuery!"; exit 1; }
+! grep -v '^#' "${MNT}/etc/default/lyrionmusicserver" | grep -q -- "--nodebuglog" || { echo "ERROR: --nodebuglog breaks LMS 9.1.1 artistsQuery!"; exit 1; }
 [ -f "${MNT}/etc/aurea-version" ] || { echo "ERROR: /etc/aurea-version missing!"; exit 1; }
 grep -q "upgrade-aurea" "${MNT}/usr/local/bin/hifi-updates.sh" || { echo "ERROR: OTA updater missing in hifi-updates.sh!"; exit 1; }
 grep -q "enable_rate_adjust: true" "${MNT}/etc/camilladsp/configs/stereo_default_44k.yml" || { echo "ERROR: clock sync missing in stereo_default_44k.yml!"; exit 1; }
