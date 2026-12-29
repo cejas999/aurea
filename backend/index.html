@@ -1664,7 +1664,7 @@ function renderUpdates(data) {
       <div class="row" style="justify-content:space-between">
         <div>
           <div class="item-main">AUREA Reference OS (OTA) ${aurea.update_available ? `<span class="pill gold">v${esc(aurea.latest)} disponible</span>` : '<span class="pill ok">AL DÍA</span>'}</div>
-          <div class="item-sub">${aurea.error ? esc(aurea.error) : `Instalada: v${esc(aurea.installed || '1.4.0')} · Última oficial: v${esc(aurea.latest || aurea.installed || '1.4.0')} · Actualiza interfaz, panel y scripts sin tocar tus ajustes ni tu música.`}</div>
+          <div class="item-sub">${aurea.error ? esc(aurea.error) : `Instalada: v${esc(aurea.installed || '1.4.3')} · Última oficial: v${esc(aurea.latest || aurea.installed || '1.4.3')} · Actualiza interfaz, panel y scripts sin tocar tus ajustes ni tu música.`}${aurea.update_available && aurea.notes ? `<div style="margin-top:4px;color:var(--accent);font-weight:600">✦ ${esc(aurea.notes)}</div>` : ''}</div>
         </div>
         ${aurea.update_available && !job.running ? `<button class="btn small primary" onclick="installUpdate('aurea')">Actualizar AUREA</button>` : ''}
       </div>
