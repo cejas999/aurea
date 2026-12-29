@@ -291,3 +291,32 @@ img.np-image,
 .v-text-field input {
   color: #ffffff !important;
 }
+
+/* Mobile Mi Música readable category grid labels (zero mid-word clipping on 390px) */
+@media (max-width: 480px) {
+  #browse-view.aurea-mymusic-active .icon-only .image-grid-item {
+    width: 116px !important;
+    height: 146px !important;
+    padding: 4px 2px 0 2px !important;
+  }
+  #browse-view.aurea-mymusic-active .icon-only .image-grid-item-icon {
+    width: 112px !important;
+    height: 82px !important;
+    margin: 0 auto !important;
+  }
+  #browse-view.aurea-mymusic-active .icon-only .image-grid-text {
+    width: 112px !important;
+    white-space: normal !important;
+    line-height: 1.2 !important;
+    font-size: 12px !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+    margin-top: 2px !important;
+  }
+  #browse-view.aurea-mymusic-active .icon-only .image-grid-btn {
+    bottom: 2px !important;
+    right: -6px !important;
+  }
+}

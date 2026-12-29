@@ -103,7 +103,7 @@
       "#aurea-mm-search{display:none;order:3;align-items:center;justify-content:center;width:32px;height:32px;margin:0 2px;border-radius:50%;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.04);color:#e7ecf4;cursor:pointer;flex-shrink:0;}",
       "#aurea-mm-search:hover{border-color:var(--aurea-accent,#e5c07b);color:var(--aurea-accent,#e5c07b);background:rgba(var(--aurea-accent-rgb,229,192,123),0.14);}",
       "#browse-view .subtoolbar.aurea-mymusic-bar #aurea-mm-search{display:inline-flex!important;}",
-      "body.aurea-in-mymusic #aurea-search-pill{display:none!important;}",
+      "body.aurea-in-mymusic #aurea-search-pill,body.aurea-in-search #aurea-search-pill{display:none!important;}",
       "#browse-view .subtoolbar.aurea-mymusic-bar .browse-commands{flex:0 0 auto!important;margin-left:2px!important;order:4!important;}",
       "#browse-view .subtoolbar.aurea-mymusic-bar .browse-commands tr{display:inline-flex;align-items:center;gap:0;}",
       "#browse-view .subtoolbar.aurea-mymusic-bar .spacer{order:5!important;flex:1 1 auto!important;min-width:0!important;}",
@@ -123,7 +123,7 @@
       "#browse-view{position:relative!important;overflow:hidden!important;height:calc(100vh - var(--main-toolbar-height,50px) - var(--bottom-toolbar-height,72px))!important;}",
       "#aurea-home-stage{display:none;position:absolute;top:var(--sub-toolbar-height,44px);left:0;right:0;bottom:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#0b0d12;padding:16px 18px 28px;color:#f4f6fa;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;box-sizing:border-box;z-index:0;}",
       "#browse-view.aurea-home-active #aurea-home-stage{display:block;}",
-      "#app.np-full #aurea-home-stage,.hide-splitter #aurea-home-stage{display:none!important;}",
+      "#app.np-full #aurea-home-stage,.hide-splitter #aurea-home-stage,body.aurea-np-open #aurea-home-stage{display:none!important;}",
       ".ahs-hero{display:flex;align-items:center;gap:18px;padding:16px 18px;border-radius:15px;background:linear-gradient(135deg,rgba(var(--aurea-accent-rgb,229,192,123),0.12),rgba(17,21,30,0.96) 58%);border:1px solid rgba(var(--aurea-accent-rgb,229,192,123),0.26);margin-bottom:16px;}",
       ".ahs-hero-art{width:104px;height:104px;border-radius:10px;object-fit:cover;flex-shrink:0;background:#161b26;box-shadow:0 10px 26px rgba(0,0,0,0.55);}",
       ".ahs-hero-info{min-width:0;flex:1;}",
@@ -151,8 +151,22 @@
       ".ahs-card-s{font-size:.72rem;color:#8e9ab0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px;}",
       "@media (max-width:1100px){.ahs-grid{grid-template-columns:repeat(4,1fr);}}",
       "@media (max-width:600px){",
-      "  #browse-view.aurea-home-active #aurea-home-stage{position:fixed!important;top:calc(var(--main-toolbar-height,48px) + var(--sub-toolbar-height,48px))!important;left:0!important;right:0!important;bottom:calc(var(--bottom-toolbar-height,0px) + var(--mobile-npbar-height,60px))!important;width:100vw!important;height:auto!important;z-index:2!important;padding:14px 12px 78px!important;}",
+      "  body:not(.aurea-np-open) .no-navbar{--bottom-toolbar-height:calc(var(--bottom-pad,0px) + 56px)!important;}",
+      "  #aurea-home-pill{display:none!important;}",
+      "  #browse-view.aurea-home-active #aurea-home-stage{position:fixed!important;top:calc(var(--main-toolbar-height,48px) + var(--sub-toolbar-height,48px))!important;left:0!important;right:0!important;bottom:calc(var(--bottom-toolbar-height,56px) + var(--mobile-npbar-height,60px))!important;width:100vw!important;height:auto!important;z-index:2!important;padding:14px 12px 24px!important;}",
       "  .ahs-grid{grid-template-columns:repeat(2,1fr)!important;gap:10px!important;}",
+      "  /* 2-row Mi Musica subtoolbar so every control fits within 390px without clipping */",
+      "  #browse-view.aurea-mymusic-active{--sub-toolbar-height:92px!important;}",
+      "  #browse-view .subtoolbar.aurea-mymusic-bar{height:92px!important;min-height:92px!important;}",
+      "  #browse-view .subtoolbar.aurea-mymusic-bar > .layout{flex-wrap:wrap!important;align-content:flex-start!important;padding:2px 2px 6px!important;row-gap:4px!important;overflow:visible!important;height:92px!important;}",
+      "  #browse-view .subtoolbar.aurea-mymusic-bar #back-button{order:0!important;flex-shrink:0!important;height:40px!important;margin:0!important;}",
+      "  #browse-view .subtoolbar.aurea-mymusic-bar .browse-title{order:1!important;flex:1 1 auto!important;max-width:none!important;margin-right:4px!important;height:40px!important;display:flex!important;align-items:center!important;}",
+      "  #browse-view .subtoolbar.aurea-mymusic-bar .subtoolbar-title,#browse-view .subtoolbar.aurea-mymusic-bar .subtoolbar-title-single{height:40px!important;line-height:40px!important;margin-top:0!important;}",
+      "  #browse-view .subtoolbar.aurea-mymusic-bar #aurea-mm-search{order:2!important;width:38px!important;height:38px!important;margin:0 2px!important;}",
+      "  #browse-view .subtoolbar.aurea-mymusic-bar .browse-commands{order:3!important;margin-left:0!important;flex-shrink:0!important;height:40px!important;display:flex!important;align-items:center!important;}",
+      "  #browse-view .subtoolbar.aurea-mymusic-bar .spacer{display:none!important;}",
+      "  #browse-view .subtoolbar.aurea-mymusic-bar #aurea-mm-libs{order:10!important;flex:1 0 100%!important;width:100%!important;margin:0!important;padding:3px!important;justify-content:space-between!important;}",
+      "  #browse-view .subtoolbar.aurea-mymusic-bar #aurea-mm-libs .amm-btn{flex:1 1 0!important;text-align:center!important;padding:6px 6px!important;font-size:12.5px!important;min-height:32px!important;}",
       "}",
       "@media (max-width:680px){",
       "  #aurea-home-stage{padding:14px 12px 78px;}",
@@ -209,20 +223,33 @@
       ".apm-btn.audio-restart{background:rgba(var(--aurea-accent-rgb,229,192,123),0.14)!important;border-color:rgba(var(--aurea-accent-rgb,229,192,123),0.5)!important;color:var(--aurea-accent,#e5c07b)!important;}",
       ".apm-btn.audio-restart:hover{background:rgba(var(--aurea-accent-rgb,229,192,123),0.24)!important;}",
 
+      /* One-handed Mobile Bottom Navigation Bar (hidden on desktop/tablet, hidden during Now Playing & Settings) */
+      "#aurea-mob-nav{display:none;}",
+      "@media (max-width:600px){",
+      "  #aurea-mob-nav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;height:calc(var(--bottom-pad,0px) + 56px);padding-bottom:var(--bottom-pad,0px);z-index:950;background:#0b0e14;border-top:1px solid rgba(255,255,255,0.1);box-shadow:0 -4px 18px rgba(0,0,0,0.45);font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}",
+      "  body.aurea-np-open #aurea-mob-nav,body.aurea-overlay-open #aurea-mob-nav{display:none!important;}",
+      "  .amn-btn{border:none;background:transparent;color:#8c98ae;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;cursor:pointer;padding:4px 2px;min-height:52px;transition:color .12s ease;-webkit-tap-highlight-color:transparent;}",
+      "  .amn-btn svg{width:20px;height:20px;}",
+      "  .amn-btn.is-active{color:var(--aurea-accent,#e5c07b);}",
+      "  .amn-btn.is-active svg{color:var(--aurea-accent,#e5c07b);}",
+      "}",
+
       /* Tablet responsiveness */
       "@media (max-width:960px){",
       "  #aurea-signal-pill .stxt-long{display:none;}",
       "  #aurea-brand-btn{padding:0 10px 0 8px;letter-spacing:1.6px;}",
       "}",
-      /* Phone responsiveness */
+      /* Phone responsiveness & touch targets */
       "@media (max-width:680px){",
       "  #aurea-home-pill span{display:none;}",
-      "  #aurea-home-pill{padding:0 8px;margin-left:4px;height:30px;}",
-      "  #aurea-signal-pill{padding:0 8px;margin-right:4px;height:28px;font-size:10.5px;}",
-      "  #aurea-brand-btn{height:32px;padding:0 9px 0 7px;gap:6px;}",
-      "  #aurea-brand-btn span{letter-spacing:1.3px;font-size:11px;}",
-      "  #aurea-brand-btn img{width:16px;height:16px;}",
-      "  .ad-item{min-height:44px;font-size:14.5px;padding:10px 14px;}",
+      "  #aurea-home-pill{padding:0 10px;margin-left:4px;height:36px;}",
+      "  #aurea-signal-pill{padding:0 10px;margin-right:4px;height:36px;font-size:11px;}",
+      "  #aurea-search-pill{width:38px;height:38px;margin-right:2px;}",
+      "  #aurea-brand-btn{height:38px;padding:0 11px 0 9px;gap:7px;}",
+      "  #aurea-brand-btn span{letter-spacing:1.4px;font-size:11.5px;}",
+      "  #aurea-brand-btn img{width:17px;height:17px;}",
+      "  .ad-close,.alb-close{width:40px;height:40px;}",
+      "  .ad-item{min-height:46px;font-size:14.5px;padding:10px 14px;}",
       "}"
     ].join("\n");
     document.head.appendChild(st);
@@ -340,6 +367,52 @@
     pm.onclick = function (e) { if (e.target === pm) pm.classList.remove("open"); };
     document.body.appendChild(pm);
 
+    var mobNav = document.createElement("nav");
+    mobNav.id = "aurea-mob-nav";
+    mobNav.setAttribute("aria-label", "Navegación móvil AUREA");
+    mobNav.innerHTML = [
+      '<button type="button" class="amn-btn is-active" data-mnav="home">',
+      '  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>',
+      '  <span>Inicio</span>',
+      '</button>',
+      '<button type="button" class="amn-btn" data-mnav="music">',
+      '  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+      '  <span>Mi Música</span>',
+      '</button>',
+      '<button type="button" class="amn-btn" data-mnav="deezer">',
+      '  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="16" x2="4" y2="12"/><line x1="8" y1="18" x2="8" y2="8"/><line x1="12" y1="18" x2="12" y2="6"/><line x1="16" y1="18" x2="16" y2="10"/><line x1="20" y1="16" x2="20" y2="12"/></svg>',
+      '  <span>Deezer</span>',
+      '</button>',
+      '<button type="button" class="amn-btn" data-mnav="menu">',
+      '  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>',
+      '  <span>Menú</span>',
+      '</button>'
+    ].join("\n");
+    mobNav.querySelectorAll(".amn-btn").forEach(function (btn) {
+      btn.onclick = function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var k = btn.getAttribute("data-mnav");
+        if (k === "menu") {
+          openDrawer();
+          return;
+        }
+        closeOverlay();
+        closeDrawer();
+        highlightMobNav(k);
+        if (k === "home") {
+          goHomeBrowse();
+        } else if (k === "music") {
+          highlightDrawerNav("music");
+          openBrowseShortcut("top:/mm");
+        } else if (k === "deezer") {
+          highlightDrawerNav("deezer");
+          openDeezerDirect();
+        }
+      };
+    });
+    document.body.appendChild(mobNav);
+
     document.getElementById("ad-close-btn").onclick = closeDrawer;
     document.getElementById("alb-close-btn").onclick = closeOverlay;
     drawer.querySelectorAll(".ad-item").forEach(function (btn) {
@@ -435,6 +508,12 @@
     });
   }
 
+  function highlightMobNav(key) {
+    document.querySelectorAll("#aurea-mob-nav .amn-btn").forEach(function (el) {
+      el.classList.toggle("is-active", el.getAttribute("data-mnav") === key);
+    });
+  }
+
   function openDrawer() {
     state.drawerOpen = true;
     document.getElementById("aurea-drawer").classList.add("open");
@@ -481,6 +560,7 @@
       }
     }
     ov.classList.add("open");
+    document.body.classList.add("aurea-overlay-open");
   }
 
   function openExternalOverlay(navKey, titleText, url) {
@@ -495,12 +575,14 @@
     ov.classList.add("mode-bar");
     fr.setAttribute("src", url);
     ov.classList.add("open");
+    document.body.classList.add("aurea-overlay-open");
   }
 
   function closeOverlay() {
     state.overlayOpen = false;
     var ov = document.getElementById("aurea-overlay");
     if (ov) ov.classList.remove("open");
+    document.body.classList.remove("aurea-overlay-open");
   }
 
   function openBrowseShortcut(targetId, fallbackId) {
@@ -803,20 +885,41 @@
   }
 
   function syncMyMusicToolbarLayout() {
+    var isNp = false;
+    try {
+      if (typeof store !== "undefined" && store.state && store.state.page === "now-playing") {
+        isNp = true;
+      } else {
+        var npEl = document.getElementById("np-page");
+        if (npEl) {
+          var cs = window.getComputedStyle(npEl);
+          isNp = cs.display !== "none" && cs.visibility !== "hidden" && npEl.getBoundingClientRect().height > 100;
+        }
+      }
+    } catch (e) {}
+    document.body.classList.toggle("aurea-np-open", isNp);
+
     var bv = document.getElementById("browse-view");
     var sub = document.querySelector("#browse-view .subtoolbar");
     if (!bv || !sub) return;
     var titleEl = sub.querySelector(".subtoolbar-title");
     var txt = titleEl ? (titleEl.textContent || "").trim().toLowerCase() : "";
     var hasBackBtn = !!sub.querySelector("#back-button, #close-search-button");
-    var stateKey = (hasBackBtn ? "1:" : "0:") + txt;
+    var isSearch = !!sub.querySelector("#close-search-button") || txt === "buscar" || txt === "search";
+    var stateKey = (hasBackBtn ? "1:" : "0:") + (isSearch ? "s:" : "n:") + txt;
     if (stateKey === lastSubTitle) return;
     lastSubTitle = stateKey;
     var isMyMusic = hasBackBtn && (txt === "mi música" || txt === "mi musica" || txt === "my music");
     var isHome = !hasBackBtn && (txt === "inicio" || txt === "home");
+    var isDeezer = hasBackBtn && txt.indexOf("deezer") !== -1;
     sub.classList.toggle("aurea-mymusic-bar", isMyMusic);
+    bv.classList.toggle("aurea-mymusic-active", isMyMusic);
     bv.classList.toggle("aurea-home-active", isHome);
     document.body.classList.toggle("aurea-in-mymusic", isMyMusic);
+    document.body.classList.toggle("aurea-in-search", isSearch);
+    if (isHome) highlightMobNav("home");
+    else if (isMyMusic) highlightMobNav("music");
+    else if (isDeezer) highlightMobNav("deezer");
     if (isMyMusic) renderMyMusicLibPills(sub);
     if (isHome) renderHomeStage(false);
   }
@@ -858,8 +961,8 @@
     });
 
     var ccss = document.getElementById("customcss");
-    if (ccss && ccss.href && ccss.href.indexOf("v=aurea14") === -1) {
-      ccss.href = ccss.href.split("?")[0] + "?v=aurea14";
+    if (ccss && ccss.href && ccss.href.indexOf("v=aurea15") === -1) {
+      ccss.href = ccss.href.split("?")[0] + "?v=aurea15";
     }
 
     var tries = 0;
