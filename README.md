@@ -144,9 +144,9 @@ Optimizaciones adicionales incluidas:
 
 ## 🚀 Instalación rápida en 3 pasos
 
-1. **Descarga la imagen** desde [Releases → `v1.3`](https://github.com/cejas999/aurea/releases/tag/v1.3):
-   - `AUREA-v1.3-x86_64.img.xz` (**585 MB** comprimida · `2.77 GiB` sin comprimir)
-   - SHA-256: `995087d5dc8124cd5ac9b54afd753ce987e601eeb3ef449792c22440cf44b038`
+1. **Descarga la imagen** desde [Releases → `v1.3.1`](https://github.com/cejas999/aurea/releases/tag/v1.3.1):
+   - `AUREA-v1.3.1-x86_64.img.xz` (**583 MB** comprimida · `2.77 GiB` sin comprimir)
+   - SHA-256: `838abfcdfdadff7259f7cd528257e58bfd344acc056810828fa95bfd25f0bd13`
 2. **Grábala en una memoria USB (≥ 8 GB)** directamente *(sin descomprimir)* con **BalenaEtcher** o **Rufus**.
 3. **Arranca el PC destino desde la USB**:
    - Verás la pantalla silenciosa **`AUREA OS`** con barra de progreso en vivo.
