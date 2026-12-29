@@ -868,6 +868,13 @@
       }
     }, 1200);
 
+    // First-Run Setup Wizard redirect (only on brand-new installations where completed === false)
+    fetch("/signal/api/setup").then(function (r) { return r.json(); }).then(function (d) {
+      if (d && d.ok && d.completed === false && window.location.pathname.indexOf("/signal/setup") === -1) {
+        window.location.href = "/signal/setup";
+      }
+    }).catch(function () {});
+
     setInterval(pollAureaStatus, 6000);
   }
 

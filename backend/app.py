@@ -29,6 +29,7 @@ WIFI_HELPER = "/usr/local/bin/hifi-wifi.sh"
 DISKS_HELPER = "/usr/local/bin/hifi-disks.sh"
 UPDATES_HELPER = "/usr/local/bin/hifi-updates.sh"
 CLEANUP_HELPER = "/usr/local/bin/hifi-cleanup.sh"
+SETUP_HELPER = "/usr/local/sbin/aurea-setup.sh"
 INSTALL_HELPER = "/usr/local/sbin/aurea-install-disk.sh"
 
 
@@ -1321,6 +1322,33 @@ async def api_action(request):
     return web.json_response({"ok": False, "error": "Acción no válida"}, status=400)
 
 
+async def api_setup_status(request):
+    try:
+        rc, out, err = await asyncio.to_thread(run_helper, SETUP_HELPER, "status", timeout=10)
+        if rc != 0:
+            return web.json_response({"ok": False, "error": err or out or "Error consultando setup"}, status=500)
+        return web.json_response(json.loads(out))
+    except Exception as e:
+        return web.json_response({"ok": False, "error": str(e)}, status=500)
+
+
+async def api_setup_apply(request):
+    body = await request.json()
+    try:
+        rc, out, err = await asyncio.to_thread(
+            run_helper, SETUP_HELPER, "apply", stdin_text=json.dumps(body), timeout=25
+        )
+        if rc != 0:
+            return web.json_response({"ok": False, "error": err or out or "Error aplicando setup"}, status=500)
+        return web.json_response(json.loads(out))
+    except Exception as e:
+        return web.json_response({"ok": False, "error": str(e)}, status=500)
+
+
+async def setup_page(request):
+    return web.FileResponse("/opt/hifi-signal/setup.html")
+
+
 async def index(request):
     return web.FileResponse("/opt/hifi-signal/index.html")
 
@@ -1336,6 +1364,9 @@ app.router.add_get("/", index)
 app.router.add_get("/signal", index)
 app.router.add_get("/signal/", index)
 app.router.add_get("/signal/aurea-icon.svg", aurea_icon)
+app.router.add_get("/signal/setup", setup_page)
+app.router.add_get("/signal/api/setup", api_setup_status)
+app.router.add_post("/signal/api/setup/apply", api_setup_apply)
 app.router.add_get("/signal/api/status", api_status)
 app.router.add_post("/signal/api/config", api_select_config)
 app.router.add_post("/signal/api/dac", api_select_dac)

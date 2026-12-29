@@ -31,6 +31,7 @@ config/       ALSA Loopback estricto, Nginx, Samba, sysctl, limits, modprobe, ud
 
 ## Versiones
 
-- **`v1.2.1`** — Imagen maestra actual (`583 MB` comprimida, `2.77 GiB` sin comprimir), perfil adaptativo low-RAM/ZRAM, parche anti-corrupción ARL de Deezer (`LOSSLESS` 16/44.1), y `NetworkManager-wait-online` tolerante a arranque sin red (`SuccessExitStatus=1`).
+- **`v1.3`** — Pantalla de carga silenciosa **AUREA OS** en `tty1` con barra de progreso en vivo e instalador interactivo (`ENTER` en USB Live), **Asistente Web de Configuración Inicial** (4 pasos: idioma, zona horaria, nombre del equipo `.local`, red Wi-Fi y DAC/Deezer), GRUB silencioso y `NetworkManager-wait-online` sin errores en arranque sin red (`SuccessExitStatus=1`).
+- **`v1.2.1`** — Perfil adaptativo low-RAM/ZRAM, parche anti-corrupción ARL de Deezer (`LOSSLESS` 16/44.1), limpieza del sistema + SSD TRIM y UI AUREA v1.2.
 
 > **Nota de seguridad:** Este repositorio contiene únicamente código fuente, scripts y plantillas limpias. No incluye tokens ARL de Deezer, credenciales Wi-Fi, bases de datos personales ni llaves SSH.

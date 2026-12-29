@@ -181,7 +181,7 @@ PY
 chown squeezeboxserver:nogroup "${MNT}/var/lib/squeezeboxserver/prefs/server.prefs"
 
 # Reset CamillaDSP active config to generic stereo_default_44k.yml (hw:0,0 -> auto-DAC adapts on boot)
-rm -f "${MNT}/etc/camilladsp/aurea_ui.json"
+rm -f "${MNT}/etc/camilladsp/aurea_ui.json" "${MNT}/etc/aurea-setup.json"
 cat > "${MNT}/etc/camilladsp/dac_profiles.yml" <<'EOF'
 by_card:
   DAC8PRO: okto_8ch_44k.yml
@@ -246,6 +246,9 @@ grep -q "usbcore.autosuspend=-1" "${MNT}/boot/grub/grub.cfg" || { echo "ERROR: u
 [ -d "${MNT}/boot/grub/i386-pc" ] || { echo "ERROR: Legacy BIOS GRUB modules missing!"; exit 1; }
 [ -x "${MNT}/usr/local/sbin/aurea-install-disk.sh" ] || { echo "ERROR: aurea-install-disk.sh missing!"; exit 1; }
 [ -x "${MNT}/usr/local/sbin/aurea-hw-profile.sh" ] || { echo "ERROR: aurea-hw-profile.sh missing!"; exit 1; }
+[ -x "${MNT}/usr/local/sbin/aurea-splash.py" ] || { echo "ERROR: aurea-splash.py missing!"; exit 1; }
+[ -x "${MNT}/usr/local/sbin/aurea-setup.sh" ] || { echo "ERROR: aurea-setup.sh missing!"; exit 1; }
+[ -f "${MNT}/opt/hifi-signal/setup.html" ] || { echo "ERROR: setup.html missing!"; exit 1; }
 [ -x "${MNT}/usr/local/bin/hifi-cleanup.sh" ] || { echo "ERROR: hifi-cleanup.sh missing!"; exit 1; }
 grep -q "Ignoring invalid user.getArl response" "${MNT}/var/lib/squeezeboxserver/cache/InstalledPlugins/Plugins/Deezer/API/Async.pm" || { echo "ERROR: Deezer ARL guard missing!"; exit 1; }
 grep -q "quality: LOSSLESS" "${MNT}/var/lib/squeezeboxserver/prefs/plugin/deezer.prefs" || { echo "ERROR: Deezer quality not LOSSLESS!"; exit 1; }
@@ -299,6 +302,12 @@ COMPATIBILIDAD UNIVERSAL (INCLUIDOS PCs DE BAJOS RECURSOS):
 - Cualquier DAC USB estereo o multicanal (incluido Okto Research dac8 PRO 8ch).
 
 NOVEDADES EN AUREA ${VERSION}:
+- Pantalla de carga silenciosa AUREA OS en tty1 con barra de progreso en vivo,
+  panel de estado (IP, DAC, carpeta de musica) e instalador interactivo con
+  tecla ENTER cuando arrancas desde memoria USB.
+- Asistente Web de Configuracion Inicial (4 pasos) en el primer arranque:
+  idioma, zona horaria, nombre del dispositivo (.local + Samba), Wi-Fi y
+  DAC / Deezer Hi-Fi opcional.
 - Perfil adaptativo automatico para PCs de bajos recursos (2-4 GB RAM) sin
   sacrificar Bit-Perfect ni estabilidad.
 - Blindaje definitivo de Deezer (calidad CD FLAC 16/44.1 LOSSLESS + proteccion

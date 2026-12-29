@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>AUREA · Configuración Inicial</title>
+  <link rel="icon" type="image/svg+xml" href="/signal/aurea-icon.svg">
+  <style>
+    :root {
+      --bg: #080a0f;
+      --card: #11151f;
+      --card-2: #171c28;
+      --border: rgba(229, 192, 123, 0.24);
+      --border-soft: rgba(255, 255, 255, 0.08);
+      --accent: #e5c07b;
+      --accent-rgb: 229, 192, 123;
+      --ok: #54c688;
+      --warn: #fbbf24;
+      --text: #f3f5f9;
+      --muted: #8e9ab0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 0%, rgba(229,192,123,0.10), transparent 55%), var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+    }
+    .shell {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 24px 24px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .brand-name {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 5px;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .brand-sub {
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 24px;
+    }
+    .step-bar {
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      transition: background .2s ease;
+    }
+    .step-bar.done, .step-bar.active { background: var(--accent); }
+    .pane { display: none; }
+    .pane.active { display: block; }
+    h1 { font-size: 1.3rem; font-weight: 700; margin-bottom: 6px; text-align: center; }
+    .lead { font-size: .88rem; color: var(--muted); text-align: center; margin-bottom: 22px; line-height: 1.45; }
+    .field { margin-bottom: 16px; }
+    label { display: block; font-size: .8rem; font-weight: 600; color: var(--muted); margin-bottom: 7px; letter-spacing: .3px; }
+    .input, select {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border-soft);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: .95rem;
+      outline: none;
+    }
+    .input:focus, select:focus { border-color: var(--accent); }
+    .preview {
+      margin-top: 8px;
+      font-size: .8rem;
+      color: var(--muted);
+      background: rgba(255,255,255,0.03);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      line-height: 1.5;
+    }
+    .preview b { color: var(--accent); }
+    .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .choice {
+      padding: 16px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color .15s, background .15s;
+    }
+    .choice.selected {
+      border-color: var(--accent);
+      background: rgba(var(--accent-rgb), 0.14);
+      color: var(--accent);
+    }
+    .info-box {
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border-soft);
+      margin-bottom: 14px;
+      font-size: .88rem;
+      line-height: 1.45;
+    }
+    .info-box .pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: .72rem;
+      font-weight: 700;
+      background: rgba(84,198,136,0.16);
+      color: var(--ok);
+      margin-left: 6px;
+    }
+    .info-box .pill.warn { background: rgba(251,191,36,0.16); color: var(--warn); }
+    .wifi-list { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; margin-bottom: 10px; }
+    .wifi-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: var(--card-2);
+      color: var(--text);
+      cursor: pointer;
+      font-size: .88rem;
+    }
+    .wifi-item.selected { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.12); }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-soft);
+    }
+    .btn {
+      height: 44px;
+      padding: 0 20px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: .9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn.primary {
+      background: var(--accent);
+      color: #080a0f;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .btn:disabled { opacity: .5; cursor: default; }
+    .msg {
+      margin-top: 12px;
+      font-size: .84rem;
+      text-align: center;
+      color: var(--ok);
+      min-height: 20px;
+    }
+    .msg.err { color: #fca5a5; }
+    .skip-link {
+      display: block;
+      text-align: center;
+      margin-top: 14px;
+      font-size: .8rem;
+      color: var(--muted);
+      cursor: pointer;
+      background: none;
+      border: none;
+      width: 100%;
+    }
+    .skip-link:hover { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="brand">
+      <img src="/signal/aurea-icon.svg" alt="AUREA">
+      <div>
+        <div class="brand-name">AUREA</div>
+        <div class="brand-sub">BIT-PERFECT AUDIO OS</div>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step-bar active" id="sb1"></div>
+      <div class="step-bar" id="sb2"></div>
+      <div class="step-bar" id="sb3"></div>
+      <div class="step-bar" id="sb4"></div>
+    </div>
+
+    <!-- Step 1: Language & Timezone -->
+    <section class="pane active" id="pane1">
+      <h1 id="t1_title">Bienvenido a AUREA</h1>
+      <p class="lead" id="t1_lead">Configura tu streamer en 30 segundos. Podrás cambiar estos ajustes cuando quieras.</p>
+      <div class="field">
+        <label id="t1_lang">Idioma del sistema</label>
+        <div class="choice-grid">
+          <button type="button" class="choice selected" data-lang="es" onclick="pickLang('es')">Español</button>
+          <button type="button" class="choice" data-lang="en" onclick="pickLang('en')">English</button>
+        </div>
+      </div>
+      <div class="field">
+        <label id="t1_tz">Zona horaria</label>
+        <select id="tzSelect">
+          <option value="America/Bogota">América / Bogotá (UTC-5)</option>
+          <option value="America/Mexico_City">América / Ciudad de México (UTC-6)</option>
+          <option value="America/New_York">América / Nueva York (EST)</option>
+          <option value="America/Argentina/Buenos_Aires">América / Buenos Aires (UTC-3)</option>
+          <option value="America/Santiago">América / Santiago (UTC-3/4)</option>
+          <option value="America/Lima">América / Lima (UTC-5)</option>
+          <option value="Europe/Madrid">Europa / Madrid (CET)</option>
+          <option value="Europe/London">Europa / Londres (GMT)</option>
+          <option value="UTC">UTC</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Step 2: Hostname -->
+    <section class="pane" id="pane2">
+      <h1 id="t2_title">Nombre del dispositivo</h1>
+      <p class="lead" id="t2_lead">Este nombre identifica tu streamer en tu red local y para copiar música.</p>
+      <div class="field">
+        <label id="t2_lbl">Nombre en red (solo letras, números y guiones)</label>
+        <input id="hostInput" class="input" type="text" value="streamer" maxlength="32" oninput="updateHostPreview()">
+        <div class="preview" id="hostPreview">
+          Web: <b>http://streamer.local</b><br>
+          Carpeta de música: <b>\\streamer\musica</b>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 3: Network -->
+    <section class="pane" id="pane3">
+      <h1 id="t3_title">Conexión de red</h1>
+      <p class="lead" id="t3_lead">Ethernet ofrece la mayor estabilidad. Si usas Wi-Fi, selecciona tu red.</p>
+      <div id="netSummary" class="info-box">Consultando estado de red...</div>
+      <div id="wifiBox">
+        <div class="wifi-list" id="wifiList"></div>
+        <div id="wifiPassWrap" style="display:none;margin-bottom:10px">
+          <div style="display:flex;gap:8px">
+            <input id="wifiPass" class="input" type="password" placeholder="Contraseña Wi-Fi">
+            <button type="button" class="btn primary" onclick="connectSelectedWifi()" id="btnWifiConn">Conectar</button>
+          </div>
+        </div>
+        <button type="button" class="btn" style="width:100%;height:38px;font-size:.82rem" onclick="loadNet(true)" id="btnScanWifi">Buscar redes Wi-Fi</button>
+      </div>
+    </section>
+
+    <!-- Step 4: DAC & Deezer -->
+    <section class="pane" id="pane4">
+      <h1 id="t4_title">DAC y Streaming Hi-Fi</h1>
+      <p class="lead" id="t4_lead">Todo listo para reproducción 100% Bit-Perfect a 16-bit / 44.1 kHz.</p>
+      <div id="dacSummary" class="info-box">Detectando DAC USB...</div>
+      <div class="field">
+        <label id="t4_arl">Deezer Hi-Fi (opcional — pega tu código ARL)</label>
+        <input id="arlInput" class="input" type="password" placeholder="Puedes omitirlo y vincularlo después">
+      </div>
+    </section>
+
+    <div class="msg" id="msg"></div>
+
+    <div class="nav">
+      <button type="button" class="btn" id="btnBack" onclick="go(-1)" style="visibility:hidden">Atrás</button>
+      <button type="button" class="btn primary" id="btnNext" onclick="go(1)">Siguiente</button>
+    </div>
+    <button type="button" class="skip-link" onclick="finishSetup(true)" id="btnSkip">Omitir y abrir AUREA directamente</button>
+  </div>
+
+<script>
+const I18N = {
+  es: {
+    t1_title: 'Bienvenido a AUREA', t1_lead: 'Configura tu streamer en 30 segundos. Podrás cambiar estos ajustes cuando quieras.',
+    t1_lang: 'Idioma del sistema', t1_tz: 'Zona horaria',
+    t2_title: 'Nombre del dispositivo', t2_lead: 'Este nombre identifica tu streamer en tu red local y para copiar música.',
+    t2_lbl: 'Nombre en red (solo letras, números y guiones)',
+    t3_title: 'Conexión de red', t3_lead: 'Ethernet ofrece la mayor estabilidad. Si usas Wi-Fi, selecciona tu red.',
+    t4_title: 'DAC y Streaming Hi-Fi', t4_lead: 'Todo listo para reproducción 100% Bit-Perfect a 16-bit / 44.1 kHz.',
+    t4_arl: 'Deezer Hi-Fi (opcional — pega tu código ARL)',
+    back: 'Atrás', next: 'Siguiente', finish: 'Finalizar y abrir AUREA', skip: 'Omitir y abrir AUREA directamente',
+    scan: 'Buscar redes Wi-Fi', connect: 'Conectar'
+  },
+  en: {
+    t1_title: 'Welcome to AUREA', t1_lead: 'Set up your streamer in 30 seconds. You can change any setting later.',
+    t1_lang: 'System language', t1_tz: 'Time zone',
+    t2_title: 'Device name', t2_lead: 'This name identifies your streamer on your local network and music share.',
+    t2_lbl: 'Network hostname (letters, numbers, hyphens)',
+    t3_title: 'Network connection', t3_lead: 'Ethernet gives the best stability. If using Wi-Fi, select your network.',
+    t4_title: 'DAC & Hi-Fi Streaming', t4_lead: 'Ready for 100% Bit-Perfect 16-bit / 44.1 kHz playback.',
+    t4_arl: 'Deezer Hi-Fi (optional — paste your ARL token)',
+    back: 'Back', next: 'Next', finish: 'Finish & open AUREA', skip: 'Skip and open AUREA',
+    scan: 'Scan Wi-Fi networks', connect: 'Connect'
+  }
+};
+
+let step = 1;
+let lang = 'es';
+let selSsid = '';
+
+function cleanHost(v) {
+  return (v || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'streamer';
+}
+
+function updateHostPreview() {
+  const h = cleanHost(document.getElementById('hostInput').value);
+  document.getElementById('hostPreview').innerHTML =
+    `Web: <b>http://${h}.local</b><br>${lang === 'en' ? 'Music share' : 'Carpeta de música'}: <b>\\\\${h}\\musica</b>`;
+}
+
+function pickLang(l) {
+  lang = l;
+  document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('selected', b.dataset.lang === l));
+  const d = I18N[l];
+  for (const k of ['t1_title','t1_lead','t1_lang','t1_tz','t2_title','t2_lead','t2_lbl','t3_title','t3_lead','t4_title','t4_lead','t4_arl']) {
+    const el = document.getElementById(k);
+    if (el) el.textContent = d[k];
+  }
+  document.getElementById('btnBack').textContent = d.back;
+  document.getElementById('btnNext').textContent = step === 4 ? d.finish : d.next;
+  document.getElementById('btnSkip').textContent = d.skip;
+  document.getElementById('btnScanWifi').textContent = d.scan;
+  document.getElementById('btnWifiConn').textContent = d.connect;
+  updateHostPreview();
+}
+
+function setMsg(txt, err) {
+  const m = document.getElementById('msg');
+  m.textContent = txt || '';
+  m.className = 'msg' + (err ? ' err' : '');
+}
+
+function renderStep() {
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById('pane' + i).classList.toggle('active', i === step);
+    const sb = document.getElementById('sb' + i);
+    sb.className = 'step-bar' + (i <= step ? ' active' : '');
+  }
+  document.getElementById('btnBack').style.visibility = step === 1 ? 'hidden' : 'visible';
+  document.getElementById('btnNext').textContent = step === 4 ? I18N[lang].finish : I18N[lang].next;
+  setMsg('');
+  if (step === 3) loadNet(false);
+  if (step === 4) loadDac();
+}
+
+function go(delta) {
+  if (step === 4 && delta > 0) {
+    finishSetup(false);
+    return;
+  }
+  step = Math.max(1, Math.min(4, step + delta));
+  renderStep();
+}
+
+async function loadNet(rescan) {
+  const box = document.getElementById('netSummary');
+  const list = document.getElementById('wifiList');
+  try {
+    const r = await fetch('/signal/api/wifi?rescan=' + (rescan ? '1' : '0'));
+    const d = await r.json();
+    const eth = d.eth_details || {};
+    box.innerHTML = eth.connected
+      ? `Ethernet: <b>${eth.iface || 'LAN'}</b> <span class="pill">Conectado</span><br>IP: <b>${(d.ips || []).join(', ')}</b>`
+      : `Ethernet: Desconectado · Wi-Fi: <b>${d.wifi || 'Sin conectar'}</b>`;
+    const nets = d.networks || [];
+    list.innerHTML = nets.length
+      ? nets.slice(0, 10).map(n => `<div class="wifi-item ${selSsid === n.ssid ? 'selected' : ''}" onclick="selectWifi('${String(n.ssid).replace(/'/g, "\\'")}')"><span>${n.ssid}${n.in_use ? ' ✓' : ''}</span><span style="color:var(--muted)">${n.signal}%</span></div>`).join('')
+      : `<div style="font-size:.82rem;color:var(--muted);padding:6px">No se detectaron redes Wi-Fi.</div>`;
+  } catch (e) {
+    box.textContent = 'No se pudo consultar la red.';
+  }
+}
+
+function selectWifi(ssid) {
+  selSsid = ssid;
+  document.querySelectorAll('.wifi-item').forEach(el => el.classList.toggle('selected', el.textContent.startsWith(ssid)));
+  document.getElementById('wifiPassWrap').style.display = 'block';
+  document.getElementById('wifiPass').focus();
+}
+
+async function connectSelectedWifi() {
+  if (!selSsid) return;
+  const password = document.getElementById('wifiPass').value || '';
+  setMsg('Conectando a ' + selSsid + '...');
+  try {
+    const r = await fetch('/signal/api/wifi/connect', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ ssid: selSsid, password })
+    });
+    const d = await r.json();
+    setMsg(d.ok ? ('Conectado a ' + selSsid) : (d.error || 'Error'), !d.ok);
+    if (d.ok) setTimeout(() => loadNet(false), 1800);
+  } catch (e) {
+    setMsg('Error conectando Wi-Fi', true);
+  }
+}
+
+async function loadDac() {
+  const el = document.getElementById('dacSummary');
+  try {
+    const r = await fetch('/signal/api/status');
+    const d = await r.json();
+    const dac = d.dac || {};
+    if (dac.card_id) {
+      el.innerHTML = `DAC USB: <b>${dac.name}</b> <span class="pill">44.1 kHz Bit-Perfect</span>`;
+    } else {
+      el.innerHTML = `DAC USB: En espera de conexión <span class="pill warn">Plug & Play</span>`;
+    }
+  } catch (e) {
+    el.textContent = 'Motor Bit-Perfect listo.';
+  }
+}
+
+async function finishSetup(skipArl) {
+  const btn = document.getElementById('btnNext');
+  btn.disabled = true;
+  setMsg(lang === 'en' ? 'Saving configuration...' : 'Guardando configuración...');
+  const arl = skipArl ? '' : (document.getElementById('arlInput').value || '').trim();
+  const host = cleanHost(document.getElementById('hostInput').value);
+  const tz = document.getElementById('tzSelect').value;
+
+  try {
+    if (arl) {
+      const dr = await fetch('/signal/api/deezer/arl', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ arl })
+      });
+      const dd = await dr.json();
+      if (!dd.ok && !dd.configured) {
+        setMsg(dd.error || 'ARL inválido (puedes vincularlo luego)', true);
+      }
+    }
+    const r = await fetch('/signal/api/setup/apply', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ hostname: host, language: lang, timezone: tz })
+    });
+    const d = await r.json();
+    if (d.ok) {
+      setMsg(lang === 'en' ? 'All set! Opening AUREA...' : '¡Listo! Abriendo AUREA...');
+      const target = d.hostname_changed ? (d.url + '/') : '/';
+      setTimeout(() => { window.location.href = target; }, 900);
+    } else {
+      setMsg(d.error || 'Error guardando ajustes', true);
+      btn.disabled = false;
+    }
+  } catch (e) {
+    setMsg('Error de conexión', true);
+    btn.disabled = false;
+  }
+}
+
+// Prefill current status
+fetch('/signal/api/setup').then(r => r.json()).then(d => {
+  if (d && d.ok) {
+    if (d.hostname) document.getElementById('hostInput').value = d.hostname;
+    if (d.timezone) document.getElementById('tzSelect').value = d.timezone;
+    if (d.language === 'en' || d.language === 'es') pickLang(d.language);
+    updateHostPreview();
+  }
+}).catch(() => {});
+</script>
+</body>
+</html>
