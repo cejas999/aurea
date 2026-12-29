@@ -3,15 +3,22 @@ import datetime
 import hashlib
 import json
 import os
+import pwd
+import grp
 import re
+import shutil
 import subprocess
 import sys
+import tarfile
 import urllib.request
 from pathlib import Path
 
 CACHE_FILE = Path("/var/tmp/aurea-updates-cache.json")
 JOB_FILE = Path("/var/tmp/aurea-updates-job.json")
 LOG_FILE = Path("/var/tmp/aurea-updates.log")
+AUREA_VERSION_FILE = Path("/etc/aurea-version")
+AUREA_REPO_URL = "https://api.github.com/repos/cejas999/aurea/releases/latest"
+AUREA_TARBALL_TMPL = "https://github.com/cejas999/aurea/archive/refs/tags/{tag}.tar.gz"
 LMS_REPO_URL = "https://lms-community.github.io/lms-server-repository/servers.json"
 CDSP_REPO_URL = "https://api.github.com/repos/HEnquist/camilladsp/releases/latest"
 
@@ -74,6 +81,14 @@ def write_job_status(data: dict):
         pass
 
 
+def get_installed_aurea() -> str:
+    if AUREA_VERSION_FILE.is_file():
+        v = AUREA_VERSION_FILE.read_text(encoding="utf-8", errors="ignore").strip().lstrip("vV")
+        if v:
+            return v
+    return "1.3.1"
+
+
 def get_installed_lms() -> str:
     p = run_cmd(["dpkg-query", "-W", "-f=${Version}", "lyrionmusicserver"], timeout=5)
     return p.stdout.strip() if p.returncode == 0 else "desconocida"
@@ -87,6 +102,30 @@ def get_installed_cdsp() -> str:
 
 def check_updates() -> dict:
     now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+
+    # 0. AUREA OS (official GitHub OTA release)
+    aurea_inst = get_installed_aurea()
+    aurea_info = {
+        "installed": aurea_inst,
+        "latest": aurea_inst,
+        "tag": f"v{aurea_inst}",
+        "update_available": False,
+        "url": "https://github.com/cejas999/aurea/releases",
+        "notes": "",
+        "error": None,
+    }
+    try:
+        adata = fetch_json(AUREA_REPO_URL, timeout=12)
+        raw_tag = (adata.get("tag_name") or "").strip()
+        latest_ver = raw_tag.lstrip("vV").strip()
+        if latest_ver:
+            aurea_info["latest"] = latest_ver
+            aurea_info["tag"] = raw_tag
+            aurea_info["url"] = adata.get("html_url") or aurea_info["url"]
+            aurea_info["notes"] = (adata.get("name") or "").strip()
+            aurea_info["update_available"] = dpkg_gt(latest_ver, aurea_inst)
+    except Exception as e:
+        aurea_info["error"] = f"No se pudo consultar GitHub AUREA: {e}"
 
     # 1. Debian APT check
     apt_err = None
@@ -151,12 +190,18 @@ def check_updates() -> dict:
     except Exception as e:
         cdsp_info["error"] = f"No se pudo consultar GitHub: {e}"
 
-    total_avail = len(apt_pkgs) + (1 if lms_info["update_available"] else 0) + (1 if cdsp_info["update_available"] else 0)
+    total_avail = (
+        (1 if aurea_info["update_available"] else 0)
+        + len(apt_pkgs)
+        + (1 if lms_info["update_available"] else 0)
+        + (1 if cdsp_info["update_available"] else 0)
+    )
     res = {
         "ok": True,
         "checked_at": now,
         "total_available": total_avail,
         "reboot_required": Path("/var/run/reboot-required").exists(),
+        "aurea": aurea_info,
         "apt": {
             "count": len(apt_pkgs),
             "packages": apt_pkgs[:40],
@@ -208,14 +253,17 @@ def spawn_worker(target: str):
         start_new_session=True,
         env=ENV_C,
     )
+    msg_map = {
+        "aurea": "Descargando e instalando actualización OTA de AUREA OS (preservando tus ajustes)...",
+        "apt": "Instalando actualizaciones de Debian (manteniendo configuración AUREA)...",
+        "lms": "Descargando e instalando Lyrion Music Server...",
+    }
     write_job_status({
         "running": True,
         "pid": proc.pid,
         "target": target,
         "state": "running",
-        "message": "Instalando actualizaciones de Debian (manteniendo configuración AUREA)..."
-        if target == "apt"
-        else "Descargando e instalando Lyrion Music Server...",
+        "message": msg_map.get(target, "Actualizando..."),
     })
     print(json.dumps({"ok": True, "message": "Actualización iniciada en segundo plano"}))
 
@@ -311,6 +359,212 @@ def run_worker_lms():
         write_job_status({"running": False, "pid": None, "target": "lms", "state": "error", "message": str(e)})
 
 
+def _install_file(src: Path, dst: Path, mode: int, user: str, group: str) -> bool:
+    """Copy src -> dst preserving atomic replace; returns True if content changed."""
+    new_bytes = src.read_bytes()
+    if dst.is_file():
+        try:
+            if dst.read_bytes() == new_bytes:
+                return False
+        except OSError:
+            pass
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dst.with_name(dst.name + ".ota-tmp")
+    tmp.write_bytes(new_bytes)
+    os.chmod(tmp, mode)
+    uid = pwd.getpwnam(user).pw_uid
+    gid = grp.getgrnam(group).gr_gid
+    os.chown(tmp, uid, gid)
+    os.replace(tmp, dst)
+    return True
+
+
+def run_worker_aurea():
+    tmp_tar = Path("/tmp/aurea-ota.tar.gz")
+    tmp_dir = Path("/tmp/aurea-ota-extract")
+    backup_dir = Path("/var/backups/aurea-ota-prev")
+    try:
+        adata = fetch_json(AUREA_REPO_URL, timeout=15)
+        raw_tag = (adata.get("tag_name") or "").strip()
+        ver = raw_tag.lstrip("vV").strip()
+        if not re.match(r"^v?[0-9]+\.[0-9]+(\.[0-9]+)?([a-z0-9._-]*)?$", raw_tag, re.IGNORECASE):
+            raise RuntimeError(f"Etiqueta de versión inválida: {raw_tag}")
+        tar_url = AUREA_TARBALL_TMPL.format(tag=raw_tag)
+
+        with LOG_FILE.open("a", encoding="utf-8") as log:
+            log.write(f"Descargando AUREA OS {raw_tag} desde GitHub...\n")
+            log.flush()
+            req = urllib.request.Request(tar_url, headers={"User-Agent": "AUREA-Audio-Streamer/1.4"})
+            with urllib.request.urlopen(req, timeout=120) as resp, tmp_tar.open("wb") as out:
+                while True:
+                    chunk = resp.read(65536)
+                    if not chunk:
+                        break
+                    out.write(chunk)
+            size_kb = tmp_tar.stat().st_size // 1024
+            log.write(f"Paquete OTA descargado ({size_kb} KB). Validando contenido...\n")
+            log.flush()
+
+            shutil.rmtree(tmp_dir, ignore_errors=True)
+            tmp_dir.mkdir(parents=True, exist_ok=True)
+            with tarfile.open(tmp_tar, "r:gz") as tf:
+                for member in tf.getmembers():
+                    if member.islnk() or member.issym():
+                        continue
+                    target_path = (tmp_dir / member.name).resolve()
+                    if not str(target_path).startswith(str(tmp_dir.resolve())):
+                        raise RuntimeError("Ruta insegura detectada en paquete OTA")
+                    tf.extract(member, tmp_dir)
+
+            roots = [p for p in tmp_dir.iterdir() if p.is_dir()]
+            if not roots:
+                raise RuntimeError("El paquete OTA no contiene directorio raíz")
+            src_root = roots[0]
+
+            required = [
+                "backend/app.py",
+                "backend/index.html",
+                "ui/custom.js",
+                "ui/aurea.css",
+                "scripts/hifi-updates.sh",
+            ]
+            for rel in required:
+                if not (src_root / rel).is_file():
+                    raise RuntimeError(f"Archivo requerido faltante en OTA: {rel}")
+
+            # Syntax check before installing
+            chk = run_cmd([sys.executable, "-m", "py_compile", str(src_root / "backend/app.py")], timeout=15)
+            if chk.returncode != 0:
+                raise RuntimeError(f"Error de sintaxis en app.py: {chk.stderr}")
+
+            # Backup current live files for safe rollback
+            shutil.rmtree(backup_dir, ignore_errors=True)
+            backup_dir.mkdir(parents=True, exist_ok=True)
+            for p in [
+                Path("/opt/hifi-signal/app.py"),
+                Path("/opt/hifi-signal/index.html"),
+                Path("/var/lib/squeezeboxserver/prefs/material-skin/custom.js"),
+                Path("/etc/default/lyrionmusicserver"),
+            ]:
+                if p.is_file():
+                    shutil.copy2(p, backup_dir / p.name)
+
+            # Safe file map (NEVER touches Wi-Fi, Deezer ARL, hostname, CamillaDSP user configs or music)
+            sbin_scripts = {
+                "aurea-build-image.sh",
+                "aurea-firstboot.sh",
+                "aurea-hw-profile.sh",
+                "aurea-install-disk.sh",
+                "aurea-setup.sh",
+                "aurea-splash.py",
+            }
+            updated = []
+            need_daemon_reload = False
+            need_lms_restart = False
+            need_signal_restart = False
+
+            # 1. UI (Material Skin overlay)
+            ui_targets = [
+                (src_root / "ui/custom.js", Path("/var/lib/squeezeboxserver/prefs/material-skin/custom.js")),
+                (src_root / "ui/aurea.css", Path("/var/lib/squeezeboxserver/prefs/material-skin/css/desktop.css")),
+                (src_root / "ui/aurea.css", Path("/var/lib/squeezeboxserver/prefs/material-skin/css/mobile.css")),
+            ]
+            for s, d in ui_targets:
+                if s.is_file() and _install_file(s, d, 0o644, "squeezeboxserver", "nogroup"):
+                    updated.append(str(d))
+
+            # 2. Backend web app (/opt/hifi-signal)
+            for fname in ("app.py", "index.html", "setup.html", "aurea-icon.svg"):
+                s = src_root / "backend" / fname
+                d = Path("/opt/hifi-signal") / fname
+                if s.is_file() and _install_file(s, d, 0o644, "audio", "audio"):
+                    updated.append(str(d))
+                    if fname == "app.py":
+                        need_signal_restart = True
+
+            # 3. System scripts (/usr/local/bin and /usr/local/sbin)
+            scripts_dir = src_root / "scripts"
+            if scripts_dir.is_dir():
+                for s in sorted(scripts_dir.iterdir()):
+                    if s.is_file() and s.suffix in (".sh", ".py"):
+                        dst_dir = Path("/usr/local/sbin") if s.name in sbin_scripts else Path("/usr/local/bin")
+                        d = dst_dir / s.name
+                        if _install_file(s, d, 0o755, "root", "root"):
+                            updated.append(str(d))
+
+            # 4. Safe system configs (LMS defaults, modprobe, udev, sysctl)
+            lms_def = src_root / "config/default-lyrionmusicserver"
+            if lms_def.is_file() and _install_file(lms_def, Path("/etc/default/lyrionmusicserver"), 0o644, "root", "root"):
+                updated.append("/etc/default/lyrionmusicserver")
+                need_lms_restart = True
+
+            sysctl_cfg = src_root / "config/sysctl-99-hifi-audio.conf"
+            if sysctl_cfg.is_file() and _install_file(sysctl_cfg, Path("/etc/sysctl.d/99-hifi-audio.conf"), 0o644, "root", "root"):
+                updated.append("/etc/sysctl.d/99-hifi-audio.conf")
+                run_cmd(["sysctl", "--system"], timeout=15)
+
+            for sub, dst_base in (("config/modprobe", "/etc/modprobe.d"), ("config/udev", "/etc/udev/rules.d")):
+                sdir = src_root / sub
+                if sdir.is_dir():
+                    for s in sorted(sdir.iterdir()):
+                        if s.is_file():
+                            d = Path(dst_base) / s.name
+                            if _install_file(s, d, 0o644, "root", "root"):
+                                updated.append(str(d))
+
+            # 5. Systemd units
+            sd_dir = src_root / "systemd"
+            if sd_dir.is_dir():
+                for s in sorted(sd_dir.iterdir()):
+                    if s.is_file() and s.suffix in (".service", ".timer"):
+                        d = Path("/etc/systemd/system") / s.name
+                        if _install_file(s, d, 0o644, "root", "root"):
+                            updated.append(str(d))
+                            need_daemon_reload = True
+
+            AUREA_VERSION_FILE.write_text(ver + "\n", encoding="utf-8")
+            os.chmod(AUREA_VERSION_FILE, 0o644)
+
+            if need_daemon_reload:
+                run_cmd(["systemctl", "daemon-reload"], timeout=20)
+            if need_lms_restart:
+                log.write("Reiniciando Lyrion Music Server para aplicar ajustes...\n")
+                log.flush()
+                run_cmd(["systemctl", "restart", "lyrionmusicserver.service"], timeout=45)
+
+            log.write(f"Archivos actualizados: {len(updated)}\n")
+            for u in updated[:20]:
+                log.write(f"  + {u}\n")
+            log.write(f"=== AUREA OS actualizado a v{ver} correctamente ===\n")
+            log.flush()
+
+        tmp_tar.unlink(missing_ok=True)
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+        check_updates()
+        write_job_status({
+            "running": False,
+            "pid": None,
+            "target": "aurea",
+            "state": "done",
+            "message": f"AUREA OS actualizado a v{ver} ({len(updated)} archivos). Recarga la página para ver los cambios.",
+        })
+        if need_signal_restart:
+            # Delay restart by 2s so the UI receives the completed job status cleanly first
+            subprocess.Popen(
+                ["/bin/sh", "-c", "sleep 2 && systemctl restart hifi-signal.service"],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=True,
+            )
+    except Exception as e:
+        tmp_tar.unlink(missing_ok=True)
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+        with LOG_FILE.open("a", encoding="utf-8") as log:
+            log.write(f"\nERROR OTA: {e}\n")
+        write_job_status({"running": False, "pid": None, "target": "aurea", "state": "error", "message": str(e)})
+
+
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "status"
     if cmd == "status":
@@ -319,10 +573,14 @@ def main():
         res = check_updates()
         res["job"] = read_job_status()
         print(json.dumps(res, ensure_ascii=False))
+    elif cmd == "upgrade-aurea":
+        spawn_worker("aurea")
     elif cmd == "upgrade-apt":
         spawn_worker("apt")
     elif cmd == "upgrade-lms":
         spawn_worker("lms")
+    elif cmd == "_worker_aurea":
+        run_worker_aurea()
     elif cmd == "_worker_apt":
         run_worker_apt()
     elif cmd == "_worker_lms":

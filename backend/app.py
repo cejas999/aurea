@@ -278,7 +278,9 @@ def get_system_info(include_metrics: bool = False) -> dict:
     uptime_raw = read_text("/proc/uptime").split()
     uptime_sec = float(uptime_raw[0]) if uptime_raw else 0.0
     usb_auto = read_text("/sys/module/usbcore/parameters/autosuspend")
+    aurea_ver = read_text("/etc/aurea-version").lstrip("vV") or "1.4.0"
     base = {
+        "aurea_version": aurea_ver,
         "kernel": platform.release(),
         "usb_autosuspend": usb_auto,
         "uptime": format_uptime(uptime_sec),
@@ -894,7 +896,7 @@ async def api_updates_check(request):
 async def api_updates_install(request):
     body = await request.json()
     target = (body.get("target") or "").strip()
-    if target not in ("apt", "lms"):
+    if target not in ("aurea", "apt", "lms"):
         return web.json_response({"ok": False, "error": "Objetivo de actualización inválido"}, status=400)
     try:
         rc, out, err = run_helper(UPDATES_HELPER, f"upgrade-{target}", timeout=15)

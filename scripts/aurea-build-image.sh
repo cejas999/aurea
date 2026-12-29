@@ -2,7 +2,7 @@
 export LC_ALL=C LANG=C
 set -euo pipefail
 
-VERSION="${1:-v1.2}"
+VERSION="${1:-v1.4.0}"
 OUT_DIR="${2:-/mnt/musica/discos/MUSICA/AUREA-Imagen-Maestra}"
 XZ_LEVEL="${3:-6}"
 WORK_DIR="/var/tmp/aurea-img-build"
@@ -254,6 +254,9 @@ grep -q "Ignoring invalid user.getArl response" "${MNT}/var/lib/squeezeboxserver
 grep -q "quality: LOSSLESS" "${MNT}/var/lib/squeezeboxserver/prefs/plugin/deezer.prefs" || { echo "ERROR: Deezer quality not LOSSLESS!"; exit 1; }
 grep -q "DontStopTheMusic: enabled" "${MNT}/var/lib/squeezeboxserver/prefs/plugin/state.prefs" || { echo "ERROR: DontStopTheMusic not enabled!"; exit 1; }
 grep -q -- "--nosb1slimp3sync" "${MNT}/etc/default/lyrionmusicserver" || { echo "ERROR: LMS tuning flags missing!"; exit 1; }
+! grep -q -- "--nodebuglog" "${MNT}/etc/default/lyrionmusicserver" || { echo "ERROR: --nodebuglog breaks LMS 9.1.1 artistsQuery!"; exit 1; }
+[ -f "${MNT}/etc/aurea-version" ] || { echo "ERROR: /etc/aurea-version missing!"; exit 1; }
+grep -q "upgrade-aurea" "${MNT}/usr/local/bin/hifi-updates.sh" || { echo "ERROR: OTA updater missing in hifi-updates.sh!"; exit 1; }
 grep -q "enable_rate_adjust: true" "${MNT}/etc/camilladsp/configs/stereo_default_44k.yml" || { echo "ERROR: clock sync missing in stereo_default_44k.yml!"; exit 1; }
 grep -qx "uninitialized" "${MNT}/etc/machine-id" || { echo "ERROR: machine-id not uninitialized!"; exit 1; }
 [ -z "$(ls -A "${MNT}/etc/NetworkManager/system-connections" 2>/dev/null)" ] || { echo "ERROR: Wi-Fi connections leaked!"; exit 1; }
@@ -304,11 +307,16 @@ COMPATIBILIDAD UNIVERSAL (INCLUIDOS PCs DE BAJOS RECURSOS):
 - Cualquier DAC USB estereo o multicanal (incluido Okto Research dac8 PRO 8ch).
 
 NOVEDADES EN AUREA ${VERSION}:
+- Actualizaciones OTA de AUREA OS en 1 clic desde Menu -> Sistema ->
+  Actualizaciones (actualiza interfaz, panel y scripts sin perder Wi-Fi,
+  Deezer, musica ni filtros DSP, sin volver a flashear la imagen).
+- Experiencia movil optimizada (barra inferior de navegacion para una mano,
+  subbarra Mi Musica en 2 filas sin recortes, 5 pestanas visibles en Ajustes).
 - Descubrimiento Inteligente estilo Roon Radio (Don't Stop The Music + Deezer
   Smart Radio / Flow / Biblioteca Local) configurable en 1 clic desde
   Reproduccion y DSP.
-- Lyrion Music Server 9.1.1 afinado para menor consumo (--nosb1slimp3sync
-  --nodebuglog) + dbhighmem adaptativo automatico segun la RAM del PC.
+- Lyrion Music Server 9.1.1 afinado (--quiet --nosb1slimp3sync) + dbhighmem
+  adaptativo automatico segun la RAM del PC.
 - Pantalla de carga silenciosa AUREA OS en tty1 con barra de progreso en vivo,
   panel de estado (IP, DAC, carpeta de musica) e instalador interactivo con
   tecla ENTER cuando arrancas desde memoria USB.

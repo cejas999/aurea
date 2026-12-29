@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/cejas999/aurea/releases/tag/v1.3.1"><img src="https://img.shields.io/badge/Release-v1.3.1-e5c07b?style=for-the-badge&labelColor=0d1117" alt="Release v1.3.1"/></a>
+  <a href="https://github.com/cejas999/aurea/releases/tag/v1.4.0"><img src="https://img.shields.io/badge/Release-v1.4.0-e5c07b?style=for-the-badge&labelColor=0d1117" alt="Release v1.4.0"/></a>
   <img src="https://img.shields.io/badge/Kernel-6.12%20PREEMPT__RT-54c688?style=for-the-badge&labelColor=0d1117" alt="Kernel PREEMPT_RT"/>
   <img src="https://img.shields.io/badge/Audio-Bit--Perfect%2016%2F44.1-38e8ff?style=for-the-badge&labelColor=0d1117" alt="Bit-Perfect"/>
   <img src="https://img.shields.io/badge/DSP-CamillaDSP%20v4.1.3-c99a4b?style=for-the-badge&labelColor=0d1117" alt="CamillaDSP"/>
@@ -42,7 +42,9 @@
 - 🧠 **RAM Play adaptativo (32 / 64 / 128 MB)**: las canciones se decodifican y fijan en RAM física (`VmLck`), logrando **`0 bytes` de lectura en disco** durante la reproducción.
 - 🕰️ **Sincronización de reloj sin remuestreo** (`enable_rate_adjust: true`, `resampler: null`): el bucle ALSA se alinea al cristal maestro `USB ASYNC` del DAC sin modificar ni un solo bit.
 - 🎚️ **CamillaDSP v4.1.3 integrado**: listo tanto para estéreo puro (`0.0 dB` blindado) como para sistemas multicanal/triamplificados **Okto Research dac8 PRO (8 canales, FIR 65,536 taps `F64_LE`)**.
-- 🎵 **Lyrion Music Server + Deezer Hi-Fi (`LOSSLESS` 16/44.1)**: incluye parche anti-borrado de ARL al reiniciar sin conexión.
+- 🎵 **Lyrion Music Server + Deezer Hi-Fi (`LOSSLESS` 16/44.1)**: incluye parche anti-borrado de ARL al reiniciar sin conexión y Descubrimiento Inteligente estilo Roon Radio.
+- 🔄 **Actualizaciones OTA en 1 clic**: actualiza interfaz, panel y scripts en cualquier Mini PC desde **Sistema → Actualizaciones** sin volver a flashear la imagen ni perder tus ajustes.
+- 📱 **Experiencia móvil de referencia**: barra inferior de navegación para una mano, subbarra `Mi Música` en 2 filas sin recortes y panel de Ajustes con 5 pestañas siempre visibles.
 - 🖥️ **Pantalla de carga silenciosa en `tty1`**: barra de progreso en vivo, panel con IP/DAC/Samba e **instalador interactivo con tecla `ENTER`** al arrancar desde USB Live.
 - 🧙‍♂️ **Asistente Web de Primer Arranque (4 pasos)**: configura idioma, zona horaria, nombre `.local`, Wi-Fi y Deezer en 30 segundos desde el celular o PC.
 - 📦 **Imagen maestra diminuta (~585 MB comprimida)**: se graba directo en USB sin descomprimir y se autoexpande al 100% del SSD/NVMe/eMMC destino.
@@ -144,9 +146,9 @@ Optimizaciones adicionales incluidas:
 
 ## 🚀 Instalación rápida en 3 pasos
 
-1. **Descarga la imagen** desde [Releases → `v1.3.1`](https://github.com/cejas999/aurea/releases/tag/v1.3.1):
-   - `AUREA-v1.3.1-x86_64.img.xz` (**583 MB** comprimida · `2.77 GiB` sin comprimir)
-   - SHA-256: `838abfcdfdadff7259f7cd528257e58bfd344acc056810828fa95bfd25f0bd13`
+1. **Descarga la imagen** desde [Releases → `v1.4.0`](https://github.com/cejas999/aurea/releases/tag/v1.4.0):
+   - `AUREA-v1.4.0-x86_64.img.xz` (imagen maestra lista para grabar sin descomprimir)
+   - SHA-256: *(actualizado tras compilar v1.4.0)*
 2. **Grábala en una memoria USB (≥ 8 GB)** directamente *(sin descomprimir)* con **BalenaEtcher** o **Rufus**.
 3. **Arranca el PC destino desde la USB**:
    - Verás la pantalla silenciosa **`AUREA OS`** con barra de progreso en vivo.
@@ -231,7 +233,8 @@ aurea/
 
 | Versión | Destacado |
 |---|---|
-| **`v1.3.1`** ⭐ | **Descubrimiento Inteligente estilo Roon Radio** (*Don't Stop The Music* + Deezer Smart Radio / Flow / Biblioteca Local en 1 clic), LMS 9.1.1 optimizado (`--nosb1slimp3sync --nodebuglog`) y `dbhighmem` adaptativo automático según la RAM. |
+| **`v1.4.0`** ⭐ | **Actualizaciones OTA en 1 clic** desde Sistema (`hifi-updates.sh` + `/etc/aurea-version`), **navegación móvil rediseñada** (barra inferior para una mano, `Mi Música` en 2 filas sin recortes, 5 pestañas fijas en Ajustes) y corrección de LMS 9.1.1 (`--quiet --nosb1slimp3sync`) + sincronía automática de bibliotecas virtuales. |
+| **`v1.3.1`** | **Descubrimiento Inteligente estilo Roon Radio** (*Don't Stop The Music* + Deezer Smart Radio / Flow / Biblioteca Local en 1 clic), LMS 9.1.1 optimizado y `dbhighmem` adaptativo automático según la RAM. |
 | **`v1.3`** | Pantalla de carga silenciosa `AUREA OS` en `tty1` + barra de progreso e instalador `ENTER`, Asistente Web de 4 pasos, GRUB silencioso y `NetworkManager-wait-online` sin `[FAILED]` offline. |
 | **`v1.2.1`** | Perfil adaptativo low-RAM/ZRAM (`2–64 GB`), parche anti-corrupción ARL de Deezer (`LOSSLESS` 16/44.1), sincronía de reloj sin remuestreo, blindaje `0.0 dB` y Limpieza + SSD TRIM. |
 | **`v1.2`** | Arranque híbrido UEFI + Legacy BIOS, `amd64-microcode`, instalador anti-colisión `udev`, nueva interfaz AUREA v1.2 (escritorio, tablet y móvil) y optimizaciones profundas de Debian. |

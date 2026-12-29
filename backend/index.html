@@ -787,7 +787,7 @@
 
       <details id="detUpdates" class="glass-card collapsible" ontoggle="onUpdatesToggle()">
         <summary>
-          <span class="sum-left"><span class="chev">▸</span> Actualizaciones del Sistema (Debian · Lyrion · CamillaDSP)</span>
+          <span class="sum-left"><span class="chev">▸</span> Actualizaciones del Sistema (AUREA OS · Debian · Lyrion · CamillaDSP)</span>
           <span id="updatesHint" class="pill">Revisar</span>
         </summary>
         <div class="collapse-body">
@@ -1629,6 +1629,7 @@ function renderUpdates(data) {
   }
   if (atEl) atEl.textContent = 'Última revisión: ' + (cache.checked_at || '—');
 
+  const aurea = cache.aurea || {};
   const apt = cache.apt || {count: 0, packages: []};
   const lms = cache.lms || {};
   const cdsp = cache.camilladsp || {};
@@ -1640,6 +1641,16 @@ function renderUpdates(data) {
       <div class="stat-sub" style="color:var(--text)">Se instaló una actualización del kernel. Reinicia AUREA cuando termines de escuchar.</div>
     </div>`;
   }
+  html += `
+    <div class="stat" style="${aurea.update_available ? 'border-color:var(--border-accent)' : ''}">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <div class="item-main">AUREA Reference OS (OTA) ${aurea.update_available ? `<span class="pill gold">v${esc(aurea.latest)} disponible</span>` : '<span class="pill ok">AL DÍA</span>'}</div>
+          <div class="item-sub">${aurea.error ? esc(aurea.error) : `Instalada: v${esc(aurea.installed || '1.4.0')} · Última oficial: v${esc(aurea.latest || aurea.installed || '1.4.0')} · Actualiza interfaz, panel y scripts sin tocar tus ajustes ni tu música.`}</div>
+        </div>
+        ${aurea.update_available && !job.running ? `<button class="btn small primary" onclick="installUpdate('aurea')">Actualizar AUREA</button>` : ''}
+      </div>
+    </div>`;
   const pkgHtml = (apt.packages && apt.packages.length)
     ? `<div class="pkg-list">${apt.packages.map(p => `<div><b>${esc(p.name)}</b>: ${esc(p.current)} → ${esc(p.candidate)}</div>`).join('')}</div>`
     : '';
@@ -1695,9 +1706,11 @@ async function checkUpdates() {
   finally { if (btn) { btn.disabled = false; btn.textContent = 'Buscar actualizaciones'; } }
 }
 async function installUpdate(target) {
-  const msg = target === 'apt'
-    ? '¿Instalar las actualizaciones de Debian 12 ahora? Se conservarán intactas todas las configuraciones de AUREA.'
-    : '¿Descargar (con verificación MD5) e instalar la nueva versión estable de Lyrion Music Server?';
+  const msg = target === 'aurea'
+    ? '¿Actualizar AUREA OS (OTA) ahora? Se actualizará la interfaz, el panel y los scripts preservando intactos tu Wi-Fi, Deezer, música y filtros DSP.'
+    : (target === 'apt'
+      ? '¿Instalar las actualizaciones de Debian 12 ahora? Se conservarán intactas todas las configuraciones de AUREA.'
+      : '¿Descargar (con verificación MD5) e instalar la nueva versión estable de Lyrion Music Server?');
   if (!window.confirm(msg)) return;
   const res = await postJson('/signal/api/updates/install', {target});
   showToast(res.ok ? res.message : ('Error: ' + res.error));
@@ -1830,10 +1843,10 @@ async function refresh() {
     if (upEl) upEl.textContent = 'Activo: ' + (si.uptime || '—');
 
     document.getElementById('sysGrid').innerHTML = `
-      <div><div class="stat-k">Versión Sistema</div><div class="stat-v">AUREA Reference v1.2</div></div>
+      <div><div class="stat-k">Versión Sistema</div><div class="stat-v">AUREA Reference v${esc(si.aurea_version || '1.4.0')}</div></div>
       <div><div class="stat-k">Kernel Tiempo Real</div><div class="stat-v">${esc(si.kernel)}</div></div>
       <div><div class="stat-k">Energía Bus USB</div><div class="stat-v">${si.usb_autosuspend === '-1' ? 'Siempre Activo (-1)' : esc(si.usb_autosuspend || 'N/A')}</div></div>
-      <div><div class="stat-k">Transporte & Buffer</div><div class="stat-v">RAM Play 128 MB · 44.1 kHz</div></div>
+      <div><div class="stat-k">Transporte & Buffer</div><div class="stat-v">RAM Play ${si.ram_play_mb || 128} MB · 44.1 kHz</div></div>
     `;
 
     if (si.metrics_loaded) {
