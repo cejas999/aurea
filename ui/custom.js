@@ -93,16 +93,20 @@
       ".ad-close svg{display:block;width:16px;height:16px;}",
       ".ad-close:hover{background:rgba(var(--aurea-accent-rgb,229,192,123),0.2);}",
 
-      /* Place 'Mi Música' library & view-mode icons right beside the title instead of far right */
-      /* Order in Mi Música: Title -> [Todas | Variada | Música] -> [Alternar vista] */
+      /* Place 'Mi Música' library, search & view-mode icons right beside the title instead of far right */
+      /* Order in Mi Música: Title -> [Todas | Variada | Música] -> [Buscar] -> [Alternar vista] */
       "#browse-view .subtoolbar.aurea-mymusic-bar > .layout{justify-content:flex-start!important;align-items:center!important;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap!important;}",
       "#browse-view .subtoolbar.aurea-mymusic-bar > .layout::-webkit-scrollbar{display:none;}",
       "#browse-view .subtoolbar.aurea-mymusic-bar .browse-title{flex:0 0 auto!important;max-width:fit-content!important;margin-right:8px!important;order:1!important;}",
       "#aurea-mm-libs{display:none;order:2;align-items:center;gap:3px;margin:0 6px 0 2px;padding:3px;border-radius:999px;background:#0a0c11;border:1px solid rgba(var(--aurea-accent-rgb,229,192,123),0.32);flex-shrink:0;}",
       "#browse-view .subtoolbar.aurea-mymusic-bar #aurea-mm-libs{display:inline-flex!important;}",
-      "#browse-view .subtoolbar.aurea-mymusic-bar .browse-commands{flex:0 0 auto!important;margin-left:2px!important;order:3!important;}",
+      "#aurea-mm-search{display:none;order:3;align-items:center;justify-content:center;width:32px;height:32px;margin:0 2px;border-radius:50%;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.04);color:#e7ecf4;cursor:pointer;flex-shrink:0;}",
+      "#aurea-mm-search:hover{border-color:var(--aurea-accent,#e5c07b);color:var(--aurea-accent,#e5c07b);background:rgba(var(--aurea-accent-rgb,229,192,123),0.14);}",
+      "#browse-view .subtoolbar.aurea-mymusic-bar #aurea-mm-search{display:inline-flex!important;}",
+      "body.aurea-in-mymusic #aurea-search-pill{display:none!important;}",
+      "#browse-view .subtoolbar.aurea-mymusic-bar .browse-commands{flex:0 0 auto!important;margin-left:2px!important;order:4!important;}",
       "#browse-view .subtoolbar.aurea-mymusic-bar .browse-commands tr{display:inline-flex;align-items:center;gap:0;}",
-      "#browse-view .subtoolbar.aurea-mymusic-bar .spacer{order:4!important;flex:1 1 auto!important;min-width:0!important;}",
+      "#browse-view .subtoolbar.aurea-mymusic-bar .spacer{order:5!important;flex:1 1 auto!important;min-width:0!important;}",
       /* Hide redundant subtitle under 'Mi Música' and center title cleanly */
       "#browse-view .subtoolbar.aurea-mymusic-bar .subtoolbar-subtitle{display:none!important;}",
       "#browse-view .subtoolbar.aurea-mymusic-bar .subtoolbar-title{line-height:var(--sub-toolbar-height,44px)!important;padding-top:0!important;padding-bottom:0!important;margin-top:0!important;}",
@@ -729,6 +733,22 @@
     if (!sub) return;
     var row = sub.querySelector(".layout");
     if (!row) return;
+    if (!document.getElementById("aurea-mm-search")) {
+      var sbtn = document.createElement("button");
+      sbtn.id = "aurea-mm-search";
+      sbtn.type = "button";
+      sbtn.title = "Buscar música (local y Deezer)";
+      sbtn.setAttribute("aria-label", "Buscar música");
+      sbtn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>';
+      sbtn.onclick = function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        closeOverlay();
+        closeDrawer();
+        openBrowseShortcut("-s");
+      };
+      row.appendChild(sbtn);
+    }
     var wrap = document.getElementById("aurea-mm-libs");
     if (!wrap) {
       wrap = document.createElement("div");
@@ -796,6 +816,7 @@
     var isHome = !hasBackBtn && (txt === "inicio" || txt === "home");
     sub.classList.toggle("aurea-mymusic-bar", isMyMusic);
     bv.classList.toggle("aurea-home-active", isHome);
+    document.body.classList.toggle("aurea-in-mymusic", isMyMusic);
     if (isMyMusic) renderMyMusicLibPills(sub);
     if (isHome) renderHomeStage(false);
   }
