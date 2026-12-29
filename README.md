@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/cejas999/aurea/releases/tag/v1.4.0"><img src="https://img.shields.io/badge/Release-v1.4.0-e5c07b?style=for-the-badge&labelColor=0d1117" alt="Release v1.4.0"/></a>
+  <a href="https://github.com/cejas999/aurea/releases/tag/v1.4.4"><img src="https://img.shields.io/badge/Release-v1.4.4-e5c07b?style=for-the-badge&labelColor=0d1117" alt="Release v1.4.4"/></a>
   <img src="https://img.shields.io/badge/Kernel-6.12%20PREEMPT__RT-54c688?style=for-the-badge&labelColor=0d1117" alt="Kernel PREEMPT_RT"/>
   <img src="https://img.shields.io/badge/Audio-Bit--Perfect%2016%2F44.1-38e8ff?style=for-the-badge&labelColor=0d1117" alt="Bit-Perfect"/>
   <img src="https://img.shields.io/badge/DSP-CamillaDSP%20v4.1.3-c99a4b?style=for-the-badge&labelColor=0d1117" alt="CamillaDSP"/>
@@ -146,7 +146,7 @@ Optimizaciones adicionales incluidas:
 
 ## 🚀 Instalación rápida en 3 pasos
 
-1. **Descarga la imagen** desde [Releases → `v1.4.0`](https://github.com/cejas999/aurea/releases/tag/v1.4.0):
+1. **Descarga la imagen base** desde [Releases → `v1.4.0`](https://github.com/cejas999/aurea/releases/tag/v1.4.0) *(y tras instalar, actualiza a [`v1.4.4`](https://github.com/cejas999/aurea/releases/tag/v1.4.4) en 1 clic desde **Sistema → Actualizaciones**)*:
    - `AUREA-v1.4.0-x86_64.img.xz` (**588 MB** comprimida · `2.77 GiB` sin comprimir)
    - SHA-256: `80b78c23f6b47cd3742f8d0407d299ce383fcc7abd2634d27f0f08a74189a14b`
 2. **Grábala en una memoria USB (≥ 8 GB)** directamente *(sin descomprimir)* con **BalenaEtcher** o **Rufus**.
@@ -233,7 +233,8 @@ aurea/
 
 | Versión | Destacado |
 |---|---|
-| **`v1.4.0`** ⭐ | **Actualizaciones OTA en 1 clic** desde Sistema (`hifi-updates.sh` + `/etc/aurea-version`), **navegación móvil rediseñada** (barra inferior para una mano, `Mi Música` en 2 filas sin recortes, 5 pestañas fijas en Ajustes) y corrección de LMS 9.1.1 (`--quiet --nosb1slimp3sync`) + sincronía automática de bibliotecas virtuales. |
+| **`v1.4.4`** ⭐ | **Actualización OTA consolidada**: corrección de scroll táctil móvil (`touch-action: pan-y` en Ajustes y menú), botón **«Aplicar y recargar AUREA»** con limpieza de caché, resumen de novedades en tarjeta OTA y etiqueta de versión en el menú lateral. |
+| **`v1.4.0`** | **Imagen maestra base (`588 MB`)** con actualizador OTA en 1 clic (`hifi-updates.sh` + `/etc/aurea-version`), navegación móvil rediseñada (barra inferior para una mano, `Mi Música` en 2 filas sin recortes, 5 pestañas fijas en Ajustes) y corrección de LMS 9.1.1 (`--quiet --nosb1slimp3sync`) + sincronía automática de bibliotecas virtuales. |
 | **`v1.3.1`** | **Descubrimiento Inteligente estilo Roon Radio** (*Don't Stop The Music* + Deezer Smart Radio / Flow / Biblioteca Local en 1 clic), LMS 9.1.1 optimizado y `dbhighmem` adaptativo automático según la RAM. |
 | **`v1.3`** | Pantalla de carga silenciosa `AUREA OS` en `tty1` + barra de progreso e instalador `ENTER`, Asistente Web de 4 pasos, GRUB silencioso y `NetworkManager-wait-online` sin `[FAILED]` offline. |
 | **`v1.2.1`** | Perfil adaptativo low-RAM/ZRAM (`2–64 GB`), parche anti-corrupción ARL de Deezer (`LOSSLESS` 16/44.1), sincronía de reloj sin remuestreo, blindaje `0.0 dB` y Limpieza + SSD TRIM. |
