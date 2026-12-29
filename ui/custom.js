@@ -271,7 +271,7 @@
       '  <div class="ad-toprow">',
       '    <div class="ad-brand">',
       '      <img src="/signal/aurea-icon.svg" alt="AUREA">',
-      '      <div><div class="ad-wordmark">AUREA</div><div class="ad-tag">AUDIO</div></div>',
+      '      <div><div class="ad-wordmark">AUREA</div><div class="ad-tag">AUDIO · v1.4.1</div></div>',
       '    </div>',
       '    <button type="button" class="ad-close" id="ad-close-btn" aria-label="Cerrar menú" title="Cerrar menú">' + SVG_CLOSE + '</button>',
       '  </div>',

@@ -1612,6 +1612,7 @@ function renderUpdates(data) {
         <div class="stat" style="border-color:${job.state === 'done' ? 'rgba(52,211,153,0.4)' : 'rgba(248,113,113,0.45)'}">
           <div class="stat-k"><span>Última operación</span><span class="pill ${job.state === 'done' ? 'ok' : 'warn'}">${job.state === 'done' ? 'COMPLETADA' : 'ERROR'}</span></div>
           <div class="stat-v" style="font-size:0.86rem">${esc(job.message || '')}</div>
+          ${job.state === 'done' && job.target === 'aurea' ? `<div style="margin-top:10px"><button class="btn small primary" onclick="(window.parent&&window.parent!==window?window.parent:window).location.reload()">Aplicar y recargar AUREA</button></div>` : ''}
         </div>`;
     } else {
       jobBox.style.display = 'none';
