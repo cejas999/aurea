@@ -13,12 +13,26 @@ CPUS=$(nproc 2>/dev/null || echo 2)
 if [ "$MEM_MB" -ge 5600 ]; then
   PROFILE="reference"
   SL_BUF="65536:65536"   # 128 MB RAM Play (for >= 6 GB RAM)
+  LMS_HIGHMEM=1
 elif [ "$MEM_MB" -ge 2800 ]; then
   PROFILE="balanced"
   SL_BUF="32768:32768"   # 64 MB RAM Play (for 3-5 GB RAM)
+  LMS_HIGHMEM=1
 else
   PROFILE="low_ram"
   SL_BUF="16384:16384"   # 32 MB RAM Play (for 1-2 GB RAM)
+  LMS_HIGHMEM=0
+fi
+
+# Adaptive LMS SQLite RAM cache (dbhighmem=1 on >=3 GB RAM, 0 on 1-2 GB PCs to prevent OOM)
+LMS_PREFS="/var/lib/squeezeboxserver/prefs/server.prefs"
+if [ -f "$LMS_PREFS" ]; then
+  if grep -q '^dbhighmem:' "$LMS_PREFS"; then
+    sed -i "s/^dbhighmem:.*/dbhighmem: ${LMS_HIGHMEM}/" "$LMS_PREFS" || true
+  else
+    echo "dbhighmem: ${LMS_HIGHMEM}" >> "$LMS_PREFS" || true
+  fi
+  chown squeezeboxserver:nogroup "$LMS_PREFS" 2>/dev/null || true
 fi
 
 cat > /run/aurea-squeezelite.env <<EOF

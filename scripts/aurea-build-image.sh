@@ -252,6 +252,8 @@ grep -q "usbcore.autosuspend=-1" "${MNT}/boot/grub/grub.cfg" || { echo "ERROR: u
 [ -x "${MNT}/usr/local/bin/hifi-cleanup.sh" ] || { echo "ERROR: hifi-cleanup.sh missing!"; exit 1; }
 grep -q "Ignoring invalid user.getArl response" "${MNT}/var/lib/squeezeboxserver/cache/InstalledPlugins/Plugins/Deezer/API/Async.pm" || { echo "ERROR: Deezer ARL guard missing!"; exit 1; }
 grep -q "quality: LOSSLESS" "${MNT}/var/lib/squeezeboxserver/prefs/plugin/deezer.prefs" || { echo "ERROR: Deezer quality not LOSSLESS!"; exit 1; }
+grep -q "DontStopTheMusic: enabled" "${MNT}/var/lib/squeezeboxserver/prefs/plugin/state.prefs" || { echo "ERROR: DontStopTheMusic not enabled!"; exit 1; }
+grep -q -- "--nosb1slimp3sync" "${MNT}/etc/default/lyrionmusicserver" || { echo "ERROR: LMS tuning flags missing!"; exit 1; }
 grep -q "enable_rate_adjust: true" "${MNT}/etc/camilladsp/configs/stereo_default_44k.yml" || { echo "ERROR: clock sync missing in stereo_default_44k.yml!"; exit 1; }
 grep -qx "uninitialized" "${MNT}/etc/machine-id" || { echo "ERROR: machine-id not uninitialized!"; exit 1; }
 [ -z "$(ls -A "${MNT}/etc/NetworkManager/system-connections" 2>/dev/null)" ] || { echo "ERROR: Wi-Fi connections leaked!"; exit 1; }
@@ -302,6 +304,11 @@ COMPATIBILIDAD UNIVERSAL (INCLUIDOS PCs DE BAJOS RECURSOS):
 - Cualquier DAC USB estereo o multicanal (incluido Okto Research dac8 PRO 8ch).
 
 NOVEDADES EN AUREA ${VERSION}:
+- Descubrimiento Inteligente estilo Roon Radio (Don't Stop The Music + Deezer
+  Smart Radio / Flow / Biblioteca Local) configurable en 1 clic desde
+  Reproduccion y DSP.
+- Lyrion Music Server 9.1.1 afinado para menor consumo (--nosb1slimp3sync
+  --nodebuglog) + dbhighmem adaptativo automatico segun la RAM del PC.
 - Pantalla de carga silenciosa AUREA OS en tty1 con barra de progreso en vivo,
   panel de estado (IP, DAC, carpeta de musica) e instalador interactivo con
   tecla ENTER cuando arrancas desde memoria USB.

@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/cejas999/aurea/releases/tag/v1.3"><img src="https://img.shields.io/badge/Release-v1.3-e5c07b?style=for-the-badge&labelColor=0d1117" alt="Release v1.3"/></a>
+  <a href="https://github.com/cejas999/aurea/releases/tag/v1.3.1"><img src="https://img.shields.io/badge/Release-v1.3.1-e5c07b?style=for-the-badge&labelColor=0d1117" alt="Release v1.3.1"/></a>
   <img src="https://img.shields.io/badge/Kernel-6.12%20PREEMPT__RT-54c688?style=for-the-badge&labelColor=0d1117" alt="Kernel PREEMPT_RT"/>
   <img src="https://img.shields.io/badge/Audio-Bit--Perfect%2016%2F44.1-38e8ff?style=for-the-badge&labelColor=0d1117" alt="Bit-Perfect"/>
   <img src="https://img.shields.io/badge/DSP-CamillaDSP%20v4.1.3-c99a4b?style=for-the-badge&labelColor=0d1117" alt="CamillaDSP"/>
@@ -231,7 +231,8 @@ aurea/
 
 | Versión | Destacado |
 |---|---|
-| **`v1.3`** ⭐ | Pantalla de carga silenciosa `AUREA OS` en `tty1` + barra de progreso e instalador `ENTER`, Asistente Web de 4 pasos, GRUB silencioso y `NetworkManager-wait-online` sin `[FAILED]` offline. |
+| **`v1.3.1`** ⭐ | **Descubrimiento Inteligente estilo Roon Radio** (*Don't Stop The Music* + Deezer Smart Radio / Flow / Biblioteca Local en 1 clic), LMS 9.1.1 optimizado (`--nosb1slimp3sync --nodebuglog`) y `dbhighmem` adaptativo automático según la RAM. |
+| **`v1.3`** | Pantalla de carga silenciosa `AUREA OS` en `tty1` + barra de progreso e instalador `ENTER`, Asistente Web de 4 pasos, GRUB silencioso y `NetworkManager-wait-online` sin `[FAILED]` offline. |
 | **`v1.2.1`** | Perfil adaptativo low-RAM/ZRAM (`2–64 GB`), parche anti-corrupción ARL de Deezer (`LOSSLESS` 16/44.1), sincronía de reloj sin remuestreo, blindaje `0.0 dB` y Limpieza + SSD TRIM. |
 | **`v1.2`** | Arranque híbrido UEFI + Legacy BIOS, `amd64-microcode`, instalador anti-colisión `udev`, nueva interfaz AUREA v1.2 (escritorio, tablet y móvil) y optimizaciones profundas de Debian. |
 

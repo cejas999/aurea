@@ -1,0 +1,3 @@
+# AUREA optimized Lyrion Music Server options (LMS 9.1.1+)
+SLIMUSER=squeezeboxserver
+SLIMOPTIONS="--quiet --nosb1slimp3sync --nodebuglog"

@@ -595,6 +595,20 @@
       <div class="glass-card">
         <div class="card-head">
           <div class="card-head-left">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 8v4l3 3"/><path d="M18 2v6h6"/></svg></div>
+            <div>
+              <div class="card-title">Descubrimiento Inteligente (Estilo Roon Radio)</div>
+              <div class="card-desc">Continúa automáticamente con canciones similares al terminar un álbum o lista</div>
+            </div>
+          </div>
+          <span id="discoveryPill" class="pill">Cargando...</span>
+        </div>
+        <div id="discoveryList" class="list"></div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-head">
+          <div class="card-head-left">
             <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg></div>
             <div>
               <div class="card-title">Perfiles CamillaDSP (64-bit Float · 44.1 kHz)</div>
@@ -935,6 +949,7 @@ function switchTab(tab) {
   if (history.replaceState) history.replaceState(null, '', '#' + tab);
 
   if (tab === 'sources') { loadLibrary(); loadDeezer(); loadDisks(); }
+  if (tab === 'playback') { loadDiscovery(); }
   if (tab === 'network' && !wifiLoadedOnce) loadWifi(true);
   if (tab === 'system') {
     if (wantsSystemMetrics()) refresh();
@@ -1094,6 +1109,43 @@ async function removeDeezerAccount(id, name) {
   const res = await postJson('/signal/api/deezer/delete', { id });
   showToast(res.message || 'Cuenta eliminada');
   loadDeezer();
+}
+
+/* === SMART DISCOVERY (DSTM / ROON RADIO) === */
+async function loadDiscovery() {
+  try {
+    const r = await fetch('/signal/api/discovery');
+    const d = await r.json();
+    if (!d.ok) return;
+    const pill = document.getElementById('discoveryPill');
+    if (pill) {
+      const on = d.provider && d.provider !== '0';
+      pill.className = 'pill ' + (on ? 'ok' : '');
+      pill.textContent = on ? 'ACTIVO' : 'APAGADO';
+    }
+    const list = document.getElementById('discoveryList');
+    if (list) {
+      list.innerHTML = (d.options || []).map(o => {
+        const act = String(o.id) === String(d.provider || '0');
+        return `<button class="item-btn ${act ? 'active' : ''}" onclick="setDiscovery('${esc(o.id)}','${esc(o.name).replace(/'/g, "\\'")}')">
+          <div>
+            <div class="item-main">${esc(o.name)} ${act ? '<span class="pill gold">ACTIVO</span>' : ''}</div>
+            <div class="item-sub">${esc(o.desc)}</div>
+          </div>
+          <span class="pill ${act ? 'ok' : ''}">${act ? 'Seleccionado' : 'Elegir'}</span>
+        </button>`;
+      }).join('');
+    }
+  } catch (e) {}
+}
+async function setDiscovery(provider, name) {
+  const res = await postJson('/signal/api/discovery', { provider });
+  if (res.ok) {
+    showToast('Descubrimiento: ' + name);
+    loadDiscovery();
+  } else {
+    showToast('Error: ' + (res.error || 'No se pudo aplicar'));
+  }
 }
 
 /* === DSP & ACTIONS === */

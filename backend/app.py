@@ -1322,6 +1322,58 @@ async def api_action(request):
     return web.json_response({"ok": False, "error": "Acción no válida"}, status=400)
 
 
+async def api_discovery_get(request):
+    options = [
+        {"id": "0", "name": "Desactivado", "desc": "Detiene la reproducción al finalizar el álbum o cola actual"},
+        {"id": "PLUGIN_DEEZER_DSTM_SMART_RADIO", "name": "Deezer Smart Radio (Estilo Roon Radio)", "desc": "Continúa automáticamente con canciones similares en FLAC 16/44.1 (respaldo local si no hay red)"},
+        {"id": "PLUGIN_DEEZER_DSTM_FLOW", "name": "Deezer Flow", "desc": "Mezcla infinita personalizada basada en tu historial y favoritos de Deezer"},
+        {"id": "PLUGIN_RANDOM_TITLEMIX_KEEP_GENRES", "name": "Biblioteca Local · Mismo género", "desc": "Continúa sin internet reproduciendo pistas del mismo género de tu disco"},
+        {"id": "PLUGIN_RANDOM_TRACK", "name": "Biblioteca Local · Mezcla inteligente", "desc": "Explora pistas variadas de toda tu colección local automáticamente"},
+    ]
+    active = "0"
+    try:
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=3)) as session:
+            async with session.post(LMS_URL, json={"id": 1, "method": "slim.request", "params": ["-", ["players", 0, 10]]}) as r:
+                players = (((await r.json()).get("result") or {}).get("players_loop")) or []
+            local = next((p for p in players if str(p.get("ip", "")).startswith("127.0.0.1") or p.get("name") == "AUREA"), players[0] if players else None)
+            if local:
+                pid = local["playerid"]
+                async with session.post(LMS_URL, json={"id": 2, "method": "slim.request", "params": [pid, ["playerpref", "plugin.dontstopthemusic:provider", "?"]]}) as r:
+                    val = ((await r.json()).get("result") or {}).get("_p2")
+                if val is not None and str(val) != "":
+                    active = str(val)
+    except Exception:
+        pass
+    return web.json_response({"ok": True, "provider": active, "options": options})
+
+
+async def api_discovery_set(request):
+    body = await request.json()
+    provider = str(body.get("provider") or "0").strip()
+    allowed = {
+        "0",
+        "PLUGIN_DEEZER_DSTM_SMART_RADIO",
+        "PLUGIN_DEEZER_DSTM_FLOW",
+        "PLUGIN_RANDOM_TITLEMIX_KEEP_GENRES",
+        "PLUGIN_RANDOM_TRACK",
+    }
+    if provider not in allowed:
+        return web.json_response({"ok": False, "error": "Modo de descubrimiento inválido"}, status=400)
+    try:
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=3)) as session:
+            async with session.post(LMS_URL, json={"id": 1, "method": "slim.request", "params": ["-", ["players", 0, 10]]}) as r:
+                players = (((await r.json()).get("result") or {}).get("players_loop")) or []
+            local = next((p for p in players if str(p.get("ip", "")).startswith("127.0.0.1") or p.get("name") == "AUREA"), players[0] if players else None)
+            if not local:
+                return web.json_response({"ok": False, "error": "Reproductor AUREA no disponible"}, status=404)
+            pid = local["playerid"]
+            val = 0 if provider == "0" else provider
+            await session.post(LMS_URL, json={"id": 2, "method": "slim.request", "params": [pid, ["playerpref", "plugin.dontstopthemusic:provider", val]]})
+        return web.json_response({"ok": True, "provider": provider})
+    except Exception as e:
+        return web.json_response({"ok": False, "error": str(e)}, status=500)
+
+
 async def api_setup_status(request):
     try:
         rc, out, err = await asyncio.to_thread(run_helper, SETUP_HELPER, "status", timeout=10)
@@ -1367,6 +1419,8 @@ app.router.add_get("/signal/aurea-icon.svg", aurea_icon)
 app.router.add_get("/signal/setup", setup_page)
 app.router.add_get("/signal/api/setup", api_setup_status)
 app.router.add_post("/signal/api/setup/apply", api_setup_apply)
+app.router.add_get("/signal/api/discovery", api_discovery_get)
+app.router.add_post("/signal/api/discovery", api_discovery_set)
 app.router.add_get("/signal/api/status", api_status)
 app.router.add_post("/signal/api/config", api_select_config)
 app.router.add_post("/signal/api/dac", api_select_dac)
