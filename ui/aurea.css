@@ -57,6 +57,16 @@ html, body {
   background-color: #0b0d12 !important;
   -webkit-font-smoothing: antialiased;
 }
+/* Material Skin sets body { touch-action: none }; re-enable vertical touch scroll on AUREA overlays & Home stage */
+body.aurea-overlay-open,
+body.aurea-drawer-open,
+#aurea-overlay,
+#aurea-overlay-frame,
+#aurea-home-stage,
+#aurea-drawer,
+.ad-nav {
+  touch-action: pan-y !important;
+}
 
 /* Clean, slim dark scrollbars (hide horizontal bars on Home carousels) */
 * {

@@ -39,15 +39,27 @@
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 999px; }
   ::-webkit-scrollbar-thumb:hover { background: rgba(var(--accent-rgb), 0.55); }
-  html, body {
+  html {
     color-scheme: dark;
-    min-height: 100%;
+    height: 100%;
+    overflow: hidden;
+    touch-action: pan-y;
+    background: var(--bg-base);
+  }
+  body {
+    color-scheme: dark;
+    height: 100%;
     font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     color: var(--text);
     background: var(--bg-base);
     line-height: 1.48;
     -webkit-font-smoothing: antialiased;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
   }
+  details.collapsible, .glass-card { scroll-margin-top: 138px; }
   body.embedded {
     background: transparent !important;
   }
@@ -1582,6 +1594,7 @@ async function startDiskInstall(kname, model, size, hasMusic) {
 
 /* === UPDATES === */
 let updatesPollTimer = null;
+let updatesRanThisSession = false;
 function onUpdatesToggle() {
   const det = document.getElementById('detUpdates');
   if (det && det.open) loadUpdatesStatus();
@@ -1593,8 +1606,10 @@ function renderUpdates(data) {
   const content = document.getElementById('updatesContent');
   const job = data.job || {};
   const cache = data.cache || (data.checked_at ? data : null);
+  const availTotal = cache ? (cache.total_available || 0) : 0;
 
   if (job.running) {
+    updatesRanThisSession = true;
     if (hint) { hint.textContent = 'Instalando...'; hint.className = 'pill warn'; }
     jobBox.style.display = 'block';
     jobBox.innerHTML = `
@@ -1606,7 +1621,9 @@ function renderUpdates(data) {
     if (!updatesPollTimer) updatesPollTimer = setInterval(loadUpdatesStatus, 2200);
   } else {
     if (updatesPollTimer) { clearInterval(updatesPollTimer); updatesPollTimer = null; }
-    if (job.state === 'done' || job.state === 'error') {
+    // Hide stale previous completed job box when a NEW update is available so the "Actualizar AUREA" button is immediately visible on mobile
+    const showJobResult = (job.state === 'error') || (job.state === 'done' && (updatesRanThisSession || availTotal === 0));
+    if (showJobResult) {
       jobBox.style.display = 'block';
       jobBox.innerHTML = `
         <div class="stat" style="border-color:${job.state === 'done' ? 'rgba(52,211,153,0.4)' : 'rgba(248,113,113,0.45)'}">

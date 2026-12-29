@@ -198,7 +198,8 @@
       ".ad-power-btn:hover{background:rgba(248,113,113,0.22);color:#fff;}",
 
       /* Fast Solid Full-Screen Overlay (for AUREA Settings, DarkLogic LMS, or CamillaGUI) */
-      "#aurea-overlay{position:fixed;inset:0;z-index:2350;background:#0b0e14;display:none;flex-direction:column;padding-top:env(safe-area-inset-top,0px);}",
+      "body.aurea-overlay-open,body.aurea-drawer-open{touch-action:pan-y!important;}",
+      "#aurea-overlay{position:fixed;inset:0;height:100vh;height:100dvh;z-index:2350;background:#0b0e14;display:none;flex-direction:column;overflow:hidden;touch-action:pan-y!important;padding-top:env(safe-area-inset-top,0px);}",
       "#aurea-overlay.open{display:flex;}",
       "#aurea-lms-bar{display:none;height:50px;background:#0d1017;border-bottom:1px solid rgba(var(--aurea-accent-rgb,229,192,123),0.32);padding:0 14px;align-items:center;justify-content:space-between;flex-shrink:0;color:#fff;font-family:'Inter',-apple-system,sans-serif;}",
       "#aurea-overlay.mode-bar #aurea-lms-bar{display:flex;}",
@@ -206,7 +207,7 @@
       ".alb-close{width:34px;height:34px;padding:0;margin:0;border-radius:50%;border:1px solid rgba(var(--aurea-accent-rgb,229,192,123),0.35);background:rgba(var(--aurea-accent-rgb,229,192,123),0.1);color:var(--aurea-accent,#e5c07b);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}",
       ".alb-close svg{display:block;width:16px;height:16px;}",
       ".alb-close:hover{background:rgba(var(--aurea-accent-rgb,229,192,123),0.22);}",
-      "#aurea-overlay-frame{width:100%;flex:1;border:none;background:#0b0e14;}",
+      "#aurea-overlay-frame{width:100%;height:100%;flex:1 1 auto;min-height:0;border:none;background:#0b0e14;display:block;touch-action:pan-y!important;-webkit-overflow-scrolling:touch;}",
 
       /* Fast Solid Power Modal */
       "#aurea-power-modal{position:fixed;inset:0;z-index:2500;background:rgba(0,0,0,0.72);display:none;align-items:center;justify-content:center;padding:18px;}",
@@ -271,7 +272,7 @@
       '  <div class="ad-toprow">',
       '    <div class="ad-brand">',
       '      <img src="/signal/aurea-icon.svg" alt="AUREA">',
-      '      <div><div class="ad-wordmark">AUREA</div><div class="ad-tag">AUDIO · v1.4.1</div></div>',
+      '      <div><div class="ad-wordmark">AUREA</div><div class="ad-tag">AUDIO · v1.4.2</div></div>',
       '    </div>',
       '    <button type="button" class="ad-close" id="ad-close-btn" aria-label="Cerrar menú" title="Cerrar menú">' + SVG_CLOSE + '</button>',
       '  </div>',
@@ -518,6 +519,7 @@
     state.drawerOpen = true;
     document.getElementById("aurea-drawer").classList.add("open");
     document.getElementById("aurea-drawer-scrim").classList.add("open");
+    document.body.classList.add("aurea-drawer-open");
   }
 
   function closeDrawer() {
@@ -526,6 +528,7 @@
     var s = document.getElementById("aurea-drawer-scrim");
     if (d) d.classList.remove("open");
     if (s) s.classList.remove("open");
+    document.body.classList.remove("aurea-drawer-open");
   }
 
   function syncOverlayBottomOffset() {
@@ -972,8 +975,8 @@
     });
 
     var ccss = document.getElementById("customcss");
-    if (ccss && ccss.href && ccss.href.indexOf("v=aurea15") === -1) {
-      ccss.href = ccss.href.split("?")[0] + "?v=aurea15";
+    if (ccss && ccss.href && ccss.href.indexOf("v=aurea16") === -1) {
+      ccss.href = ccss.href.split("?")[0] + "?v=aurea16";
     }
 
     var tries = 0;
