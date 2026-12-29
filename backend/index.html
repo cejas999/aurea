@@ -1629,7 +1629,7 @@ function renderUpdates(data) {
         <div class="stat" style="border-color:${job.state === 'done' ? 'rgba(52,211,153,0.4)' : 'rgba(248,113,113,0.45)'}">
           <div class="stat-k"><span>Última operación</span><span class="pill ${job.state === 'done' ? 'ok' : 'warn'}">${job.state === 'done' ? 'COMPLETADA' : 'ERROR'}</span></div>
           <div class="stat-v" style="font-size:0.86rem">${esc(job.message || '')}</div>
-          ${job.state === 'done' && job.target === 'aurea' ? `<div style="margin-top:10px"><button class="btn small primary" onclick="(window.parent&&window.parent!==window?window.parent:window).location.reload()">Aplicar y recargar AUREA</button></div>` : ''}
+          ${job.state === 'done' && job.target === 'aurea' ? `<div style="margin-top:10px"><button class="btn small primary" onclick="reloadAfterOta()">Aplicar y recargar AUREA</button></div>` : ''}
         </div>`;
     } else {
       jobBox.style.display = 'none';
@@ -1664,7 +1664,7 @@ function renderUpdates(data) {
       <div class="row" style="justify-content:space-between">
         <div>
           <div class="item-main">AUREA Reference OS (OTA) ${aurea.update_available ? `<span class="pill gold">v${esc(aurea.latest)} disponible</span>` : '<span class="pill ok">AL DÍA</span>'}</div>
-          <div class="item-sub">${aurea.error ? esc(aurea.error) : `Instalada: v${esc(aurea.installed || '1.4.3')} · Última oficial: v${esc(aurea.latest || aurea.installed || '1.4.3')} · Actualiza interfaz, panel y scripts sin tocar tus ajustes ni tu música.`}${aurea.update_available && aurea.notes ? `<div style="margin-top:4px;color:var(--accent);font-weight:600">✦ ${esc(aurea.notes)}</div>` : ''}</div>
+          <div class="item-sub">${aurea.error ? esc(aurea.error) : `Instalada: v${esc(aurea.installed || '1.4.4')} · Última oficial: v${esc(aurea.latest || aurea.installed || '1.4.4')} · Actualiza interfaz, panel y scripts sin tocar tus ajustes ni tu música.`}${aurea.update_available && aurea.notes ? `<div style="margin-top:4px;color:var(--accent);font-weight:600">✦ ${esc(aurea.notes)}</div>` : ''}</div>
         </div>
         ${aurea.update_available && !job.running ? `<button class="btn small primary" onclick="installUpdate('aurea')">Actualizar AUREA</button>` : ''}
       </div>
@@ -1701,6 +1701,16 @@ function renderUpdates(data) {
       </div>
     </div>`;
   content.innerHTML = html;
+}
+async function reloadAfterOta() {
+  try {
+    await Promise.all([
+      fetch('/material/custom.js', { cache: 'reload' }).catch(() => {}),
+      fetch('/signal?embed=1', { cache: 'reload' }).catch(() => {})
+    ]);
+  } catch (e) {}
+  const topWin = (window.parent && window.parent !== window) ? window.parent : window;
+  topWin.location.reload();
 }
 async function loadUpdatesStatus() {
   try {
