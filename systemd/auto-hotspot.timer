@@ -1,0 +1,11 @@
+[Unit]
+Description=Delayed Emergency Auto-Hotspot Check (25s after boot)
+After=NetworkManager.service
+
+[Timer]
+OnBootSec=25s
+AccuracySec=2s
+Unit=auto-hotspot.service
+
+[Install]
+WantedBy=timers.target

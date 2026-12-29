@@ -1,0 +1,9 @@
+[Unit]
+Description=Emergency Auto-Hotspot Fallback (Streamer-Setup)
+After=NetworkManager.service
+Wants=NetworkManager.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/auto-hotspot.sh

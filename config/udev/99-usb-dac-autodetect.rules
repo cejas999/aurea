@@ -1,0 +1,1 @@
+ACTION=="add|remove", SUBSYSTEM=="sound", KERNEL=="controlC*", ENV{ID_BUS}=="usb", RUN+="/bin/systemctl try-restart camilladsp.service"

@@ -1,0 +1,14 @@
+[Unit]
+Description=AUREA First-Boot Disk Expansion and Unique Identity Setup
+DefaultDependencies=no
+After=local-fs.target systemd-machine-id-commit.service
+Before=network-pre.target ssh.service systemd-user-sessions.service
+ConditionPathExists=/etc/aurea-firstboot-pending
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/aurea-firstboot.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

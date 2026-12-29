@@ -1,0 +1,11 @@
+[Unit]
+Description=AUREA Bit-Perfect Player Settings Guard
+After=lyrionmusicserver.service squeezelite.service
+Wants=lyrionmusicserver.service squeezelite.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/aurea-bitperfect-guard.py
+
+[Install]
+WantedBy=multi-user.target

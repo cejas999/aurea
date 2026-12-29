@@ -1,0 +1,11 @@
+[Unit]
+Description=Hi-Fi CPU Performance and USB Always-On Tuning
+After=multi-user.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/hifi-tuning.sh
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,8 @@
+[Unit]
+Description=Hi-Fi Storage Hot-Plug Auto-Mount (%i)
+After=udisks2.service
+Requires=udisks2.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/hifi-disks.sh automount-dev %i

@@ -1,0 +1,49 @@
+description: Plantilla Estereo 44.1 kHz con EQ Parametrico / Correccion de Sala (ajustable
+  en CamillaGUI)
+devices:
+  samplerate: 44100
+  chunksize: 1024
+  silence_threshold: -60
+  silence_timeout: 5.0
+  capture:
+    type: Alsa
+    channels: 2
+    device: hw:Loopback,1,0
+    format: S32_LE
+  playback:
+    type: Alsa
+    channels: 2
+    device: hw:D30,0,0
+    format: S32_LE
+  enable_rate_adjust: true
+  target_level: 2048
+  adjust_period: 3
+filters:
+  headroom:
+    type: Gain
+    parameters:
+      gain: -2.0
+      inverted: false
+  sub_bass_shelf:
+    type: Biquad
+    parameters:
+      type: Lowshelf
+      freq: 80
+      slope: 6.0
+      gain: 0.0
+  treble_shelf:
+    type: Biquad
+    parameters:
+      type: Highshelf
+      freq: 8000
+      slope: 6.0
+      gain: 0.0
+pipeline:
+- type: Filter
+  channels:
+  - 0
+  - 1
+  names:
+  - headroom
+  - sub_bass_shelf
+  - treble_shelf

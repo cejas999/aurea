@@ -1,0 +1,13 @@
+[Unit]
+Description=AUREA Adaptive Hardware Profile (RAM Play & Low-RAM ZRAM Auto-Tuning)
+DefaultDependencies=no
+After=local-fs.target
+Before=squeezelite.service lyrionmusicserver.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/aurea-hw-profile.sh
+
+[Install]
+WantedBy=multi-user.target

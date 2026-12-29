@@ -1,0 +1,25 @@
+# Generated images & archives
+*.img
+*.img.xz
+*.tar.gz
+*.iso
+*.zip
+
+# Secrets & local state (never commit)
+*.prefs
+*.arl
+.env
+*.key
+*.pem
+ssh_host_*
+system-connections/
+aurea_ui.json
+
+# OS / Python / Editor junk
+__pycache__/
+*.py[cod]
+*.bak*
+*.log
+.DS_Store
+Thumbs.db
+.vscode/

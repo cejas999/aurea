@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>AUREA · Ajustes Reference Audio</title>
+<link rel="icon" type="image/svg+xml" href="/signal/aurea-icon.svg">
+<style>
+  :root {
+    --accent: #e5c07b;
+    --accent-rgb: 229, 192, 123;
+    --accent-strong: #f0cf8e;
+    --bp-cyan: var(--accent);
+    --enhanced: var(--accent);
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --danger: #f87171;
+    --bg-base: #0b0e14;
+    --glass: #12161f;
+    --glass-2: #181d29;
+    --glass-hover: #202736;
+    --border: rgba(255, 255, 255, 0.085);
+    --border-accent: rgba(var(--accent-rgb), 0.45);
+    --text: #f4f6fa;
+    --muted: #94a0b8;
+  }
+  body[data-accent="emerald"] {
+    --accent: #54c688;
+    --accent-rgb: 84, 198, 136;
+    --accent-strong: #6ee7a8;
+  }
+  body[data-accent="cyan"] {
+    --accent: #38e8ff;
+    --accent-rgb: 56, 232, 255;
+    --accent-strong: #7ef0ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.16) transparent; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(var(--accent-rgb), 0.55); }
+  html, body {
+    color-scheme: dark;
+    min-height: 100%;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
+    background: var(--bg-base);
+    line-height: 1.48;
+    -webkit-font-smoothing: antialiased;
+  }
+  body.embedded {
+    background: transparent !important;
+  }
+  #ambientStandalone {
+    position: fixed; inset: -30px; z-index: 0; pointer-events: none;
+    background: radial-gradient(circle at 20% 15%, rgba(var(--accent-rgb), 0.14), transparent 55%),
+                radial-gradient(circle at 80% 85%, rgba(56, 232, 255, 0.08), transparent 55%),
+                #080a0e;
+    background-size: cover; background-position: center;
+    transition: opacity 0.6s ease;
+  }
+  #ambientArt {
+    display: none;
+  }
+  body.embedded #ambientStandalone, body.embedded #ambientArt { display: none; }
+
+  .top-hairline {
+    position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 50;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--bp-cyan), transparent);
+    opacity: 0.9;
+  }
+
+  .shell {
+    position: relative; z-index: 2;
+    max-width: 960px; margin: 0 auto;
+    padding: 0 22px 48px;
+  }
+
+  .sticky-top {
+    position: sticky; top: 0; z-index: 30;
+    padding: 18px 0 10px;
+    background: #0b0e14;
+  }
+
+  /* Manifest-inspired Header */
+  .page-header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 16px; margin-bottom: 18px;
+  }
+  .title-wrap { min-width: 0; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 2.2px;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 4px;
+  }
+  .eyebrow img { width: 16px; height: 16px; }
+  .page-title {
+    font-size: 1.75rem; font-weight: 300; letter-spacing: -0.3px;
+    color: #ffffff; line-height: 1.18;
+  }
+  .page-sub {
+    font-size: 0.84rem; color: var(--muted); margin-top: 3px;
+  }
+
+  .header-right {
+    display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 6px 13px; border-radius: 999px; font-size: 0.73rem; font-weight: 700;
+    letter-spacing: 0.6px; border: 1px solid var(--border);
+    background: #141923;
+    white-space: nowrap;
+  }
+  .badge.BIT_PERFECT { color: var(--accent); border-color: rgba(var(--accent-rgb), 0.45); }
+  .badge.ENHANCED { color: var(--accent); border-color: rgba(var(--accent-rgb), 0.45); }
+  .badge.STANDBY { color: var(--muted); }
+  .badge.WARNING { color: var(--warn); border-color: rgba(251,191,36,0.45); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+  .close-btn {
+    width: 40px; height: 40px; padding: 0; margin: 0; border-radius: 50%;
+    border: 1px solid var(--border-accent);
+    background: rgba(var(--accent-rgb), 0.1); color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0;
+    transition: background 0.12s ease;
+  }
+  .close-btn svg { display: block; width: 17px; height: 17px; }
+  .close-btn:hover {
+    background: rgba(var(--accent-rgb), 0.22);
+  }
+
+  /* Navigation Pill Strip */
+  .nav-strip {
+    display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+    padding: 5px; margin-bottom: 18px;
+    background: #10141d;
+    border: 1px solid var(--border); border-radius: 13px;
+  }
+  .nav-strip::-webkit-scrollbar { display: none; }
+  .nav-pill {
+    flex: 1; min-width: max-content;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 9px 14px; border-radius: 10px; border: 1px solid transparent;
+    background: transparent; color: var(--muted);
+    font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .nav-pill svg { width: 16px; height: 16px; opacity: 0.85; flex-shrink: 0; }
+  .nav-pill:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+  .nav-pill.active {
+    background: rgba(var(--accent-rgb), 0.15);
+    border-color: rgba(var(--accent-rgb), 0.36);
+    color: var(--accent);
+  }
+
+  .panel { display: none; animation: fadeIn 0.2s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Fast Solid Obsidian Panels (zero backdrop-filter lag) */
+  .glass-card {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    border-radius: 14px;
+    padding: 19px 21px;
+    margin-bottom: 15px;
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap;
+    padding-bottom: 14px; margin-bottom: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.065);
+  }
+  .card-head-left { display: flex; align-items: center; gap: 10px; }
+  .card-icon {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: rgba(var(--accent-rgb), 0.13);
+    border: 1px solid rgba(var(--accent-rgb), 0.28);
+    color: var(--accent);
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .card-icon svg { width: 17px; height: 17px; }
+  .card-title { font-size: 0.98rem; font-weight: 600; color: #fff; letter-spacing: 0.1px; }
+  .card-desc { font-size: 0.78rem; color: var(--muted); }
+
+  /* 4-Column Library Counters (Volumio Fuentes Tribute) */
+  .stats-hero {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+    margin-bottom: 16px;
+  }
+  .hero-box {
+    background: var(--glass-2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 12px; text-align: center;
+  }
+  .hero-num { font-size: 1.5rem; font-weight: 700; color: #fff; letter-spacing: -0.5px; }
+  .hero-lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+  /* Manifest 3-Column Setting Rows */
+  .setting-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; padding: 13px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+    flex-wrap: wrap;
+  }
+  .setting-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .setting-row:first-child { padding-top: 0; }
+  .setting-info { flex: 1; min-width: 210px; }
+  .setting-lbl { font-size: 0.9rem; font-weight: 600; color: var(--text); }
+  .setting-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .setting-ctrl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  /* Segmented Pills & Inputs */
+  .seg-group {
+    display: inline-flex; flex-wrap: wrap; gap: 4px;
+    background: rgba(10, 12, 17, 0.65); padding: 4px;
+    border-radius: 11px; border: 1px solid rgba(var(--accent-rgb), 0.32);
+  }
+  .seg-btn {
+    border: none; background: transparent; color: var(--muted);
+    padding: 7px 13px; border-radius: 8px; font-size: 0.8rem; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .seg-btn:hover { color: #fff; }
+  .seg-btn.active {
+    background: var(--accent); color: #0b0d12; font-weight: 700;
+  }
+
+  .input {
+    flex: 1; min-width: 200px; background: rgba(12, 15, 21, 0.82); color: var(--accent);
+    border: 1px solid rgba(var(--accent-rgb), 0.38); border-radius: 10px;
+    padding: 10px 13px; font-size: 0.86rem; outline: none; transition: 0.15s;
+  }
+  .input::placeholder { color: #647087; }
+  .input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.15); }
+
+  /* Buttons */
+  .btn {
+    border: 1px solid var(--border); background: var(--glass-2); color: var(--text);
+    padding: 9px 15px; border-radius: 10px; font-size: 0.82rem; font-weight: 600;
+    cursor: pointer; text-align: center; text-decoration: none; transition: all 0.16s ease;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  }
+  .btn:hover { border-color: rgba(255,255,255,0.28); background: var(--glass-hover); }
+  .btn.primary {
+    background: var(--accent); color: #0a0c10; border-color: var(--accent); font-weight: 700;
+  }
+  .btn.primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); transform: translateY(-1px); }
+  .btn.ghost-accent {
+    background: rgba(var(--accent-rgb), 0.13); color: var(--accent);
+    border-color: rgba(var(--accent-rgb), 0.4);
+  }
+  .btn.ghost-accent:hover { background: rgba(var(--accent-rgb), 0.24); }
+  .btn.small { padding: 6px 12px; font-size: 0.76rem; border-radius: 8px; }
+  .btn.danger { color: #fca5a5; border-color: rgba(248,113,113,0.35); background: rgba(248,113,113,0.08); }
+  .btn.danger:hover { background: rgba(248,113,113,0.2); border-color: rgba(248,113,113,0.6); }
+
+  /* Selectable List Items (DACs, Profiles, Disks, Wi-Fi) */
+  .list { display: flex; flex-direction: column; gap: 9px; }
+  .item-btn {
+    width: 100%; text-align: left; background: var(--glass-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px;
+    cursor: pointer; transition: all 0.16s ease;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .item-btn:hover { border-color: rgba(var(--accent-rgb), 0.45); background: var(--glass-hover); }
+  .item-btn.active {
+    border-color: var(--accent);
+    background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.13), rgba(var(--accent-rgb), 0.04));
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  .item-main { font-size: 0.9rem; font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .item-sub { font-size: 0.77rem; color: var(--muted); margin-top: 3px; }
+
+  .pill {
+    font-size: 0.69rem; padding: 2px 8px; border-radius: 999px;
+    background: rgba(255,255,255,0.08); color: var(--text); font-weight: 700; letter-spacing: 0.3px;
+  }
+  .pill.ok { background: rgba(52,211,153,0.16); color: var(--ok); border: 1px solid rgba(52,211,153,0.3); }
+  .pill.bp { background: rgba(var(--accent-rgb), 0.16); color: var(--accent); border: 1px solid rgba(var(--accent-rgb), 0.35); }
+  .pill.gold { background: rgba(var(--accent-rgb), 0.18); color: var(--accent); border: 1px solid rgba(var(--accent-rgb), 0.35); }
+  .pill.warn { background: rgba(251,191,36,0.16); color: var(--warn); border: 1px solid rgba(251,191,36,0.35); }
+
+  /* Signal Path Timeline */
+  .now-playing-strip {
+    display: flex; align-items: center; gap: 15px; padding: 13px 15px;
+    margin-bottom: 18px; border-radius: 13px;
+    background: rgba(10, 12, 17, 0.55); border: 1px solid var(--border);
+  }
+  .cover {
+    width: 64px; height: 64px; border-radius: 10px; background: var(--glass-2);
+    object-fit: cover; flex-shrink: 0; box-shadow: 0 8px 22px rgba(0,0,0,0.5);
+  }
+  .track-title { font-weight: 700; font-size: 1.04rem; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .track-sub { color: var(--muted); font-size: 0.84rem; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .path { position: relative; padding-left: 28px; }
+  .path::before {
+    content: ""; position: absolute; left: 10px; top: 10px; bottom: 14px;
+    width: 2px; background: linear-gradient(180deg, var(--accent), var(--bp-cyan));
+  }
+  .step { position: relative; margin-bottom: 16px; }
+  .step:last-child { margin-bottom: 0; }
+  .step-node {
+    position: absolute; left: -23px; top: 5px; width: 12px; height: 12px;
+    border-radius: 50%; background: var(--bg-base); border: 2.5px solid var(--bp-cyan);
+    box-shadow: 0 0 10px rgba(56,232,255,0.45);
+  }
+  .step.enhanced .step-node { border-color: var(--enhanced); box-shadow: 0 0 10px rgba(183,148,244,0.45); }
+  .step.warn .step-node { border-color: var(--warn); }
+  .step-title { font-size: 0.92rem; font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .step-detail { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+  /* Appearance Theme Swatch Cards */
+  .swatch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .swatch-card {
+    background: var(--glass-2); border: 1.5px solid var(--border);
+    border-radius: 14px; padding: 16px; cursor: pointer; text-align: left;
+    transition: all 0.18s ease; color: var(--text);
+  }
+  .swatch-card:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.25); }
+  .swatch-card.active { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.11); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+  .swatch-dots { display: flex; gap: 7px; margin-bottom: 11px; }
+  .swatch-dot { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.2); }
+  .swatch-name { font-size: 0.9rem; font-weight: 700; color: #fff; }
+  .swatch-desc { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
+
+  /* Network Status Subcard (Volumio Red Tribute) */
+  .net-subcard {
+    background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px;
+  }
+  .wifi-connect-box {
+    margin-top: 8px; padding: 14px; border-radius: 12px;
+    background: rgba(10, 12, 18, 0.85); border: 1px solid var(--border-accent);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  /* System Metrics & Collapsibles */
+  .sys-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat { background: var(--glass-2); border-radius: 12px; padding: 12px 14px; border: 1px solid var(--border); }
+  .stat-k { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .stat-v { font-size: 0.94rem; font-weight: 700; color: #fff; margin-top: 4px; word-break: break-word; }
+  .stat-sub { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+  .bar-track { height: 6px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; background: linear-gradient(90deg, var(--bp-cyan), var(--accent)); }
+  .bar-fill.ok { background: var(--ok); }
+  .bar-fill.warn { background: var(--warn); }
+  .bar-fill.danger { background: var(--danger); }
+  .cores-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 9px; }
+  .core-box { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 8px; padding: 6px; text-align: center; }
+  .core-k { font-size: 0.65rem; color: var(--muted); }
+  .core-v { font-size: 0.78rem; font-weight: 700; color: var(--text); margin-top: 1px; }
+  .proc-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--glass-2); border: 1px solid var(--border); border-radius: 9px; font-size: 0.82rem; }
+  .proc-row .val { font-weight: 700; color: var(--accent); }
+
+  details.collapsible { padding: 0; overflow: hidden; }
+  details.collapsible > summary {
+    list-style: none; cursor: pointer; padding: 16px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-size: 0.9rem; font-weight: 600; color: var(--text);
+    user-select: none; transition: all 0.15s;
+  }
+  details.collapsible > summary::-webkit-details-marker { display: none; }
+  details.collapsible > summary:hover { background: rgba(255,255,255,0.03); }
+  details.collapsible[open] > summary { color: var(--accent); border-bottom: 1px solid var(--border); }
+  .sum-left { display: inline-flex; align-items: center; gap: 10px; }
+  .chev { display: inline-block; transition: transform 0.2s ease; color: var(--accent); font-size: 0.95rem; }
+  details.collapsible[open] .chev { transform: rotate(90deg); }
+  .collapse-body { padding: 16px 20px 20px; }
+
+  .upd-log {
+    margin-top: 8px; padding: 10px; border-radius: 9px;
+    background: rgba(6, 8, 12, 0.85); border: 1px solid var(--border);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.72rem; color: #b7c2d6; max-height: 150px; overflow-y: auto;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .pkg-list {
+    margin-top: 8px; padding: 8px 10px; border-radius: 9px;
+    background: rgba(10, 13, 19, 0.75); border: 1px solid var(--border);
+    max-height: 140px; overflow-y: auto; font-size: 0.76rem; color: var(--muted);
+    display: flex; flex-direction: column; gap: 4px;
+  }
+
+  .toast {
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+    background: rgba(18, 22, 31, 0.95); backdrop-filter: blur(16px);
+    color: #fff; padding: 11px 18px; border-radius: 12px;
+    border: 1px solid var(--border-accent); box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+    font-size: 0.84rem; font-weight: 500; display: none; z-index: 99;
+    max-width: 90vw; text-align: center;
+  }
+
+  /* Tablet responsiveness */
+  @media (max-width: 900px) {
+    .shell { padding: 0 16px 42px; }
+    .swatch-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .nav-pill { padding: 9px 12px; font-size: 0.8rem; }
+  }
+  /* Phone responsiveness */
+  @media (max-width: 680px) {
+    .shell { padding: 0 12px 36px; }
+    .sticky-top { padding: 12px 0 8px; }
+    .page-header { align-items: center; gap: 10px; margin-bottom: 12px; }
+    .page-title { font-size: 1.28rem; }
+    .page-sub { display: none; }
+    .badge { padding: 4px 9px; font-size: 0.67rem; }
+    .close-btn { width: 36px; height: 36px; }
+    .nav-strip { margin-bottom: 14px; padding: 4px; gap: 4px; -webkit-overflow-scrolling: touch; }
+    .nav-pill { flex: 0 0 auto; padding: 8px 12px; font-size: 0.78rem; min-height: 36px; }
+    .glass-card { padding: 15px 14px; border-radius: 12px; margin-bottom: 12px; }
+    .setting-row { flex-direction: column; align-items: stretch; gap: 10px; }
+    .setting-ctrl { width: 100%; max-width: none !important; }
+    .input { width: 100%; min-width: 0; }
+    .btn { min-height: 40px; }
+    .stats-hero { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .hero-num { font-size: 1.28rem; }
+    .swatch-grid { grid-template-columns: 1fr; }
+    .sys-grid { grid-template-columns: 1fr; }
+    .sys-grid .stat[style*="span 2"] { grid-column: span 1 !important; }
+    .cores-row { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body data-accent="gold">
+  <div id="ambientStandalone"></div>
+  <div id="ambientArt"></div>
+  <div class="top-hairline"></div>
+
+  <div class="shell">
+    <div class="sticky-top">
+    <div class="page-header">
+      <div class="title-wrap">
+        <div class="eyebrow"><img src="/signal/aurea-icon.svg" alt="">AUREA REFERENCE</div>
+        <h1 id="pageTitle" class="page-title">Fuentes y Discos</h1>
+        <div id="pageSub" class="page-sub">Biblioteca musical, discos locales, red Samba y streaming Deezer Hi-Fi</div>
+      </div>
+      <div class="header-right">
+        <div id="gradeBadge" class="badge STANDBY"><span class="dot"></span><span id="gradeText">44.1 kHz</span></div>
+        <button class="close-btn" onclick="closeOverlay()" aria-label="Cerrar" title="Cerrar y volver a la música"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+    </div>
+
+    <div class="nav-strip">
+      <button class="nav-pill active" data-tab="sources" onclick="switchTab('sources')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        Fuentes y Discos
+      </button>
+      <button class="nav-pill" data-tab="playback" onclick="switchTab('playback')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h4l3-9 6 18 3-9h4"/></svg>
+        Reproducción y DSP
+      </button>
+      <button class="nav-pill" data-tab="appearance" onclick="switchTab('appearance')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="8.5" cy="9.5" r="1.5"/><circle cx="15.5" cy="9.5" r="1.5"/><circle cx="12" cy="15.5" r="1.5"/></svg>
+        Apariencia
+      </button>
+      <button class="nav-pill" data-tab="network" onclick="switchTab('network')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
+        Red
+      </button>
+      <button class="nav-pill" data-tab="system" onclick="switchTab('system')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Sistema
+      </button>
+    </div>
+    </div>
+
+    <!-- ==================== 1. FUENTES Y DISCOS ==================== -->
+    <div id="panel-sources" class="panel active">
+      <div class="glass-card">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+            <div>
+              <div class="card-title">Mi Biblioteca Musical</div>
+              <div class="card-desc">Estadísticas indexadas en memoria RAM de alta velocidad</div>
+            </div>
+          </div>
+          <div class="row">
+            <button class="btn small ghost-accent" onclick="doAction('rescan')">Actualizar cambios</button>
+            <button class="btn small" onclick="confirmAction('wipecache','¿Reconstruir toda la base de datos musical desde cero?')">Reescanear todo</button>
+          </div>
+        </div>
+
+        <div id="libStatsGrid" class="stats-hero">
+          <div class="hero-box"><div class="hero-num">—</div><div class="hero-lbl">Artistas</div></div>
+          <div class="hero-box"><div class="hero-num">—</div><div class="hero-lbl">Álbumes</div></div>
+          <div class="hero-box"><div class="hero-num">—</div><div class="hero-lbl">Pistas</div></div>
+          <div class="hero-box"><div class="hero-num">—</div><div class="hero-lbl">Duración</div></div>
+        </div>
+
+        <div id="virtualLibRow" class="setting-row" style="display:none">
+          <div class="setting-info">
+            <div class="setting-lbl">Biblioteca Activa</div>
+            <div class="setting-sub">Filtra al instante qué colección deseas explorar y reproducir</div>
+          </div>
+          <div id="virtualLibBtns" class="seg-group"></div>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></div>
+            <div>
+              <div class="card-title">Deezer Hi-Fi · Streaming Bit-Perfect</div>
+              <div class="card-desc">Reproducción directa en FLAC 16-bit / 44.1 kHz sin compresión</div>
+            </div>
+          </div>
+          <span id="deezerStatusPill" class="pill">Verificando...</span>
+        </div>
+
+        <div id="deezerAccountBox"></div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-lbl">Vincular o actualizar código ARL</div>
+            <div class="setting-sub">Pega tu token ARL de Deezer para activar o refrescar tu suscripción Hi-Fi</div>
+          </div>
+          <div class="setting-ctrl" style="flex:1;max-width:460px">
+            <input id="deezerArlInput" class="input" type="password" placeholder="Pegar token ARL de Deezer...">
+            <button id="btnSaveArl" class="btn primary" onclick="saveDeezerArl()">Vincular ARL</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="6" y1="8" x2="6.01" y2="8"/><line x1="6" y1="16" x2="6.01" y2="16"/></svg></div>
+            <div>
+              <div class="card-title">Unidades de Almacenamiento y Red Samba</div>
+              <div class="card-desc">Detección automática Plug & Play para discos SATA, NVMe y USB (sin UUIDs fijos)</div>
+            </div>
+          </div>
+          <div class="row">
+            <button class="btn small ghost-accent" onclick="automountDisks()">Detectar y montar</button>
+            <button class="btn small" onclick="loadDisks()">Actualizar</button>
+          </div>
+        </div>
+
+        <div id="osDiskBox" class="net-subcard" style="margin-bottom:14px"></div>
+        <div id="extraDisksList" class="list"></div>
+        <div id="blankDisksWrap" style="display:none;margin-top:14px">
+          <div class="setting-lbl" style="margin-bottom:8px;color:var(--warn)">Discos nuevos sin formato detectados</div>
+          <div id="blankDisksList" class="list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 2. REPRODUCCION Y DSP ==================== -->
+    <div id="panel-playback" class="panel">
+      <div class="glass-card">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h4l3-9 6 18 3-9h4"/></svg></div>
+            <div>
+              <div class="card-title">Ruta de Señal Auditada en Tiempo Real</div>
+              <div class="card-desc">Verificación bit a bit desde la fuente hasta el reloj maestro de tu DAC</div>
+            </div>
+          </div>
+          <span id="modeTag" class="pill gold">STOP</span>
+        </div>
+
+        <div class="now-playing-strip">
+          <img id="cover" class="cover" src="/signal/aurea-icon.svg" alt="">
+          <div style="min-width:0;flex:1">
+            <div id="trackTitle" class="track-title">Listo para reproducir</div>
+            <div id="trackSub" class="track-sub">Inicia cualquier pista para auditar cada eslabón de la cadena 16/44.1</div>
+          </div>
+        </div>
+
+        <div class="path" id="signalPath"></div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="10" rx="2"/><circle cx="8" cy="12" r="1.5"/><circle cx="16" cy="12" r="1.5"/></svg></div>
+            <div>
+              <div class="card-title">DAC de Salida Hardware (ALSA Direct HW)</div>
+              <div class="card-desc">Acceso exclusivo sin mezcladores de software (sin dmix, sin plug, sin remuestreo)</div>
+            </div>
+          </div>
+          <span class="pill ok">Volumen Fijo 100%</span>
+        </div>
+        <div id="dacList" class="list"></div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg></div>
+            <div>
+              <div class="card-title">Perfiles CamillaDSP (64-bit Float · 44.1 kHz)</div>
+              <div class="card-desc">Memoria automática por DAC USB (estéreo y triamplificación Okto dac8 PRO 8 canales)</div>
+            </div>
+          </div>
+          <a class="btn small primary" href="/gui/index.html" target="_blank">Abrir Estudio CamillaGUI</a>
+        </div>
+        <div id="configList" class="list"></div>
+      </div>
+    </div>
+
+    <!-- ==================== 3. APARIENCIA ==================== -->
+    <div id="panel-appearance" class="panel">
+      <div class="glass-card">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 10 10"/></svg></div>
+            <div>
+              <div class="card-title">Firma Visual y Color de Acento</div>
+              <div class="card-desc">Se sincroniza instantáneamente en tu PC, tablet y celular</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="swatch-grid">
+          <button class="swatch-card" data-accent-choice="gold" onclick="setAppearance({accent:'gold'})">
+            <div class="swatch-dots">
+              <span class="swatch-dot" style="background:#e5c07b"></span>
+              <span class="swatch-dot" style="background:#38e8ff"></span>
+              <span class="swatch-dot" style="background:#12151e"></span>
+            </div>
+            <div class="swatch-name">Oro Champán AUREA</div>
+            <div class="swatch-desc">Acabado cálido de referencia High-End estilo dCS / Wadax</div>
+          </button>
+
+          <button class="swatch-card" data-accent-choice="emerald" onclick="setAppearance({accent:'emerald'})">
+            <div class="swatch-dots">
+              <span class="swatch-dot" style="background:#54c688"></span>
+              <span class="swatch-dot" style="background:#6ee7a8"></span>
+              <span class="swatch-dot" style="background:#161b19"></span>
+            </div>
+            <div class="swatch-name">Esmeralda Manifest</div>
+            <div class="swatch-desc">Inspirado en la elegancia limpia de Volumio Manifest</div>
+          </button>
+
+          <button class="swatch-card" data-accent-choice="cyan" onclick="setAppearance({accent:'cyan'})">
+            <div class="swatch-dots">
+              <span class="swatch-dot" style="background:#38e8ff"></span>
+              <span class="swatch-dot" style="background:#e2e8f0"></span>
+              <span class="swatch-dot" style="background:#0f1622"></span>
+            </div>
+            <div class="swatch-name">Platino & Cian</div>
+            <div class="swatch-desc">Precisión de estudio digital estilo Linn Klimax / Roon</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
+            <div>
+              <div class="card-title">Atmósfera y Lienzo de Fondo</div>
+              <div class="card-desc">Controla cómo la carátula del álbum ilumina el cristal translúcido de AUREA</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-lbl">Fondo Reactivo de Carátula</div>
+            <div class="setting-sub">Difuminado gaussiano a pantalla completa adaptado a los colores del álbum en reproducción</div>
+          </div>
+          <div class="seg-group" id="backdropGroup">
+            <button class="seg-btn" data-bd="vivid" onclick="setAppearance({backdrop:'vivid'})">Intenso (Manifest)</button>
+            <button class="seg-btn" data-bd="subtle" onclick="setAppearance({backdrop:'subtle'})">Cristal Sutil</button>
+            <button class="seg-btn" data-bd="oled" onclick="setAppearance({backdrop:'oled'})">Negro OLED</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-lbl">Indicador Bit-Perfect en Barra Superior</div>
+            <div class="setting-sub">Muestra el estado de pureza de señal 44.1 kHz en tiempo real mientras navegas</div>
+          </div>
+          <div class="seg-group" id="badgeGroup">
+            <button class="seg-btn" data-bg="1" onclick="setAppearance({show_badge:true})">Visible</button>
+            <button class="seg-btn" data-bg="0" onclick="setAppearance({show_badge:false})">Minimalista</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 4. RED ==================== -->
+    <div id="panel-network" class="panel">
+      <div class="glass-card">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg></div>
+            <div>
+              <div class="card-title">Estado de la Red</div>
+              <div class="card-desc">Conexiones activas y dirección local mDNS sin configuración</div>
+            </div>
+          </div>
+          <button class="btn small primary" id="scanBtn" onclick="loadWifi(true)">Buscar redes Wi-Fi</button>
+        </div>
+        <div id="netStatus" class="net-subcard"></div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg></div>
+            <div>
+              <div class="card-title">Redes Inalámbricas Disponibles</div>
+              <div class="card-desc">Selecciona una red Wi-Fi para conectar AUREA</div>
+            </div>
+          </div>
+        </div>
+        <div id="wifiList" class="list"><div class="item-sub">Escaneando redes cercanas...</div></div>
+      </div>
+
+      <div class="glass-card" id="savedWifiCard" style="display:none">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="card-title">Redes Wi-Fi Guardadas</div>
+          </div>
+        </div>
+        <div id="savedWifiList" class="list"></div>
+      </div>
+
+      <div class="glass-card">
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-lbl">Punto de Acceso Automático de Respaldo</div>
+            <div class="setting-sub">Si llevas AUREA a otra casa sin cable Ethernet ni Wi-Fi conocido, activa tras 25 s la red <b>Streamer-Setup</b> (clave <code>12345678</code> · panel <code>http://10.42.0.1/signal#network</code>).</div>
+          </div>
+          <span class="pill ok">Activo</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 5. SISTEMA ==================== -->
+    <div id="panel-system" class="panel">
+      <div class="glass-card">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></div>
+            <div>
+              <div class="card-title">AUREA Reference OS · Núcleo en Tiempo Real</div>
+              <div class="card-desc">Arquitectura Debian 12 optimizada exclusivamente para audio Bit-Perfect</div>
+            </div>
+          </div>
+          <span id="uptimeBadge" class="pill gold">Activo</span>
+        </div>
+
+        <div id="sysGrid" class="net-subcard" style="margin-bottom:16px"></div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-lbl">Respaldo Maestro de Configuración</div>
+            <div class="setting-sub">Descarga en un archivo <code>.tar.gz</code> tus perfiles FIR/CamillaDSP, memoria de DACs, Deezer, bibliotecas y apariencia</div>
+          </div>
+          <a class="btn primary" href="/signal/api/backup">Descargar Respaldo (.tar.gz)</a>
+        </div>
+      </div>
+
+      <details id="detUpdates" class="glass-card collapsible" ontoggle="onUpdatesToggle()">
+        <summary>
+          <span class="sum-left"><span class="chev">▸</span> Actualizaciones del Sistema (Debian · Lyrion · CamillaDSP)</span>
+          <span id="updatesHint" class="pill">Revisar</span>
+        </summary>
+        <div class="collapse-body">
+          <div class="row" style="justify-content:space-between;margin-bottom:12px">
+            <div id="updatesCheckedAt" class="item-sub">Comprobación manual bajo demanda (0% consumo en segundo plano).</div>
+            <button id="btnCheckUpdates" class="btn small primary" onclick="checkUpdates()">Buscar actualizaciones</button>
+          </div>
+          <div id="updatesJobBox" style="display:none;margin-bottom:10px"></div>
+          <div id="updatesContent" class="list"></div>
+        </div>
+      </details>
+
+      <details id="detCleanup" class="glass-card collapsible" ontoggle="onCleanupToggle()">
+        <summary>
+          <span class="sum-left"><span class="chev">▸</span> Limpieza y Mantenimiento del Sistema (APT · Logs · SSD TRIM)</span>
+          <span id="cleanupHint" class="pill">Analizar</span>
+        </summary>
+        <div class="collapse-body">
+          <div class="row" style="justify-content:space-between;margin-bottom:12px">
+            <div id="cleanupDiskSummary" class="item-sub">Analiza caché de paquetes, registros antiguos y temporales sin afectar tu música ni tus ajustes.</div>
+            <button id="btnScanCleanup" class="btn small" onclick="scanCleanup()">Analizar espacio</button>
+          </div>
+          <div id="cleanupResultBox" style="display:none;margin-bottom:12px"></div>
+          <div id="cleanupList" class="list" style="margin-bottom:14px">
+            <div class="item-sub">Calculando espacio recuperable...</div>
+          </div>
+          <div class="row" style="justify-content:space-between;align-items:center">
+            <div class="item-sub">100% seguro: nunca borra tu biblioteca, listas, Deezer ni perfiles DSP.</div>
+            <button id="btnRunCleanup" class="btn primary" onclick="runCleanup()">Ejecutar limpieza seleccionada</button>
+          </div>
+        </div>
+      </details>
+
+      <details id="detInstaller" class="glass-card collapsible" ontoggle="onInstallerToggle()">
+        <summary>
+          <span class="sum-left"><span class="chev">▸</span> Instalar AUREA en Disco Interno (SSD / NVMe / eMMC)</span>
+          <span id="installerHint" class="pill">Elegir disco</span>
+        </summary>
+        <div class="collapse-body">
+          <div class="row" style="justify-content:space-between;margin-bottom:12px">
+            <div id="installerSub" class="item-sub">Clona e instala AUREA expandido al 100% del disco interno que selecciones.</div>
+            <button class="btn small" onclick="loadInstallerDisks()">Actualizar discos</button>
+          </div>
+          <div id="installerJobBox" style="display:none;margin-bottom:10px"></div>
+          <div id="installerDisksList" class="list"></div>
+        </div>
+      </details>
+
+      <details id="detMetrics" class="glass-card collapsible" ontoggle="onMetricsToggle()">
+        <summary>
+          <span class="sum-left"><span class="chev">▸</span> Monitor en Tiempo Real (CPU · RAM · Temperatura · Procesos)</span>
+          <span id="metricsHint" class="pill">Desplegar</span>
+        </summary>
+        <div class="collapse-body">
+          <div id="sysMetrics" class="sys-grid" style="margin-bottom:12px"><div class="item-sub">Cargando telemetría...</div></div>
+          <div id="sysStorage" class="list" style="margin-bottom:12px"></div>
+          <div id="sysProcs" class="list"></div>
+        </div>
+      </details>
+
+      <div class="glass-card">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="card-title">Energía y Ajustes Internos</div>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-lbl">Motor de Audio Bit-Perfect</div>
+            <div class="setting-sub">Reinicia Squeezelite RAM Play y CamillaDSP sin apagar el Mini PC</div>
+          </div>
+          <button class="btn ghost-accent" onclick="doAction('restart_audio')">Reiniciar Motor de Audio</button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-lbl">Panel Avanzado Lyrion Server (Modo Oscuro)</div>
+            <div class="setting-sub">También disponible directamente en el menú lateral izquierdo</div>
+          </div>
+          <button class="btn small ghost-accent" onclick="openLmsPanel()">Abrir Panel LMS</button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-lbl">Control de Energía del Mini PC</div>
+            <div class="setting-sub">Apagado o reinicio limpio del sistema operativo</div>
+          </div>
+          <div class="row">
+            <button class="btn danger" onclick="confirmAction('reboot','¿Reiniciar AUREA ahora?')">Reiniciar</button>
+            <button class="btn danger" onclick="confirmAction('poweroff','¿Apagar AUREA de forma segura?')">Apagar Mini PC</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+<script>
+const PAGE_META = {
+  sources:    { title: 'Fuentes y Discos',   sub: 'Biblioteca musical, discos conectados, red Samba y streaming Deezer Hi-Fi' },
+  playback:   { title: 'Reproducción y DSP', sub: 'Auditoría Bit-Perfect en vivo, DAC Hardware, RAM Play 128 MB y CamillaDSP' },
+  appearance: { title: 'Apariencia',         sub: 'Firma de color, atmósfera reactiva de carátula e indicadores visuales' },
+  network:    { title: 'Red',                sub: 'Estado Gigabit Ethernet, conexión Wi-Fi y punto de acceso automático' },
+  system:     { title: 'Sistema',            sub: 'Núcleo PREEMPT_RT, actualizaciones, respaldo, instalador a disco y telemetría' }
+};
+const ALIASES = { signal: 'playback', dsp: 'playback', disks: 'sources', wifi: 'network' };
+const ALL_TABS = Object.keys(PAGE_META);
+
+if (window.self !== window.top || new URLSearchParams(window.location.search).get('embed') === '1') {
+  document.body.classList.add('embedded');
+}
+
+let currentTab = 'sources';
+let selectedSsid = null;
+let wifiLoadedOnce = false;
+let lastArtwork = '';
+let currentAppearance = { accent: 'gold', backdrop: 'vivid', show_badge: true };
+
+function openLmsPanel() {
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'aurea-open-lms' }, '*');
+      return;
+    }
+  } catch (e) {}
+  window.location.href = '/DarkLogic/settings/index.html';
+}
+
+function closeOverlay() {
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'aurea-close' }, '*');
+      if (window.parent.bus) {
+        window.parent.bus.$emit('closeDialog', 'iframe-dialog');
+      }
+      return;
+    }
+  } catch (e) {}
+  window.location.href = '/';
+}
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeOverlay();
+});
+
+window.addEventListener('message', e => {
+  const msg = e.data || {};
+  if (msg.type === 'aurea-navigate' && msg.tab) {
+    switchTab(msg.tab);
+  }
+});
+
+function resolveTab(raw) {
+  const clean = String(raw || '').replace('#', '').trim().toLowerCase();
+  if ( PAGE_META[clean] ) return clean;
+  if ( ALIASES[clean] ) return ALIASES[clean];
+  return 'sources';
+}
+
+function switchTab(tab) {
+  tab = resolveTab(tab);
+  currentTab = tab;
+  document.querySelectorAll('.nav-pill').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab));
+  const meta = PAGE_META[tab];
+  document.getElementById('pageTitle').textContent = meta.title;
+  document.getElementById('pageSub').textContent = meta.sub;
+  if (history.replaceState) history.replaceState(null, '', '#' + tab);
+
+  if (tab === 'sources') { loadLibrary(); loadDeezer(); loadDisks(); }
+  if (tab === 'network' && !wifiLoadedOnce) loadWifi(true);
+  if (tab === 'system') {
+    if (wantsSystemMetrics()) refresh();
+    fetch('/signal/api/installer/disks').then(r => r.json()).then(d => {
+      if (d && d.ok && d.running_from_usb) {
+        const h = document.getElementById('installerHint');
+        if (h && (!d.job || !d.job.running)) { h.textContent = 'Modo USB Live'; h.className = 'pill gold'; }
+      }
+    }).catch(() => {});
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => t.style.display = 'none', 3600);
+}
+
+async function postJson(url, body) {
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(body)
+  });
+  return r.json();
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+/* === APPEARANCE === */
+function applyAppearanceLocal(app) {
+  if (!app) return;
+  currentAppearance = Object.assign({}, currentAppearance, app);
+  document.body.setAttribute('data-accent', currentAppearance.accent || 'gold');
+  document.querySelectorAll('[data-accent-choice]').forEach(el => {
+    el.classList.toggle('active', el.getAttribute('data-accent-choice') === currentAppearance.accent);
+  });
+  document.querySelectorAll('#backdropGroup .seg-btn').forEach(el => {
+    el.classList.toggle('active', el.getAttribute('data-bd') === currentAppearance.backdrop);
+  });
+  document.querySelectorAll('#badgeGroup .seg-btn').forEach(el => {
+    el.classList.toggle('active', (el.getAttribute('data-bg') === '1') === Boolean(currentAppearance.show_badge));
+  });
+}
+
+async function setAppearance(patch) {
+  applyAppearanceLocal(patch);
+  try {
+    const res = await postJson('/signal/api/appearance', patch);
+    if (res.ok && res.appearance) {
+      applyAppearanceLocal(res.appearance);
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'aurea-appearance', appearance: res.appearance }, '*');
+      }
+      showToast('Apariencia actualizada');
+    }
+  } catch (e) {}
+}
+
+/* === LIBRARY & DEEZER (SOURCES) === */
+async function loadLibrary() {
+  try {
+    const r = await fetch('/signal/api/library');
+    const d = await r.json();
+    if (!d.ok) return;
+    const s = d.stats || {};
+    document.getElementById('libStatsGrid').innerHTML = `
+      <div class="hero-box"><div class="hero-num">${(s.artists ?? 0).toLocaleString()}</div><div class="hero-lbl">Artistas</div></div>
+      <div class="hero-box"><div class="hero-num">${(s.albums ?? 0).toLocaleString()}</div><div class="hero-lbl">Álbumes</div></div>
+      <div class="hero-box"><div class="hero-num">${(s.songs ?? 0).toLocaleString()}</div><div class="hero-lbl">Pistas</div></div>
+      <div class="hero-box"><div class="hero-num">${esc(s.duration_label || '0 h')}</div><div class="hero-lbl">${s.scanning ? 'Escaneando...' : 'Duración Total'}</div></div>
+    `;
+    const libs = d.libraries || [];
+    const row = document.getElementById('virtualLibRow');
+    const grp = document.getElementById('virtualLibBtns');
+    if (libs.length > 1) {
+      row.style.display = 'flex';
+      grp.innerHTML = libs.map(l => `
+        <button class="seg-btn ${String(l.id) === String(d.active_library_id || '') ? 'active' : ''}"
+          onclick="selectVirtualLibrary('${esc(l.id)}','${esc(l.name).replace(/'/g, "\\'")}')">${esc(l.name)}</button>
+      `).join('');
+    } else {
+      row.style.display = 'none';
+    }
+  } catch (e) {}
+}
+
+async function selectVirtualLibrary(id, name) {
+  const res = await postJson('/signal/api/library/select', { id });
+  if (res.ok) {
+    showToast('Biblioteca activa: ' + name);
+    loadLibrary();
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'aurea-library', id, name }, '*');
+      }
+    } catch (e) {}
+  } else {
+    showToast('Error: ' + (res.error || 'No se pudo cambiar'));
+  }
+}
+
+async function loadDeezer() {
+  try {
+    const r = await fetch('/signal/api/deezer');
+    const d = await r.json();
+    const pill = document.getElementById('deezerStatusPill');
+    const box = document.getElementById('deezerAccountBox');
+    if (d.configured && d.accounts && d.accounts.length) {
+      pill.className = 'pill ok';
+      pill.textContent = 'CONECTADO · FLAC HI-FI';
+      box.innerHTML = d.accounts.map(a => `
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-lbl">${esc(a.name)} <span class="pill bp">${esc(d.quality)}</span></div>
+            <div class="setting-sub">ID ${esc(a.id)} · Token ${esc(a.arl_tail)} · Streaming sin pérdida activo</div>
+          </div>
+          <button class="btn small danger" onclick="removeDeezerAccount('${esc(a.id)}','${esc(a.name).replace(/'/g, "\\'")}')">Desvincular</button>
+        </div>
+      `).join('');
+    } else {
+      pill.className = 'pill warn';
+      pill.textContent = 'SIN VINCULAR';
+      box.innerHTML = `<div class="item-sub" style="margin-bottom:8px">Aún no hay ninguna cuenta Deezer vinculada en este equipo.</div>`;
+    }
+  } catch (e) {}
+}
+
+async function saveDeezerArl() {
+  const inp = document.getElementById('deezerArlInput');
+  const btn = document.getElementById('btnSaveArl');
+  const arl = (inp.value || '').trim();
+  if (!arl) { showToast('Pega tu código ARL de Deezer primero'); return; }
+  btn.disabled = true; btn.textContent = 'Verificando...';
+  try {
+    const res = await postJson('/signal/api/deezer/arl', { arl });
+    if (res.ok !== false && res.configured) {
+      inp.value = '';
+      showToast(res.message || 'Cuenta Deezer Hi-Fi vinculada');
+      loadDeezer();
+    } else {
+      showToast(res.error || 'No se pudo validar el ARL');
+    }
+  } catch (e) {
+    showToast('Error validando ARL con Deezer');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Vincular ARL';
+  }
+}
+
+async function removeDeezerAccount(id, name) {
+  if (!window.confirm(`¿Desvincular la cuenta Deezer de "${name}"?`)) return;
+  const res = await postJson('/signal/api/deezer/delete', { id });
+  showToast(res.message || 'Cuenta eliminada');
+  loadDeezer();
+}
+
+/* === DSP & ACTIONS === */
+async function selectConfig(name) {
+  showToast('Activando perfil DSP ' + name + '...');
+  const res = await postJson('/signal/api/config', {name});
+  showToast(res.ok ? 'Perfil activo: ' + name : 'Aviso: ' + res.error);
+  refresh();
+}
+async function selectDac(device) {
+  showToast('Asignando DAC hardware ' + device + '...');
+  const res = await postJson('/signal/api/dac', {device});
+  showToast(res.ok ? 'Salida activa: ' + device : 'Error: ' + res.error);
+  refresh();
+}
+async function doAction(action) {
+  const res = await postJson('/signal/api/action', {action});
+  showToast(res.message || res.error || 'Ejecutado');
+  setTimeout(() => { refresh(); if (currentTab === 'sources') loadLibrary(); }, 1800);
+}
+function confirmAction(action, msg) {
+  if (window.confirm(msg)) doAction(action);
+}
+
+/* === DISKS === */
+async function loadDisks() {
+  try {
+    const r = await fetch('/signal/api/disks');
+    const d = await r.json();
+    if (!d.ok) return;
+    const os = d.os_disk || {};
+    document.getElementById('osDiskBox').innerHTML = `
+      <div><div class="stat-k">Disco de Sistema (${esc(os.tran || 'NVMe')})</div><div class="stat-v">${esc(os.model || 'Sistema')} (${esc(os.size || '')})</div></div>
+      <div><div class="stat-k">Espacio libre interno</div><div class="stat-v">${os.music_free_gb ?? '?'} GB de ${os.music_total_gb ?? '?'} GB</div></div>
+      <div style="grid-column:1/-1"><div class="stat-k">Carpeta de Red Samba (copiar música desde Windows / Mac)</div><div class="stat-v" style="color:var(--accent)">${esc((d.samba_paths || []).join('   ·   '))}</div></div>
+    `;
+    const el = document.getElementById('extraDisksList');
+    if (!d.partitions || !d.partitions.length) {
+      el.innerHTML = '<div class="item-sub">No hay discos de música externos o secundarios conectados en este momento.</div>';
+    } else {
+      el.innerHTML = d.partitions.map(p => `
+        <div class="item-btn ${p.mounted_in_library ? 'active' : ''}" style="cursor:default">
+          <div style="flex:1;min-width:190px">
+            <div class="item-main">
+              ${esc(p.label)}
+              <span class="pill">${esc(p.tran)}</span>
+              <span class="pill">${esc(p.fstype.toUpperCase())}</span>
+              ${p.mounted_in_library ? '<span class="pill ok">ACTIVO EN BIBLIOTECA</span>' : '<span class="pill warn">DESMONTADO</span>'}
+            </div>
+            <div class="item-sub">${esc(p.model)} (/dev/${esc(p.kname)}) · ${esc(p.size)}${p.fsavail ? ' · Libre: ' + esc(p.fsavail) : ''}${p.library_path ? ' · ' + esc(p.library_path) : ''}</div>
+          </div>
+          <div>
+            ${p.mounted_in_library
+              ? `<button class="btn small danger" onclick="unmountDisk('${esc(p.kname)}')">Expulsar seguro</button>`
+              : (p.supported ? `<button class="btn small primary" onclick="mountDisk('${esc(p.kname)}')">Montar en Música</button>` : '<span class="pill warn">Sin formato</span>')}
+          </div>
+        </div>
+      `).join('');
+    }
+    const bw = document.getElementById('blankDisksWrap');
+    const bl = document.getElementById('blankDisksList');
+    if (d.blank_disks && d.blank_disks.length) {
+      bw.style.display = 'block';
+      bl.innerHTML = d.blank_disks.map(b => `
+        <div class="item-btn" style="cursor:default">
+          <div>
+            <div class="item-main">${esc(b.model)} (/dev/${esc(b.kname)}) <span class="pill">${esc(b.tran)}</span> <span class="pill warn">NUEVO</span></div>
+            <div class="item-sub">Capacidad: ${esc(b.size)} · Disco vacío listo para inicializar</div>
+          </div>
+          <button class="btn small primary" onclick="formatDisk('${esc(b.kname)}')">Formatear para Música (ext4)</button>
+        </div>
+      `).join('');
+    } else {
+      bw.style.display = 'none';
+    }
+  } catch (e) {}
+}
+async function mountDisk(kname) {
+  showToast('Montando /dev/' + kname + '...');
+  const res = await postJson('/signal/api/disks/mount', {kname});
+  showToast(res.ok ? res.message : 'Error: ' + res.error);
+  loadDisks(); setTimeout(loadLibrary, 2000);
+}
+async function unmountDisk(kname) {
+  if (!window.confirm('¿Desmontar y expulsar /dev/' + kname + ' de forma segura?')) return;
+  const res = await postJson('/signal/api/disks/unmount', {kname});
+  showToast(res.ok ? res.message : 'Error: ' + res.error);
+  loadDisks();
+}
+async function automountDisks() {
+  const res = await postJson('/signal/api/disks/automount', {});
+  showToast(res.ok ? res.message : 'Error: ' + res.error);
+  loadDisks(); setTimeout(loadLibrary, 2000);
+}
+async function formatDisk(kname) {
+  const lbl = window.prompt('ATENCIÓN: Se borrará /dev/' + kname + ' y se formateará en ext4.\nEtiqueta para el disco de música:', 'Musica');
+  if (!lbl || !window.confirm('¿Confirmas formatear /dev/' + kname + ' como "' + lbl + '"?')) return;
+  showToast('Formateando /dev/' + kname + '...');
+  const res = await postJson('/signal/api/disks/format', {kname, label: lbl});
+  showToast(res.ok ? res.message : 'Error: ' + res.error);
+  loadDisks();
+}
+
+/* === WI-FI & NETWORK === */
+function signalBars(sig) {
+  const s = parseInt(sig || 0, 10);
+  if (s >= 75) return '████ ' + s + '%';
+  if (s >= 50) return '███░ ' + s + '%';
+  if (s >= 25) return '██░░ ' + s + '%';
+  return '█░░░ ' + s + '%';
+}
+function toggleWifiForm(ssid) {
+  selectedSsid = (selectedSsid === ssid) ? null : ssid;
+  renderWifiCache();
+  if (selectedSsid) setTimeout(() => { const inp = document.getElementById('wifiPassInput'); if (inp) inp.focus(); }, 50);
+}
+async function connectWifi(ssid, needsPass) {
+  const pass = needsPass ? (document.getElementById('wifiPassInput')?.value || '') : '';
+  if (needsPass && !pass) { showToast('Ingresa la contraseña de ' + ssid); return; }
+  showToast('Conectando a ' + ssid + '...');
+  const res = await postJson('/signal/api/wifi/connect', {ssid, password: pass});
+  showToast(res.ok ? res.message : 'Error: ' + res.error);
+  if (res.ok) { selectedSsid = null; setTimeout(() => loadWifi(false), 2000); }
+}
+async function forgetWifi(name) {
+  if (!window.confirm('¿Olvidar la red Wi-Fi "' + name + '"?')) return;
+  const res = await postJson('/signal/api/wifi/forget', {name});
+  showToast(res.ok ? res.message : 'Error: ' + res.error);
+  if (res.ok) loadWifi(false);
+}
+let lastWifiData = null;
+function renderWifiCache() {
+  const d = lastWifiData;
+  if (!d) return;
+  const eth = d.eth_details || {};
+  document.getElementById('netStatus').innerHTML = `
+    <div><div class="stat-k">Red Cableada (${esc(eth.iface || 'LAN')})</div><div class="stat-v">${eth.connected ? 'Conectado' + (eth.speed_label ? ' · ' + esc(eth.speed_label) : '') : 'Desconectado'}</div></div>
+    <div><div class="stat-k">Red Inalámbrica</div><div class="stat-v">${esc(d.wifi || 'Desconectado')}</div></div>
+    <div><div class="stat-k">Dirección IP / Puerta de enlace</div><div class="stat-v">${esc((d.ips || []).join(' · ') || 'Sin IP')}${eth.gateway ? ' <span style="color:var(--muted);font-weight:400;font-size:0.8rem">(GW ' + esc(eth.gateway) + ')</span>' : ''}</div></div>
+    <div><div class="stat-k">Acceso Directo Web</div><div class="stat-v" style="color:var(--accent)">http://streamer.local</div></div>
+  `;
+  const wl = document.getElementById('wifiList');
+  if (!d.networks || !d.networks.length) {
+    wl.innerHTML = '<div class="item-sub">No se detectaron redes Wi-Fi cercanas. Pulsa "Buscar redes Wi-Fi".</div>';
+  } else {
+    wl.innerHTML = d.networks.map(n => {
+      const secured = n.security && n.security !== '--';
+      const isOpen = selectedSsid === n.ssid;
+      return `<div>
+        <button class="item-btn ${n.in_use ? 'active' : ''}" onclick="toggleWifiForm('${esc(n.ssid).replace(/'/g, "\\'")}')">
+          <div>
+            <div class="item-main">${esc(n.ssid)} ${n.in_use ? '<span class="pill ok">CONECTADA</span>' : ''}</div>
+            <div class="item-sub">${secured ? '🔒 ' + esc(n.security) : 'Red abierta'} · Señal ${signalBars(n.signal)}</div>
+          </div>
+          <span class="pill ${n.in_use ? 'ok' : 'gold'}">${n.in_use ? 'Activa' : 'Conectar'}</span>
+        </button>
+        ${isOpen ? `<div class="wifi-connect-box">
+          <div class="item-sub">Contraseña para <b>${esc(n.ssid)}</b></div>
+          <div class="row">
+            ${secured ? `<input id="wifiPassInput" class="input" type="password" placeholder="Contraseña Wi-Fi" onkeydown="if(event.key==='Enter')connectWifi('${esc(n.ssid).replace(/'/g, "\\'")}',true)">` : ''}
+            <button class="btn primary" onclick="connectWifi('${esc(n.ssid).replace(/'/g, "\\'")}',${secured ? 'true' : 'false'})">Conectar ahora</button>
+          </div>
+        </div>` : ''}
+      </div>`;
+    }).join('');
+  }
+  const savedCard = document.getElementById('savedWifiCard');
+  const savedList = document.getElementById('savedWifiList');
+  if (d.saved && d.saved.length) {
+    savedCard.style.display = 'block';
+    savedList.innerHTML = d.saved.map(name => `
+      <div class="item-btn" style="cursor:default">
+        <div class="item-main">${esc(name)}</div>
+        <button class="btn small danger" onclick="forgetWifi('${esc(name).replace(/'/g, "\\'")}')">Olvidar</button>
+      </div>
+    `).join('');
+  } else { savedCard.style.display = 'none'; }
+}
+async function loadWifi(rescan) {
+  const btn = document.getElementById('scanBtn');
+  if (btn) btn.textContent = 'Buscando...';
+  try {
+    const r = await fetch('/signal/api/wifi?rescan=' + (rescan ? '1' : '0'));
+    const d = await r.json();
+    if (d.ok) { lastWifiData = d; wifiLoadedOnce = true; renderWifiCache(); }
+  } catch (e) {} finally { if (btn) btn.textContent = 'Buscar redes Wi-Fi'; }
+}
+
+/* === SYSTEM CLEANUP === */
+let cleanupData = null;
+function onCleanupToggle() {
+  const det = document.getElementById('detCleanup');
+  if (det && det.open && !cleanupData) scanCleanup();
+}
+function renderCleanupScan(d) {
+  cleanupData = d;
+  const hint = document.getElementById('cleanupHint');
+  const sum = document.getElementById('cleanupDiskSummary');
+  const list = document.getElementById('cleanupList');
+  if (hint) {
+    if (d.safe_total_mb >= 1) {
+      hint.textContent = d.safe_total_mb.toFixed(1) + ' MB recuperables';
+      hint.className = 'pill gold';
+    } else {
+      hint.textContent = 'Limpio';
+      hint.className = 'pill ok';
+    }
+  }
+  const dr = d.disk_root || {};
+  if (sum && dr.total_gb) {
+    sum.innerHTML = `Disco del sistema (/): <b>${dr.used_gb} GB</b> usados de ${dr.total_gb} GB (${dr.free_gb} GB libres · ${dr.pct}%).`;
+  }
+  const rows = [
+    {
+      id: 'cln_apt', checked: true,
+      title: 'Caché de paquetes Debian (APT)',
+      size: `${(d.apt?.mb ?? 0).toFixed(1)} MB`,
+      badge: (d.apt?.mb ?? 0) > 0 ? 'gold' : 'ok',
+      sub: `${d.apt?.count ?? 0} paquete(s) .deb descargados en /var/cache/apt/archives`
+    },
+    {
+      id: 'cln_logs', checked: true,
+      title: 'Registros antiguos del sistema y del instalador',
+      size: `${(d.logs?.mb ?? 0).toFixed(1)} MB`,
+      badge: (d.logs?.mb ?? 0) > 0 ? 'gold' : 'ok',
+      sub: `Journald: ${(d.logs?.journal_mb ?? 0).toFixed(1)} MB (deja los últimos 8 MB) · Instalador: ${(d.logs?.installer_mb ?? 0).toFixed(1)} MB · Rotados: ${(d.logs?.rotated_mb ?? 0).toFixed(1)} MB`
+    },
+    {
+      id: 'cln_temp', checked: true,
+      title: 'Archivos temporales antiguos (> 24 h)',
+      size: `${(d.temp?.mb ?? 0).toFixed(1)} MB`,
+      badge: (d.temp?.mb ?? 0) > 0 ? 'gold' : 'ok',
+      sub: `${d.temp?.count ?? 0} archivo(s) residuales en /tmp y /var/tmp`
+    },
+    {
+      id: 'cln_trim', checked: true,
+      title: 'Optimizar SSD / NVMe (TRIM inmediato)',
+      size: 'Mantenimiento',
+      badge: 'bp',
+      sub: 'Ejecuta fstrim en la partición del sistema para mantener velocidad óptima del flash'
+    },
+    {
+      id: 'cln_lms_temp', checked: false,
+      title: 'Caché temporal de plantillas LMS (opcional)',
+      size: `${(d.lms_temp?.mb ?? 0).toFixed(1)} MB`,
+      badge: '',
+      sub: 'Solo archivos reconstruibles (templates/tmp). Nunca toca tu biblioteca, carátulas ni Deezer'
+    },
+    {
+      id: 'cln_ram', checked: false,
+      title: 'Liberar caché de lectura en RAM (opcional)',
+      size: `${(d.ram?.mb ?? 0).toFixed(0)} MB`,
+      badge: '',
+      sub: `Respeta intactos los ${(d.ram?.mlocked_mb ?? 0).toFixed(0)} MB bloqueados de RAM Play Bit-Perfect (sin cortes)`
+    }
+  ];
+  if (list) {
+    list.innerHTML = rows.map(r => `
+      <label class="item-btn" style="cursor:pointer;gap:12px;justify-content:flex-start">
+        <input type="checkbox" id="${r.id}" ${r.checked ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--accent);flex-shrink:0;cursor:pointer">
+        <div style="flex:1;min-width:160px">
+          <div class="item-main">${r.title}</div>
+          <div class="item-sub">${r.sub}</div>
+        </div>
+        <span class="pill ${r.badge}">${r.size}</span>
+      </label>
+    `).join('');
+  }
+}
+async function scanCleanup() {
+  const btn = document.getElementById('btnScanCleanup');
+  if (btn) { btn.disabled = true; btn.textContent = 'Analizando...'; }
+  try {
+    const r = await fetch('/signal/api/cleanup/scan');
+    const d = await r.json();
+    if (d.ok) renderCleanupScan(d);
+    else showToast('Error: ' + (d.error || 'No se pudo analizar'));
+  } catch (e) {
+    showToast('Error analizando espacio');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Analizar espacio'; }
+  }
+}
+async function runCleanup() {
+  const payload = {
+    apt: Boolean(document.getElementById('cln_apt')?.checked),
+    logs: Boolean(document.getElementById('cln_logs')?.checked),
+    temp: Boolean(document.getElementById('cln_temp')?.checked),
+    trim: Boolean(document.getElementById('cln_trim')?.checked),
+    lms_temp: Boolean(document.getElementById('cln_lms_temp')?.checked),
+    ram: Boolean(document.getElementById('cln_ram')?.checked)
+  };
+  if (!Object.values(payload).some(Boolean)) {
+    showToast('Selecciona al menos una opción de limpieza');
+    return;
+  }
+  const btn = document.getElementById('btnRunCleanup');
+  if (btn) { btn.disabled = true; btn.textContent = 'Limpiando...'; }
+  showToast('Ejecutando limpieza segura del sistema...');
+  try {
+    const res = await postJson('/signal/api/cleanup/run', payload);
+    if (res.ok) {
+      if (res.scan) renderCleanupScan(res.scan);
+      const box = document.getElementById('cleanupResultBox');
+      if (box) {
+        const parts = (res.actions || []).map(a => `${a.label}: <b>${a.freed_mb} MB</b>`);
+        if (res.trim) parts.push(`SSD TRIM: <b>${esc(res.trim)}</b>`);
+        box.style.display = 'block';
+        box.innerHTML = `
+          <div class="stat" style="border-color:rgba(52,211,153,0.45)">
+            <div class="stat-k"><span>Limpieza completada sin afectar el audio</span><span class="pill ok">+${res.freed_disk_mb} MB LIBERADOS</span></div>
+            <div class="item-sub" style="margin-top:6px;color:var(--text)">${parts.join(' · ')}</div>
+          </div>`;
+      }
+      showToast(`Limpieza completada (${res.freed_disk_mb} MB liberados en disco)`);
+    } else {
+      showToast('Error: ' + (res.error || 'No se pudo limpiar'));
+    }
+  } catch (e) {
+    showToast('Error ejecutando limpieza');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Ejecutar limpieza seleccionada'; }
+  }
+}
+
+/* === DISK INSTALLER === */
+let installerPollTimer = null;
+function onInstallerToggle() {
+  const det = document.getElementById('detInstaller');
+  if (det && det.open) loadInstallerDisks();
+}
+function renderInstallerJob(job) {
+  const box = document.getElementById('installerJobBox');
+  const hint = document.getElementById('installerHint');
+  if (!box) return;
+  if (job && job.running) {
+    if (hint) { hint.textContent = 'Instalando ' + (job.step || '') + '...'; hint.className = 'pill warn'; }
+    box.style.display = 'block';
+    box.innerHTML = `
+      <div class="stat" style="border-color:var(--border-accent)">
+        <div class="stat-k"><span>Instalando en /dev/${esc(job.target)}</span><span class="pill gold">PASO ${esc(job.step || '')}</span></div>
+        <div class="stat-v" style="font-size:0.86rem">${esc(job.message || 'Procesando...')}</div>
+        ${job.log_tail && job.log_tail.length ? `<div class="upd-log">${esc(job.log_tail.join('\n'))}</div>` : ''}
+      </div>`;
+    if (!installerPollTimer) installerPollTimer = setInterval(pollInstallerStatus, 2000);
+  } else {
+    if (installerPollTimer) { clearInterval(installerPollTimer); installerPollTimer = null; }
+    if (job && (job.state === 'done' || job.state === 'error')) {
+      if (hint) { hint.textContent = job.state === 'done' ? 'Instalado' : 'Error'; hint.className = 'pill ' + (job.state === 'done' ? 'ok' : 'warn'); }
+      box.style.display = 'block';
+      box.innerHTML = `
+        <div class="stat" style="border-color:${job.state === 'done' ? 'rgba(52,211,153,0.45)' : 'rgba(248,113,113,0.5)'}">
+          <div class="stat-k"><span>${job.state === 'done' ? 'Instalación completada' : 'Error de instalación'}</span><span class="pill ${job.state === 'done' ? 'ok' : 'warn'}">${job.state === 'done' ? 'LISTO' : 'ERROR'}</span></div>
+          <div class="stat-v" style="font-size:0.86rem">${esc(job.message || '')}</div>
+          ${job.state === 'done' ? `<div style="margin-top:10px"><button class="btn danger" onclick="confirmAction('poweroff','¿Apagar ahora para retirar la memoria USB?')">Apagar Mini PC y retirar USB</button></div>` : ''}
+          ${job.log_tail && job.log_tail.length ? `<div class="upd-log">${esc(job.log_tail.join('\n'))}</div>` : ''}
+        </div>`;
+    } else {
+      box.style.display = 'none';
+    }
+  }
+}
+async function pollInstallerStatus() {
+  try {
+    const r = await fetch('/signal/api/installer/status');
+    const d = await r.json();
+    if (d.ok) {
+      renderInstallerJob(d.job);
+      if (!d.job || !d.job.running) loadInstallerDisks();
+    }
+  } catch (e) {}
+}
+async function loadInstallerDisks() {
+  try {
+    const r = await fetch('/signal/api/installer/disks');
+    const d = await r.json();
+    if (!d.ok) return;
+    const hint = document.getElementById('installerHint');
+    const sub = document.getElementById('installerSub');
+    const list = document.getElementById('installerDisksList');
+    const job = d.job || {};
+    renderInstallerJob(job);
+    if (!job.running && job.state !== 'done') {
+      if (d.running_from_usb) {
+        if (hint) { hint.textContent = 'Modo USB Live'; hint.className = 'pill gold'; }
+      } else {
+        if (hint) { hint.textContent = 'Elegir disco'; hint.className = 'pill'; }
+      }
+    }
+    const osd = d.os_disk || {};
+    if (sub) {
+      sub.innerHTML = `Ejecutándose actualmente desde <b>/dev/${esc(osd.kname || '?')}</b> (${esc(osd.model || '')} · ${esc(osd.tran || '')} · ${esc(osd.size || '')}). Elige el disco destino:`;
+    }
+    if (!d.targets || !d.targets.length) {
+      list.innerHTML = '<div class="item-sub">No se detectaron otros discos internos o externos (≥ 8 GB) disponibles como destino.</div>';
+      return;
+    }
+    list.innerHTML = d.targets.map(t => `
+      <div class="item-btn" style="cursor:default;${t.has_music_warning ? 'border-color:rgba(251,191,36,0.5)' : ''}">
+        <div style="flex:1;min-width:190px">
+          <div class="item-main">
+            ${esc(t.model)} (/dev/${esc(t.kname)})
+            <span class="pill ${t.is_internal ? 'bp' : ''}">${esc(t.tran)}</span>
+            <span class="pill">${esc(t.size)}</span>
+            ${t.has_music_warning ? '<span class="pill warn">⚠ CONTIENE MÚSICA</span>' : ''}
+          </div>
+          <div class="item-sub">Contenido actual: ${esc(t.contents)}</div>
+        </div>
+        ${!job.running ? `<button class="btn small ${t.has_music_warning ? 'danger' : 'primary'}" onclick="startDiskInstall('${esc(t.kname)}','${esc(t.model).replace(/'/g, "\\'")}','${esc(t.size)}',${t.has_music_warning ? 'true' : 'false'})">Instalar aquí</button>` : ''}
+      </div>
+    `).join('');
+  } catch (e) {}
+}
+async function startDiskInstall(kname, model, size, hasMusic) {
+  const warn = hasMusic ? '\n⚠ ADVERTENCIA: ¡Este disco parece contener música!\n' : '\n';
+  const typed = window.prompt(
+    `ATENCIÓN: Se BORRARÁN TODOS LOS DATOS de ${model} (/dev/${kname} · ${size}) para instalar AUREA.${warn}\nEscribe exactamente "${kname}" para confirmar:`
+  );
+  if (typed === null) return;
+  if (typed.trim() !== kname) { showToast('Confirmación cancelada'); return; }
+  const res = await postJson('/signal/api/installer/start', {kname});
+  showToast(res.ok ? res.message : ('Error: ' + res.error));
+  if (res.ok) setTimeout(pollInstallerStatus, 600);
+}
+
+/* === UPDATES === */
+let updatesPollTimer = null;
+function onUpdatesToggle() {
+  const det = document.getElementById('detUpdates');
+  if (det && det.open) loadUpdatesStatus();
+}
+function renderUpdates(data) {
+  const hint = document.getElementById('updatesHint');
+  const atEl = document.getElementById('updatesCheckedAt');
+  const jobBox = document.getElementById('updatesJobBox');
+  const content = document.getElementById('updatesContent');
+  const job = data.job || {};
+  const cache = data.cache || (data.checked_at ? data : null);
+
+  if (job.running) {
+    if (hint) { hint.textContent = 'Instalando...'; hint.className = 'pill warn'; }
+    jobBox.style.display = 'block';
+    jobBox.innerHTML = `
+      <div class="stat" style="border-color:var(--border-accent)">
+        <div class="stat-k"><span>Actualización en curso</span><span class="pill gold">PROCESANDO</span></div>
+        <div class="stat-v" style="font-size:0.86rem">${esc(job.message || 'Trabajando...')}</div>
+        ${job.log_tail && job.log_tail.length ? `<div class="upd-log">${esc(job.log_tail.join('\n'))}</div>` : ''}
+      </div>`;
+    if (!updatesPollTimer) updatesPollTimer = setInterval(loadUpdatesStatus, 2200);
+  } else {
+    if (updatesPollTimer) { clearInterval(updatesPollTimer); updatesPollTimer = null; }
+    if (job.state === 'done' || job.state === 'error') {
+      jobBox.style.display = 'block';
+      jobBox.innerHTML = `
+        <div class="stat" style="border-color:${job.state === 'done' ? 'rgba(52,211,153,0.4)' : 'rgba(248,113,113,0.45)'}">
+          <div class="stat-k"><span>Última operación</span><span class="pill ${job.state === 'done' ? 'ok' : 'warn'}">${job.state === 'done' ? 'COMPLETADA' : 'ERROR'}</span></div>
+          <div class="stat-v" style="font-size:0.86rem">${esc(job.message || '')}</div>
+        </div>`;
+    } else {
+      jobBox.style.display = 'none';
+    }
+  }
+  if (!cache) {
+    if (hint && !job.running) { hint.textContent = 'Revisar'; hint.className = 'pill'; }
+    content.innerHTML = '<div class="item-sub">Pulsa "Buscar actualizaciones" para consultar Debian 12, Lyrion Music Server y CamillaDSP.</div>';
+    return;
+  }
+  const total = cache.total_available || 0;
+  if (hint && !job.running) {
+    hint.textContent = total > 0 ? `${total} disponible${total > 1 ? 's' : ''}` : 'Al día';
+    hint.className = 'pill ' + (total > 0 ? 'warn' : 'ok');
+  }
+  if (atEl) atEl.textContent = 'Última revisión: ' + (cache.checked_at || '—');
+
+  const apt = cache.apt || {count: 0, packages: []};
+  const lms = cache.lms || {};
+  const cdsp = cache.camilladsp || {};
+  const rebootNeeded = Boolean(data.reboot_required || cache.reboot_required);
+  let html = '';
+  if (rebootNeeded) {
+    html += `<div class="stat" style="border-color:rgba(251,191,36,0.5)">
+      <div class="stat-k"><span>Reinicio recomendado</span><span class="pill warn">KERNEL ACTUALIZADO</span></div>
+      <div class="stat-sub" style="color:var(--text)">Se instaló una actualización del kernel. Reinicia AUREA cuando termines de escuchar.</div>
+    </div>`;
+  }
+  const pkgHtml = (apt.packages && apt.packages.length)
+    ? `<div class="pkg-list">${apt.packages.map(p => `<div><b>${esc(p.name)}</b>: ${esc(p.current)} → ${esc(p.candidate)}</div>`).join('')}</div>`
+    : '';
+  html += `
+    <div class="stat">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <div class="item-main">Sistema Debian 12 (APT) ${apt.count > 0 ? `<span class="pill warn">${apt.count} paquete${apt.count > 1 ? 's' : ''}</span>` : '<span class="pill ok">AL DÍA</span>'}</div>
+          <div class="item-sub">${apt.error ? esc(apt.error) : (apt.count > 0 ? 'Actualización segura preservando todas tus configuraciones AUREA.' : 'Todos los paquetes del sistema operativo están al día.')}</div>
+        </div>
+        ${apt.count > 0 && !job.running ? `<button class="btn small primary" onclick="installUpdate('apt')">Instalar (${apt.count})</button>` : ''}
+      </div>
+      ${pkgHtml}
+    </div>
+    <div class="stat">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <div class="item-main">Lyrion Music Server ${lms.update_available ? `<span class="pill warn">v${esc(lms.latest)} disponible</span>` : '<span class="pill ok">AL DÍA</span>'}</div>
+          <div class="item-sub">${lms.error ? esc(lms.error) : `Instalada: v${esc(lms.installed || '?')} · Oficial estable: v${esc(lms.latest || '?')}`}</div>
+        </div>
+        ${lms.update_available && !job.running ? `<button class="btn small primary" onclick="installUpdate('lms')">Actualizar LMS</button>` : ''}
+      </div>
+    </div>
+    <div class="stat">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <div class="item-main">CamillaDSP (Motor Convolución RT) ${cdsp.update_available ? `<span class="pill warn">v${esc(cdsp.latest)} disponible</span>` : '<span class="pill ok">AL DÍA</span>'}</div>
+          <div class="item-sub">${cdsp.error ? esc(cdsp.error) : `Instalada: v${esc(cdsp.installed || '?')} · Última oficial: v${esc(cdsp.latest || '?')}`}</div>
+        </div>
+      </div>
+    </div>`;
+  content.innerHTML = html;
+}
+async function loadUpdatesStatus() {
+  try {
+    const r = await fetch('/signal/api/updates');
+    const d = await r.json();
+    if (d.ok) renderUpdates(d);
+  } catch (e) {}
+}
+async function checkUpdates() {
+  const btn = document.getElementById('btnCheckUpdates');
+  if (btn) { btn.disabled = true; btn.textContent = 'Buscando...'; }
+  showToast('Consultando repositorios oficiales...');
+  try {
+    const r = await fetch('/signal/api/updates/check', {method: 'POST'});
+    const d = await r.json();
+    if (d.ok) {
+      renderUpdates(d);
+      showToast(d.total_available > 0 ? `${d.total_available} actualización(es) disponible(s)` : 'AUREA está completamente al día');
+    } else showToast('Error: ' + (d.error || 'No se pudo comprobar'));
+  } catch (e) { showToast('Error de red comprobando actualizaciones'); }
+  finally { if (btn) { btn.disabled = false; btn.textContent = 'Buscar actualizaciones'; } }
+}
+async function installUpdate(target) {
+  const msg = target === 'apt'
+    ? '¿Instalar las actualizaciones de Debian 12 ahora? Se conservarán intactas todas las configuraciones de AUREA.'
+    : '¿Descargar (con verificación MD5) e instalar la nueva versión estable de Lyrion Music Server?';
+  if (!window.confirm(msg)) return;
+  const res = await postJson('/signal/api/updates/install', {target});
+  showToast(res.ok ? res.message : ('Error: ' + res.error));
+  if (res.ok) setTimeout(loadUpdatesStatus, 600);
+}
+
+/* === TELEMETRY & SIGNAL PATH === */
+function wantsSystemMetrics() {
+  if (currentTab !== 'system') return false;
+  const d1 = document.getElementById('detMetrics');
+  return Boolean(d1 && d1.open);
+}
+function onMetricsToggle() {
+  const d1 = document.getElementById('detMetrics');
+  const h1 = document.getElementById('metricsHint');
+  if (h1) h1.textContent = (d1 && d1.open) ? 'En vivo' : 'Desplegar';
+  if (wantsSystemMetrics()) refresh();
+}
+
+async function refresh() {
+  if (document.hidden) return;
+  try {
+    const r = await fetch('/signal/api/status' + (wantsSystemMetrics() ? '?metrics=1' : ''));
+    const d = await r.json();
+    if (d.appearance) applyAppearanceLocal(d.appearance);
+
+    const gb = document.getElementById('gradeBadge');
+    gb.className = 'badge ' + d.grade;
+    document.getElementById('gradeText').textContent = d.grade_label;
+    document.getElementById('modeTag').textContent = (d.lms.mode || 'stop').toUpperCase();
+
+    const tr = d.lms.track;
+    if (tr && tr.title) {
+      document.getElementById('trackTitle').textContent = tr.title;
+      document.getElementById('trackSub').textContent = [tr.artist, tr.album].filter(Boolean).join(' — ');
+      if (tr.artwork) {
+        document.getElementById('cover').src = tr.artwork;
+        if (tr.artwork !== lastArtwork && !document.body.classList.contains('embedded')) {
+          lastArtwork = tr.artwork;
+          const artEl = document.getElementById('ambientArt');
+          if (artEl) {
+            artEl.style.backgroundImage = `url("${tr.artwork}")`;
+            artEl.style.opacity = currentAppearance.backdrop === 'oled' ? '0' : (currentAppearance.backdrop === 'subtle' ? '0.45' : '0.95');
+          }
+        }
+      }
+    }
+
+    const steps = [];
+    steps.push({
+      cls: '',
+      title: `Fuente: ${tr ? esc(tr.source) : 'AUREA Music Server'}`,
+      pill: tr && tr.type ? `<span class="pill bp">${esc(tr.type)} ${esc(tr.bitrate)}</span>` : '',
+      detail: tr ? `${esc(tr.samplesize || '16')}-bit / 44.1 kHz · Stream PCM nativo sin transcodificar` : 'En espera de reproducción'
+    });
+    const volOk = d.checks.volume_fixed_100;
+    const rgOk = d.checks.replay_gain_off;
+    steps.push({
+      cls: (volOk && rgOk) ? '' : 'warn',
+      title: `Transporte: Squeezelite (${esc(d.lms.player_name)})`,
+      pill: (volOk ? '<span class="pill ok">Volumen Fijo 100%</span> ' : `<span class="pill warn">Vol. Digital ${d.lms.mixer_volume}%</span> `) + `<span class="pill gold">RAM Play ${d.system?.ram_play_mb || 128} MB</span>`,
+      detail: `Bloqueo estricto 44100 Hz · ReplayGain ${rgOk ? 'OFF' : 'ON'} · Hilo SCHED_FIFO 50 (USB IRQ 75)`
+    });
+    const lp = d.loopback.playback;
+    const lc = d.loopback.capture;
+    const lRate = (lp.open ? lp.rate : lc.rate) || '44100 (44100/1)';
+    const lFmt = (lp.open ? lp.format : lc.format) || 'S32_LE';
+    steps.push({
+      cls: '',
+      title: 'Puente ALSA Loopback (Direct HW)',
+      pill: `<span class="pill bp">${esc(lFmt)} · 44.1 kHz</span>`,
+      detail: `Zero-copy · Sin dmix · Sin remuestreo · ${esc(lRate)} · 2 canales`
+    });
+    const c = d.camilladsp;
+    const cOk = d.checks.camilla_unity_0db && d.checks.zero_clips;
+    steps.push({
+      cls: !cOk ? 'warn' : (c.has_dsp_processing ? 'enhanced' : ''),
+      title: `Motor DSP: CamillaDSP (${esc(c.active_config_name || 'En espera de DAC')})`,
+      pill: (c.has_dsp_processing
+        ? `<span class="pill" style="color:var(--enhanced)">Convolución 64-bit</span>`
+        : `<span class="pill ok">Bit-Exact 0.0 dB</span>`) +
+        (c.enable_rate_adjust && !c.resampler_active ? ' <span class="pill bp">Reloj DAC Sync</span>' : ''),
+      detail: `Estado: ${esc(c.state)} · Carga RT: ${c.processing_load}% · Ganancia: ${c.volume_db} dB · Clips: ${c.clipped_samples}` +
+              (c.enable_rate_adjust && !c.resampler_active ? ' · Sincronía Loopback↔DAC sin remuestreo' : '') +
+              (c.pipeline_steps.length ? ` · Ruta: ${esc(c.pipeline_steps.join(' → '))}` : '')
+    });
+    const dac = d.dac;
+    const hw = dac.hw_params || {};
+    const hasRealDac = Boolean(dac.card_id);
+    steps.push({
+      cls: hw.open ? '' : 'warn',
+      title: `DAC Hardware: ${hasRealDac ? esc(dac.name) : 'En espera de DAC USB'}`,
+      pill: dac.usb_mode ? `<span class="pill bp">${esc(dac.usb_mode)}</span>` : `<span class="pill">${hasRealDac ? esc(dac.device) : 'Plug & Play 44.1 kHz'}</span>`,
+      detail: (hw.open ? `${esc(hw.format)} · ${esc(hw.rate)} · ${esc(hw.channels)} ch` : 'Conecta tu DAC USB o inicia reproducción para bloquear el reloj') +
+              (dac.momentary_freq ? ` · Reloj maestro DAC: ${esc(dac.momentary_freq)}` : '') +
+              (dac.usb_power ? ` · Energía USB: ${esc(dac.usb_power)}` : '')
+    });
+
+    document.getElementById('signalPath').innerHTML = steps.map(s => `
+      <div class="step ${s.cls}">
+        <div class="step-node"></div>
+        <div class="step-title">${s.title} ${s.pill}</div>
+        <div class="step-detail">${s.detail}</div>
+      </div>
+    `).join('');
+
+    document.getElementById('configList').innerHTML = d.configs.map(cfg => {
+      const act = cfg.name === c.active_config_name;
+      return `<button class="item-btn ${act ? 'active' : ''}" onclick="selectConfig('${esc(cfg.name)}')">
+        <div>
+          <div class="item-main">${esc(cfg.name)} ${act ? '<span class="pill gold">ACTIVO</span>' : ''}</div>
+          <div class="item-sub">${esc(cfg.description || (cfg.channels + ' canales → ' + cfg.playback_device))}</div>
+        </div>
+        <span class="pill">${cfg.channels} ch</span>
+      </button>`;
+    }).join('');
+
+    document.getElementById('dacList').innerHTML = d.dacs.length ? d.dacs.map(dev => {
+      const act = (c.playback_device || '').includes(dev.id) || (dev.index === 0 && c.playback_device === 'hw:0,0');
+      return `<button class="item-btn ${act ? 'active' : ''}" onclick="selectDac('${esc(dev.device)}')">
+        <div>
+          <div class="item-main">${esc(dev.name)} ${act ? '<span class="pill ok">SALIDA ACTIVA</span>' : ''}</div>
+          <div class="item-sub">${esc(dev.device)} · ${dev.is_usb ? 'DAC USB Asíncrono' : 'Audio Integrado'}</div>
+        </div>
+      </button>`;
+    }).join('') : '<div class="item-sub">Conecta tu DAC USB (ej. Topping D30 u Okto dac8 PRO); AUREA lo activará automáticamente.</div>';
+
+    const si = d.system;
+    const upEl = document.getElementById('uptimeBadge');
+    if (upEl) upEl.textContent = 'Activo: ' + (si.uptime || '—');
+
+    document.getElementById('sysGrid').innerHTML = `
+      <div><div class="stat-k">Versión Sistema</div><div class="stat-v">AUREA Reference v1.2</div></div>
+      <div><div class="stat-k">Kernel Tiempo Real</div><div class="stat-v">${esc(si.kernel)}</div></div>
+      <div><div class="stat-k">Energía Bus USB</div><div class="stat-v">${si.usb_autosuspend === '-1' ? 'Siempre Activo (-1)' : esc(si.usb_autosuspend || 'N/A')}</div></div>
+      <div><div class="stat-k">Transporte & Buffer</div><div class="stat-v">RAM Play 128 MB · 44.1 kHz</div></div>
+    `;
+
+    if (si.metrics_loaded) {
+      const barCls = (pct, warnAt, dangerAt) => pct >= dangerAt ? 'danger' : (pct >= warnAt ? 'warn' : 'ok');
+      const cpuPct = si.cpu_pct ?? 0;
+      const memPct = si.mem_pct ?? 0;
+      const tempC = si.cpu_temp_c ?? null;
+      const tempPct = tempC ? Math.min(100, Math.max(0, Math.round((tempC / 95) * 100))) : 0;
+      const dspPct = c.processing_load ?? 0;
+      const coresHtml = (si.cpu_cores && si.cpu_cores.length)
+        ? `<div class="cores-row">${si.cpu_cores.map((v, idx) => `<div class="core-box"><div class="core-k">Core ${idx + 1}</div><div class="core-v">${v}%</div></div>`).join('')}</div>`
+        : '';
+
+      document.getElementById('sysMetrics').innerHTML = `
+        <div class="stat" style="grid-column:span 2">
+          <div class="stat-k"><span>Procesador (CPU)</span><span class="pill ${cpuPct >= 80 ? 'warn' : 'bp'}">${cpuPct}%</span></div>
+          <div class="stat-v">${cpuPct}% en uso ${si.cpu_freq_mhz ? '· ' + si.cpu_freq_mhz + ' MHz' : ''}</div>
+          <div class="bar-track"><div class="bar-fill ${barCls(cpuPct, 65, 85)}" style="width:${Math.max(2, cpuPct)}%"></div></div>
+          ${coresHtml}
+          <div class="stat-sub">Gobernador: ${esc(si.cpu_governor || 'N/A')} · Carga promedio: ${esc(si.load_avg || '—')}</div>
+        </div>
+        <div class="stat" style="grid-column:span 2">
+          <div class="stat-k"><span>Memoria RAM</span><span class="pill ${memPct >= 80 ? 'warn' : 'ok'}">${memPct}%</span></div>
+          <div class="stat-v">${si.mem_used_mb} MB / ${si.mem_total_mb} MB <span style="font-weight:500;color:var(--muted);font-size:0.8rem">(${(si.mem_avail_mb / 1024).toFixed(1)} GB libres)</span></div>
+          <div class="bar-track"><div class="bar-fill ${barCls(memPct, 70, 88)}" style="width:${Math.max(2, memPct)}%"></div></div>
+          <div class="stat-sub">Caché Linux: ${si.mem_cached_mb ?? 0} MB · Swap: ${si.swap_used_mb ?? 0} MB</div>
+        </div>
+        <div class="stat">
+          <div class="stat-k"><span>Temperatura CPU</span><span class="pill ${tempC >= 78 ? 'warn' : 'ok'}">${tempC ? tempC + '°C' : 'N/A'}</span></div>
+          <div class="stat-v">${tempC ? tempC + ' °C' : 'N/A'}</div>
+          <div class="bar-track"><div class="bar-fill ${barCls(tempC || 0, 72, 84)}" style="width:${tempPct}%"></div></div>
+          <div class="stat-sub">Sensor Intel Package</div>
+        </div>
+        <div class="stat">
+          <div class="stat-k"><span>Motor DSP (RT)</span><span class="pill ${c.clipped_samples > 0 ? 'warn' : 'bp'}">${dspPct}%</span></div>
+          <div class="stat-v">${dspPct}% carga · ${c.clipped_samples} clips</div>
+          <div class="bar-track"><div class="bar-fill ${barCls(dspPct, 40, 75)}" style="width:${Math.max(2, Math.min(100, dspPct))}%"></div></div>
+          <div class="stat-sub">Buffer: ${c.buffer_level ?? 0} · ${esc(c.state)}</div>
+        </div>
+      `;
+      document.getElementById('sysStorage').innerHTML = (si.storage || []).map(st => `
+        <div class="stat">
+          <div class="stat-k"><span>${esc(st.label)}</span><span class="pill ${st.pct >= 85 ? 'warn' : ''}">${st.pct}%</span></div>
+          <div class="stat-v">${st.used_gb} GB / ${st.total_gb} GB <span style="font-weight:500;color:var(--muted);font-size:0.78rem">(${st.free_gb} GB libres)</span></div>
+          <div class="bar-track"><div class="bar-fill ${barCls(st.pct, 80, 92)}" style="width:${Math.max(2, st.pct)}%"></div></div>
+        </div>
+      `).join('');
+      document.getElementById('sysProcs').innerHTML = (si.processes || []).map(p => `
+        <div class="proc-row"><span>${esc(p.name)}</span><span class="val">${p.rss_mb} MB RAM</span></div>
+      `).join('');
+    }
+  } catch (e) {}
+}
+
+switchTab(window.location.hash || 'sources');
+window.addEventListener('hashchange', () => switchTab(window.location.hash));
+
+refresh();
+setInterval(refresh, 2600);
+</script>
+</body>
+</html>

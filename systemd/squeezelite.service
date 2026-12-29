@@ -1,0 +1,19 @@
+[Unit]
+Description=Squeezelite Bit-Perfect Audio Player (AUREA RAM Play)
+After=sound.target lyrionmusicserver.service aurea-hw-profile.service
+Wants=lyrionmusicserver.service aurea-hw-profile.service
+
+[Service]
+Type=simple
+User=audio
+Group=audio
+LimitRTPRIO=99
+LimitMEMLOCK=infinity
+Environment=SL_BUF=65536:65536
+EnvironmentFile=-/run/aurea-squeezelite.env
+ExecStart=/usr/bin/squeezelite -n AUREA -o loopback_play -s 127.0.0.1 -r 44100-44100 -a 80:4:32:1 -b ${SL_BUF} -p 50 -C 5
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

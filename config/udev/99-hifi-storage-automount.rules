@@ -1,0 +1,2 @@
+ACTION=="add", SUBSYSTEM=="block", KERNEL=="sd*|nvme*|mmcblk*", ENV{ID_FS_USAGE}=="filesystem", TAG+="systemd", ENV{SYSTEMD_WANTS}="hifi-storage-automount@%k.service"
+ACTION=="remove", SUBSYSTEM=="block", KERNEL=="sd*|nvme*|mmcblk*", ENV{ID_FS_USAGE}=="filesystem", RUN+="/usr/local/bin/hifi-disks.sh cleanup %k"

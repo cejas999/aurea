@@ -1,0 +1,11 @@
+[Unit]
+Description=Trigger LMS Incremental Library Scan After Boot Storage Mount
+After=lyrionmusicserver.service hifi-storage-automount.service
+Wants=lyrionmusicserver.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/hifi-lms-boot-rescan.sh
+
+[Install]
+WantedBy=multi-user.target

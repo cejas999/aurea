@@ -1,0 +1,19 @@
+description: Perfil estereo universal Bit-Perfect 44.1 kHz (ALSA Loopback -> DAC/hw:0,0)
+devices:
+  samplerate: 44100
+  chunksize: 1024
+  silence_threshold: -60
+  silence_timeout: 5.0
+  capture:
+    type: Alsa
+    channels: 2
+    device: hw:Loopback,1,0
+    format: S32_LE
+  playback:
+    type: Alsa
+    channels: 2
+    device: hw:D30,0,0
+    format: S32_LE
+  enable_rate_adjust: true
+  target_level: 2048
+  adjust_period: 3

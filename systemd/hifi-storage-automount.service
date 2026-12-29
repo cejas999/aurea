@@ -1,0 +1,13 @@
+[Unit]
+Description=Hi-Fi Universal Storage Auto-Mount at Boot (USB/SATA/NVMe)
+After=local-fs.target udisks2.service
+Wants=udisks2.service
+Before=lyrionmusicserver.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/hifi-disks.sh automount-all
+
+[Install]
+WantedBy=multi-user.target

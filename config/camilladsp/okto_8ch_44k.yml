@@ -1,0 +1,69 @@
+description: Perfil multicanal 8 canales para Okto Research dac8 PRO (44.1 kHz S32_LE)
+devices:
+  samplerate: 44100
+  chunksize: 1024
+  silence_threshold: -60
+  silence_timeout: 5.0
+  capture:
+    type: Alsa
+    channels: 2
+    device: hw:Loopback,1,0
+    format: S32_LE
+  playback:
+    type: Alsa
+    channels: 8
+    device: hw:DAC8PRO,0
+    format: S32_LE
+  enable_rate_adjust: true
+  target_level: 2048
+  adjust_period: 3
+mixers:
+  stereo_to_8ch:
+    description: Enrutamiento estereo a 8 canales del Okto dac8 PRO
+    channels:
+      in: 2
+      out: 8
+    mapping:
+    - dest: 0
+      sources:
+      - channel: 0
+        gain: 0.0
+        inverted: false
+    - dest: 1
+      sources:
+      - channel: 1
+        gain: 0.0
+        inverted: false
+    - dest: 2
+      sources:
+      - channel: 0
+        gain: 0.0
+        inverted: false
+    - dest: 3
+      sources:
+      - channel: 1
+        gain: 0.0
+        inverted: false
+    - dest: 4
+      sources:
+      - channel: 0
+        gain: 0.0
+        inverted: false
+    - dest: 5
+      sources:
+      - channel: 1
+        gain: 0.0
+        inverted: false
+    - dest: 6
+      sources:
+      - channel: 0
+        gain: 0.0
+        inverted: false
+    - dest: 7
+      sources:
+      - channel: 1
+        gain: 0.0
+        inverted: false
+pipeline:
+- type: Mixer
+  name: stereo_to_8ch
