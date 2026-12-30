@@ -1566,6 +1566,17 @@ async def pwa_manifest(request):
     return web.FileResponse("/opt/hifi-signal/manifest.json", headers={"Content-Type": "application/manifest+json"})
 
 
+async def pwa_sw(request):
+    return web.FileResponse(
+        "/opt/hifi-signal/sw.js",
+        headers={
+            "Content-Type": "application/javascript; charset=utf-8",
+            "Service-Worker-Allowed": "/",
+            "Cache-Control": "no-cache",
+        },
+    )
+
+
 app = web.Application()
 app.on_startup.append(start_background_tasks)
 app.on_cleanup.append(cleanup_background_tasks)
@@ -1574,6 +1585,8 @@ app.router.add_get("/signal", index)
 app.router.add_get("/signal/", index)
 app.router.add_get("/manifest.json", pwa_manifest)
 app.router.add_get("/signal/manifest.json", pwa_manifest)
+app.router.add_get("/sw.js", pwa_sw)
+app.router.add_get("/signal/sw.js", pwa_sw)
 app.router.add_get("/signal/aurea-icon.svg", aurea_icon)
 app.router.add_get("/signal/aurea-icon-192.png", aurea_icon_192)
 app.router.add_get("/signal/aurea-icon-512.png", aurea_icon_512)

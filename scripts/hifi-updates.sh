@@ -491,7 +491,7 @@ def run_worker_aurea():
                     updated.append(str(d))
 
             # 2. Backend web app (/opt/hifi-signal)
-            for fname in ("app.py", "index.html", "setup.html", "aurea-icon.svg", "aurea-icon-192.png", "aurea-icon-512.png", "manifest.json"):
+            for fname in ("app.py", "index.html", "setup.html", "aurea-icon.svg", "aurea-icon-192.png", "aurea-icon-512.png", "manifest.json", "sw.js"):
                 s = src_root / "backend" / fname
                 d = Path("/opt/hifi-signal") / fname
                 if s.is_file() and _install_file(s, d, 0o644, "audio", "audio"):

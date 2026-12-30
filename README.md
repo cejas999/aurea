@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/cejas999/aurea/releases/tag/v1.5.1"><img src="https://img.shields.io/badge/Release-v1.5.1-e5c07b?style=for-the-badge&labelColor=0d1117" alt="Release v1.5.1"/></a>
+  <a href="https://github.com/cejas999/aurea/releases/tag/v1.5.2"><img src="https://img.shields.io/badge/Release-v1.5.2-e5c07b?style=for-the-badge&labelColor=0d1117" alt="Release v1.5.2"/></a>
   <img src="https://img.shields.io/badge/Kernel-6.12%20PREEMPT__RT-54c688?style=for-the-badge&labelColor=0d1117" alt="Kernel PREEMPT_RT"/>
   <img src="https://img.shields.io/badge/Audio-Bit--Perfect%2016%2F44.1-38e8ff?style=for-the-badge&labelColor=0d1117" alt="Bit-Perfect"/>
   <img src="https://img.shields.io/badge/DSP-CamillaDSP%20v4.1.3-c99a4b?style=for-the-badge&labelColor=0d1117" alt="CamillaDSP"/>
@@ -235,7 +235,8 @@ aurea/
 
 | Versión | Destacado |
 |---|---|
-| **`v1.5.1`** ⭐ | **Ultra-Liviano & Aislamiento Hi-Fi RT (sin tocar plugins LMS)**: **0% sondeo del panel oculto** + sesión HTTP persistente y caché en `hifi-signal`, **CamillaGUI bajo demanda por socket (`0 MB` RAM en reposo)**, liberación de RAM de `aurea-splash` y eliminación de `udisks2` (`~100 MB` menos de RAM), **aislamiento adaptativo de núcleos e IRQs USB DAC vs Red/SATA** (`timer_migration=0`), **cero escrituras continuas al SSD** (`journald` volátil en RAM + log DSP en `/run`) y espera limpia `camilladsp -w` cuando el DAC externo está apagado. |
+| **`v1.5.2`** ⭐ | **PWA instalable en Android / escritorio**: manifiesto oficial AUREA con iconos `any` y `maskable` separados (`192×192` y `512×512`), `id: "/"`, Service Worker minimalista (`/sw.js` sin caché obsoleto) e integración OTA automática en `hifi-updates.sh`. |
+| **`v1.5.1`** | **Ultra-Liviano & Aislamiento Hi-Fi RT (sin tocar plugins LMS)**: **0% sondeo del panel oculto** + sesión HTTP persistente y caché en `hifi-signal`, **CamillaGUI bajo demanda por socket (`0 MB` RAM en reposo)**, liberación de RAM de `aurea-splash` y eliminación de `udisks2` (`~100 MB` menos de RAM), **aislamiento adaptativo de núcleos e IRQs USB DAC vs Red/SATA** (`timer_migration=0`), **cero escrituras continuas al SSD** (`journald` volátil en RAM + log DSP en `/run`) y espera limpia `camilladsp -w` cuando el DAC externo está apagado. |
 | **`v1.5.0`** | **Inspirado en Volumio (sin tocar CamillaDSP)**: **Watchdog de reproducción y ALSA**, **reparación (`fsck`) y etiquetado de discos** desde la web, **`sgdisk -e` + `fsck.fat`** al primer arranque, imagen más liviana (`01_nodoc`), **auto-desmuteo HDA Intel/Realtek**, botón **Rollback OTA**, botón **`▶` directo** y etiquetas de origen en álbumes recientes, pantalla **«Reconectando con AUREA...»**, **favicon dinámico Play/Pause** e **iconos PWA PNG (`192×192` y `512×512`)**. |
 | **`v1.4.4`** | **Imagen maestra completa (`583 MB`)**: actualizador OTA en 1 clic (con recarga sin caché móvil y resumen de novedades), navegación móvil rediseñada con scroll táctil fluido (`touch-action: pan-y`), `Mi Música` en 2 filas sin recortes, 5 pestañas fijas en Ajustes y corrección de LMS 9.1.1 (`--quiet --nosb1slimp3sync`) + sincronía automática de bibliotecas virtuales. |
 | **`v1.3.1`** | **Descubrimiento Inteligente estilo Roon Radio** (*Don't Stop The Music* + Deezer Smart Radio / Flow / Biblioteca Local en 1 clic), LMS 9.1.1 optimizado y `dbhighmem` adaptativo automático según la RAM. |
