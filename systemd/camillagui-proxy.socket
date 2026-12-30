@@ -1,0 +1,10 @@
+[Unit]
+Description=CamillaGUI On-Demand Socket (0.0.0.0:5005)
+
+[Socket]
+ListenStream=0.0.0.0:5005
+ReusePort=true
+NoDelay=true
+
+[Install]
+WantedBy=sockets.target

@@ -7,13 +7,16 @@ Wants=sound.target
 Type=simple
 User=audio
 Group=audio
+RuntimeDirectory=camilladsp
+RuntimeDirectoryMode=0755
 LimitRTPRIO=99
 LimitMEMLOCK=infinity
 CPUSchedulingPolicy=fifo
 CPUSchedulingPriority=60
 Nice=-10
+ExecStartPre=+/bin/ln -sf /run/camilladsp/camilladsp.log /etc/camilladsp/camilladsp.log
 ExecStartPre=/usr/local/bin/camilladsp-auto-dac.sh
-ExecStart=/usr/local/bin/camilladsp -s /etc/camilladsp/statefile.yml -o /etc/camilladsp/camilladsp.log -l info -a 127.0.0.1 -p 1234 /etc/camilladsp/active_config.yml
+ExecStart=/usr/local/bin/camilladsp -w -s /etc/camilladsp/statefile.yml -o /run/camilladsp/camilladsp.log -l warn -a 127.0.0.1 -p 1234 /etc/camilladsp/active_config.yml
 Restart=always
 RestartSec=3
 

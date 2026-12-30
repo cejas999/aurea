@@ -258,20 +258,51 @@ def get_storage_usage() -> list:
     return out
 
 
+_RAM_PLAY_CACHE = {"ts": 0.0, "mb": 128, "pid": None}
+_CONFIGS_CACHE = {"sig": None, "items": []}
+_CDSP_CFG_CACHE = {"key": None, "ts": 0.0, "meta": None}
+_STATUS_CACHE = {"ts": 0.0, "payload": None}
+_HTTP_SESSION = None
+
+
+def _invalidate_status_cache():
+    _STATUS_CACHE["ts"] = 0.0
+    _STATUS_CACHE["payload"] = None
+    _CDSP_CFG_CACHE["ts"] = 0.0
+
+
+def _get_http_session() -> aiohttp.ClientSession:
+    global _HTTP_SESSION
+    if _HTTP_SESSION is None or _HTTP_SESSION.closed:
+        _HTTP_SESSION = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=3))
+    return _HTTP_SESSION
+
+
 def get_ram_play_mb() -> int:
+    now = time.monotonic()
+    if now - _RAM_PLAY_CACHE["ts"] < 60.0:
+        return _RAM_PLAY_CACHE["mb"]
+    mb = 128
     try:
-        for entry in os.scandir("/proc"):
-            if not entry.name.isdigit():
-                continue
-            comm = Path(entry.path, "comm").read_text(encoding="utf-8", errors="ignore").strip()
+        pid = _RAM_PLAY_CACHE["pid"]
+        if pid and Path(f"/proc/{pid}/comm").is_file():
+            candidates = [str(pid)]
+        else:
+            candidates = [e.name for e in os.scandir("/proc") if e.name.isdigit()]
+        for p in candidates:
+            comm = Path(f"/proc/{p}/comm").read_text(encoding="utf-8", errors="ignore").strip()
             if comm == "squeezelite":
-                raw = Path(entry.path, "cmdline").read_text(encoding="utf-8", errors="ignore")
+                _RAM_PLAY_CACHE["pid"] = p
+                raw = Path(f"/proc/{p}/cmdline").read_text(encoding="utf-8", errors="ignore")
                 m = re.search(r"-b\x00(\d+):(\d+)", raw)
                 if m:
-                    return max(16, (int(m.group(1)) + int(m.group(2))) // 1024)
+                    mb = max(16, (int(m.group(1)) + int(m.group(2))) // 1024)
+                break
     except OSError:
         pass
-    return 128
+    _RAM_PLAY_CACHE["ts"] = now
+    _RAM_PLAY_CACHE["mb"] = mb
+    return mb
 
 
 def get_system_info(include_metrics: bool = False) -> dict:
@@ -387,35 +418,52 @@ def get_camilla_status() -> dict:
         res["processing_load"] = round(float(c.status.processing_load()), 2)
         res["buffer_level"] = int(c.status.buffer_level())
         cfg_path = c.config.file_path() or ""
-        if cfg_path:
-            real_path = os.path.realpath(cfg_path)
+        real_path = os.path.realpath(cfg_path) if cfg_path else ""
+        if real_path:
             res["active_config_path"] = real_path
             res["active_config_name"] = os.path.basename(real_path)
-        cfg = c.config.active() or {}
-        devs = cfg.get("devices") or {}
-        res["samplerate"] = devs.get("samplerate")
-        res["enable_rate_adjust"] = bool(devs.get("enable_rate_adjust"))
-        res["resampler_active"] = bool(devs.get("resampler"))
-        pb = devs.get("playback") or {}
-        cap = devs.get("capture") or {}
-        res["playback_device"] = pb.get("device")
-        res["playback_channels"] = pb.get("channels")
-        res["playback_format"] = pb.get("format")
-        res["capture_device"] = cap.get("device")
-        pipeline = cfg.get("pipeline") or []
-        steps = []
-        for step in pipeline:
-            if not step.get("bypassed", False):
-                stype = step.get("type", "")
-                if stype == "Filter":
-                    names = ", ".join(step.get("names") or [])
-                    steps.append(f"Filter: {names}")
-                elif stype == "Mixer":
-                    steps.append(f"Mixer: {step.get('name', '')}")
-                else:
-                    steps.append(stype)
-        res["pipeline_steps"] = steps
-        res["has_dsp_processing"] = len(steps) > 0
+        now = time.monotonic()
+        mtime_ns = 0
+        if real_path and os.path.isfile(real_path):
+            try:
+                mtime_ns = os.stat(real_path).st_mtime_ns
+            except OSError:
+                pass
+        ckey = (real_path, mtime_ns)
+        if _CDSP_CFG_CACHE["key"] == ckey and _CDSP_CFG_CACHE["meta"] and (now - _CDSP_CFG_CACHE["ts"] < 8.0):
+            res.update(_CDSP_CFG_CACHE["meta"])
+        else:
+            cfg = c.config.active() or {}
+            devs = cfg.get("devices") or {}
+            pb = devs.get("playback") or {}
+            cap = devs.get("capture") or {}
+            pipeline = cfg.get("pipeline") or []
+            steps = []
+            for step in pipeline:
+                if not step.get("bypassed", False):
+                    stype = step.get("type", "")
+                    if stype == "Filter":
+                        names = ", ".join(step.get("names") or [])
+                        steps.append(f"Filter: {names}")
+                    elif stype == "Mixer":
+                        steps.append(f"Mixer: {step.get('name', '')}")
+                    else:
+                        steps.append(stype)
+            meta = {
+                "samplerate": devs.get("samplerate"),
+                "enable_rate_adjust": bool(devs.get("enable_rate_adjust")),
+                "resampler_active": bool(devs.get("resampler")),
+                "playback_device": pb.get("device"),
+                "playback_channels": pb.get("channels"),
+                "playback_format": pb.get("format"),
+                "capture_device": cap.get("device"),
+                "pipeline_steps": steps,
+                "has_dsp_processing": len(steps) > 0,
+            }
+            _CDSP_CFG_CACHE["key"] = ckey
+            _CDSP_CFG_CACHE["ts"] = now
+            _CDSP_CFG_CACHE["meta"] = meta
+            res.update(meta)
         c.disconnect()
     except Exception as e:
         res["error"] = str(e)
@@ -459,100 +507,86 @@ def enforce_camilla_pure_unity() -> bool:
         return False
 
 
-async def bitperfect_enforcer_loop(app_ref):
-    # Permanent 24/7 Bit-Perfect guard: ensures local Squeezelite ALWAYS locks digitalVolumeControl=0
-    # and pure-mode CamillaDSP ALWAYS stays at 0.0 dB unity even after restarts or accidental clicks.
+async def unified_audio_guardian_loop(app_ref):
+    # Single ultra-low-overhead background loop combining:
+    # 1) 24/7 Bit-Perfect lock (digitalVolumeControl=0, replayGain=0, CamillaDSP 0.0 dB on pure profiles)
+    # 2) Playback & ALSA stall watchdog (reissues play only if stuck >= 24s with Loopback closed)
     locked_once = False
-    while True:
-        try:
-            await asyncio.to_thread(enforce_camilla_pure_unity)
-            async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=3)) as session:
-                async with session.post(LMS_URL, json={"id": 1, "method": "slim.request", "params": ["-", ["players", 0, 10]]}) as r:
-                    pdata = await r.json()
-                players = (pdata.get("result") or {}).get("players_loop") or []
-                local = next(
-                    (p for p in players if str(p.get("ip", "")).startswith("127.0.0.1") or p.get("name") in ("AUREA", "Streamer")),
-                    None,
-                )
-                if local:
-                    pid = local["playerid"]
-                    async with session.post(LMS_URL, json={"id": 2, "method": "slim.request", "params": [pid, ["status", "-", 1]]}) as r:
-                        sres = (await r.json()).get("result") or {}
-                    async with session.post(LMS_URL, json={"id": 3, "method": "slim.request", "params": [pid, ["playerpref", "replayGainMode", "?"]]}) as r:
-                        rg = int(((await r.json()).get("result") or {}).get("_p2", 0) or 0)
-                    dvc = int(sres.get("digital_volume_control", 1))
-                    vol = int(sres.get("mixer volume", 100))
-                    if dvc != 0 or vol != 100 or rg != 0 or local.get("name") != "AUREA":
-                        await enforce_bitperfect_on_session(session, pid, local.get("name", ""))
-                    locked_once = True
-        except Exception:
-            pass
-        await asyncio.sleep(30 if locked_once else 5)
-
-
-async def playback_watchdog_loop(app_ref):
-    # Lightweight playback & ALSA watchdog (inspired by volumio-stream-watchdog).
-    # NEVER touches CamillaDSP configs or mixer volumes. Only reissues play if LMS reports
-    # "play" while both track position and Loopback playback hw_params stay frozen for >= 24s.
+    tick = 0
     last_time = None
     last_title = ""
     stalled_ticks = 0
     while True:
         try:
-            async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=3)) as session:
-                async with session.post(LMS_URL, json={"id": 1, "method": "slim.request", "params": ["-", ["players", 0, 10]]}) as r:
-                    players = ((await r.json()).get("result") or {}).get("players_loop") or []
-                local = next(
-                    (p for p in players if str(p.get("ip", "")).startswith("127.0.0.1") or p.get("name") in ("AUREA", "Streamer")),
-                    None,
-                )
-                if local:
-                    pid = local["playerid"]
-                    async with session.post(LMS_URL, json={"id": 2, "method": "slim.request", "params": [pid, ["status", "-", 1, "tags:u"]]}) as r:
-                        sres = (await r.json()).get("result") or {}
-                    mode = sres.get("mode", "stop")
-                    cur_time = float(sres.get("time") or 0)
-                    cur_title = str(sres.get("current_title") or "")
+            tick += 1
+            if not locked_once or (tick % 3 == 0):
+                await asyncio.to_thread(enforce_camilla_pure_unity)
+            session = _get_http_session()
+            async with session.post(LMS_URL, json={"id": 1, "method": "slim.request", "params": ["-", ["players", 0, 10]]}) as r:
+                players = ((await r.json()).get("result") or {}).get("players_loop") or []
+            local = next(
+                (p for p in players if str(p.get("ip", "")).startswith("127.0.0.1") or p.get("name") in ("AUREA", "Streamer")),
+                None,
+            )
+            if local:
+                pid = local["playerid"]
+                async with session.post(LMS_URL, json={"id": 2, "method": "slim.request", "params": [pid, ["status", "-", 1]]}) as r:
+                    sres = (await r.json()).get("result") or {}
+                dvc = int(sres.get("digital_volume_control", 1))
+                vol = int(sres.get("mixer volume", 100))
+                if not locked_once or dvc != 0 or vol != 100 or local.get("name") != "AUREA":
+                    async with session.post(LMS_URL, json={"id": 3, "method": "slim.request", "params": [pid, ["playerpref", "replayGainMode", "?"]]}) as r:
+                        rg = int(((await r.json()).get("result") or {}).get("_p2", 0) or 0)
+                    if dvc != 0 or vol != 100 or rg != 0 or local.get("name") != "AUREA":
+                        await enforce_bitperfect_on_session(session, pid, local.get("name", ""))
+                locked_once = True
+
+                mode = sres.get("mode", "stop")
+                cur_time = float(sres.get("time") or 0)
+                cur_title = str(sres.get("current_title") or "")
+                if mode == "play":
                     loop_hw = parse_hw_params("/proc/asound/Loopback/pcm0p/sub0/hw_params")
-                    if mode == "play":
-                        stalled = (
-                            last_time is not None
-                            and cur_title == last_title
-                            and abs(cur_time - last_time) < 0.05
-                            and not loop_hw.get("open")
-                        )
-                        if stalled:
-                            stalled_ticks += 1
-                            if stalled_ticks >= 4:
-                                await session.post(LMS_URL, json={"id": 3, "method": "slim.request", "params": [pid, ["play"]]})
-                                stalled_ticks = 0
-                        else:
+                    stalled = (
+                        last_time is not None
+                        and cur_title == last_title
+                        and abs(cur_time - last_time) < 0.05
+                        and not loop_hw.get("open")
+                    )
+                    if stalled:
+                        stalled_ticks += 1
+                        if stalled_ticks >= 2:
+                            await session.post(LMS_URL, json={"id": 4, "method": "slim.request", "params": [pid, ["play"]]})
                             stalled_ticks = 0
-                        last_time = cur_time
-                        last_title = cur_title
                     else:
-                        last_time = None
-                        last_title = ""
                         stalled_ticks = 0
+                    last_time = cur_time
+                    last_title = cur_title
+                else:
+                    last_time = None
+                    last_title = ""
+                    stalled_ticks = 0
         except Exception:
             pass
-        await asyncio.sleep(6)
+        await asyncio.sleep(12 if locked_once else 5)
 
 
 async def start_background_tasks(app_ref):
-    app_ref["bp_task"] = asyncio.create_task(bitperfect_enforcer_loop(app_ref))
-    app_ref["wd_task"] = asyncio.create_task(playback_watchdog_loop(app_ref))
+    _get_http_session()
+    app_ref["bp_task"] = asyncio.create_task(unified_audio_guardian_loop(app_ref))
 
 
 async def cleanup_background_tasks(app_ref):
-    for key in ("bp_task", "wd_task"):
-        t = app_ref.get(key)
-        if t:
-            t.cancel()
-            try:
-                await t
-            except asyncio.CancelledError:
-                pass
+    global _HTTP_SESSION
+    t = app_ref.get("bp_task")
+    if t:
+        t.cancel()
+        try:
+            await t
+        except asyncio.CancelledError:
+            pass
+    if _HTTP_SESSION and not _HTTP_SESSION.closed:
+        await _HTTP_SESSION.close()
+    _HTTP_SESSION = None
 
 
 async def get_lms_status() -> dict:
@@ -567,7 +601,8 @@ async def get_lms_status() -> dict:
         "track": None,
     }
     try:
-        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=2)) as session:
+        session = _get_http_session()
+        if True:
             async with session.post(LMS_URL, json={"id": 1, "method": "slim.request", "params": ["-", ["players", 0, 10]]}) as r:
                 pdata = await r.json()
             players = (pdata.get("result") or {}).get("players_loop") or []
@@ -632,26 +667,33 @@ async def get_lms_status() -> dict:
 
 
 def list_configs() -> list:
+    if not CONFIG_DIR.is_dir():
+        return []
+    files = sorted(CONFIG_DIR.glob("*.yml"))
+    sig = tuple((p.name, p.stat().st_mtime_ns) for p in files)
+    if _CONFIGS_CACHE["sig"] == sig:
+        return _CONFIGS_CACHE["items"]
     items = []
-    if CONFIG_DIR.is_dir():
-        for p in sorted(CONFIG_DIR.glob("*.yml")):
-            desc = ""
-            pb_dev = ""
-            ch = 2
-            try:
-                data = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
-                desc = data.get("description") or ""
-                pb = (data.get("devices") or {}).get("playback") or {}
-                pb_dev = pb.get("device") or ""
-                ch = pb.get("channels") or 2
-            except Exception:
-                pass
-            items.append({
-                "name": p.name,
-                "description": desc,
-                "playback_device": pb_dev,
-                "channels": ch,
-            })
+    for p in files:
+        desc = ""
+        pb_dev = ""
+        ch = 2
+        try:
+            data = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+            desc = data.get("description") or ""
+            pb = (data.get("devices") or {}).get("playback") or {}
+            pb_dev = pb.get("device") or ""
+            ch = pb.get("channels") or 2
+        except Exception:
+            pass
+        items.append({
+            "name": p.name,
+            "description": desc,
+            "playback_device": pb_dev,
+            "channels": ch,
+        })
+    _CONFIGS_CACHE["sig"] = sig
+    _CONFIGS_CACHE["items"] = items
     return items
 
 
@@ -674,6 +716,9 @@ def remember_dac_profile(card_id: str, config_name: str):
 
 async def api_status(request):
     include_metrics = request.query.get("metrics", "0") == "1"
+    now = time.monotonic()
+    if not include_metrics and _STATUS_CACHE["payload"] and (now - _STATUS_CACHE["ts"] < 1.2):
+        return web.json_response(_STATUS_CACHE["payload"])
     lms = await get_lms_status()
     cdsp = get_camilla_status()
     if cdsp["connected"] and not cdsp["has_dsp_processing"] and (abs(cdsp["volume_db"]) > 0.001 or cdsp["mute"]):
@@ -708,7 +753,7 @@ async def api_status(request):
         grade = "WARNING"
         grade_label = "REVISAR RUTA DE SEÑAL"
 
-    return web.json_response({
+    payload = {
         "grade": grade,
         "grade_label": grade_label,
         "checks": {
@@ -726,10 +771,15 @@ async def api_status(request):
         "configs": configs,
         "system": sysinfo,
         "appearance": load_appearance(),
-    })
+    }
+    if not include_metrics:
+        _STATUS_CACHE["ts"] = time.monotonic()
+        _STATUS_CACHE["payload"] = payload
+    return web.json_response(payload)
 
 
 def apply_config_file(cfg_path: Path):
+    _invalidate_status_cache()
     cfg_str = str(cfg_path.resolve())
     chk = subprocess.run(["/usr/local/bin/camilladsp", "-c", cfg_str], capture_output=True, text=True)
     if chk.returncode != 0:
@@ -1095,6 +1145,7 @@ async def api_appearance_set(request):
     if isinstance(body.get("show_badge"), bool):
         cur["show_badge"] = body["show_badge"]
     APPEARANCE_FILE.write_text(json.dumps(cur, ensure_ascii=False, indent=2), encoding="utf-8")
+    _invalidate_status_cache()
     return web.json_response({"ok": True, "appearance": cur})
 
 

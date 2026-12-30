@@ -520,6 +520,11 @@ def run_worker_aurea():
                 updated.append("/etc/sysctl.d/99-hifi-audio.conf")
                 run_cmd(["sysctl", "--system"], timeout=15)
 
+            journald_cfg = src_root / "config/journald-hifi-limit.conf"
+            if journald_cfg.is_file() and _install_file(journald_cfg, Path("/etc/systemd/journald.conf.d/hifi-limit.conf"), 0o644, "root", "root"):
+                updated.append("/etc/systemd/journald.conf.d/hifi-limit.conf")
+                run_cmd(["systemctl", "restart", "systemd-journald.service"], timeout=15)
+
             for sub, dst_base in (("config/modprobe", "/etc/modprobe.d"), ("config/udev", "/etc/udev/rules.d")):
                 sdir = src_root / sub
                 if sdir.is_dir():
@@ -529,11 +534,11 @@ def run_worker_aurea():
                             if _install_file(s, d, 0o644, "root", "root"):
                                 updated.append(str(d))
 
-            # 5. Systemd units
+            # 5. Systemd units (.service, .timer, .socket)
             sd_dir = src_root / "systemd"
             if sd_dir.is_dir():
                 for s in sorted(sd_dir.iterdir()):
-                    if s.is_file() and s.suffix in (".service", ".timer"):
+                    if s.is_file() and s.suffix in (".service", ".timer", ".socket"):
                         d = Path("/etc/systemd/system") / s.name
                         if _install_file(s, d, 0o644, "root", "root"):
                             updated.append(str(d))
@@ -544,6 +549,15 @@ def run_worker_aurea():
 
             if need_daemon_reload:
                 run_cmd(["systemctl", "daemon-reload"], timeout=20)
+            if Path("/etc/systemd/system/camillagui-proxy.socket").is_file():
+                if run_cmd(["systemctl", "is-active", "--quiet", "camillagui-proxy.socket"], timeout=5).returncode != 0:
+                    run_cmd(["systemctl", "disable", "--now", "camillagui.service"], timeout=15)
+                    run_cmd(["systemctl", "enable", "--now", "camillagui-proxy.socket"], timeout=15)
+                else:
+                    run_cmd(["systemctl", "disable", "camillagui.service"], timeout=15)
+            run_cmd(["systemctl", "disable", "udisks2.service", "dpkg-db-backup.timer", "man-db.timer"], timeout=15)
+            if Path("/usr/local/bin/hifi-tuning.sh").is_file():
+                run_cmd(["/usr/local/bin/hifi-tuning.sh"], timeout=15)
             if need_lms_restart:
                 log.write("Reiniciando Lyrion Music Server para aplicar ajustes...\n")
                 log.flush()

@@ -2,7 +2,7 @@
 export LC_ALL=C LANG=C
 set -euo pipefail
 
-VERSION="${1:-v1.4.0}"
+VERSION="${1:-v1.5.1}"
 OUT_DIR="${2:-/mnt/musica/discos/MUSICA/AUREA-Imagen-Maestra}"
 XZ_LEVEL="${3:-6}"
 WORK_DIR="/var/tmp/aurea-img-build"
@@ -201,6 +201,7 @@ if p.is_file():
         p.write_text(txt[:m.start(2)] + "hw:0,0" + txt[m.end(2):], encoding="utf-8")
 PY
 ln -sf /etc/camilladsp/configs/stereo_default_44k.yml "${MNT}/etc/camilladsp/active_config.yml"
+ln -sf /run/camilladsp/camilladsp.log "${MNT}/etc/camilladsp/camilladsp.log"
 cat > "${MNT}/etc/camilladsp/statefile.yml" <<'EOF'
 config_path: /etc/camilladsp/configs/stereo_default_44k.yml
 mute:
@@ -216,7 +217,7 @@ volume:
 - 0.0
 - 0.0
 EOF
-chown -R audio:audio "${MNT}/etc/camilladsp"
+chown -h -R audio:audio "${MNT}/etc/camilladsp"
 
 # Configure dpkg inside image to skip docs/manpages & prune unused docs/man (saves ~80-120 MB)
 mkdir -p "${MNT}/etc/dpkg/dpkg.cfg.d"
@@ -243,6 +244,8 @@ mount --bind /sys "${MNT}/sys"
 mount --bind /run "${MNT}/run"
 
 chroot "$MNT" /bin/bash -euo pipefail -c "
+  systemctl disable camillagui.service udisks2.service dpkg-db-backup.timer man-db.timer apt-daily.timer apt-daily-upgrade.timer 2>/dev/null || true
+  systemctl enable camillagui-proxy.socket 2>/dev/null || true
   grub-install --target=x86_64-efi --efi-directory=/boot/efi --removable --no-nvram
   grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=aurea --no-nvram
   if [ -d /usr/lib/grub/i386-pc ]; then

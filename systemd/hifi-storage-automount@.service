@@ -1,7 +1,6 @@
 [Unit]
 Description=Hi-Fi Storage Hot-Plug Auto-Mount (%i)
-After=udisks2.service
-Requires=udisks2.service
+After=local-fs.target
 
 [Service]
 Type=oneshot

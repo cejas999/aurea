@@ -313,7 +313,7 @@
       '  <div class="ad-toprow">',
       '    <div class="ad-brand">',
       '      <img src="/signal/aurea-icon.svg" alt="AUREA">',
-      '      <div><div class="ad-wordmark">AUREA</div><div class="ad-tag">AUDIO · v1.5.0</div></div>',
+      '      <div><div class="ad-wordmark">AUREA</div><div class="ad-tag">AUDIO · v1.5.1</div></div>',
       '    </div>',
       '    <button type="button" class="ad-close" id="ad-close-btn" aria-label="Cerrar menú" title="Cerrar menú">' + SVG_CLOSE + '</button>',
       '  </div>',
@@ -621,6 +621,7 @@
       fr.setAttribute("src", "/signal?embed=1#" + state.currentOverlayTab);
     } else {
       try {
+        fr.contentWindow.postMessage({ type: "aurea-visibility", visible: true }, "*");
         fr.contentWindow.postMessage({ type: "aurea-navigate", tab: state.currentOverlayTab }, "*");
       } catch (e) {
         fr.setAttribute("src", "/signal?embed=1#" + state.currentOverlayTab);
@@ -628,6 +629,13 @@
     }
     ov.classList.add("open");
     document.body.classList.add("aurea-overlay-open");
+    setTimeout(function () {
+      try {
+        if (state.overlayOpen && state.overlayMode === "signal" && fr.contentWindow) {
+          fr.contentWindow.postMessage({ type: "aurea-visibility", visible: true }, "*");
+        }
+      } catch (e) {}
+    }, 180);
   }
 
   function openExternalOverlay(navKey, titleText, url) {
@@ -648,8 +656,14 @@
   function closeOverlay() {
     state.overlayOpen = false;
     var ov = document.getElementById("aurea-overlay");
+    var fr = document.getElementById("aurea-overlay-frame");
     if (ov) ov.classList.remove("open");
     document.body.classList.remove("aurea-overlay-open");
+    try {
+      if (fr && fr.contentWindow && state.overlayMode === "signal") {
+        fr.contentWindow.postMessage({ type: "aurea-visibility", visible: false }, "*");
+      }
+    } catch (e) {}
   }
 
   function openBrowseShortcut(targetId, fallbackId) {

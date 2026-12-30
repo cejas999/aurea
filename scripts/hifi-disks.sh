@@ -147,26 +147,6 @@ def mount_partition(kname: str, do_rescan=True, silent_skip=False):
     USB_DIR.mkdir(parents=True, exist_ok=True)
     STATE_DIR.mkdir(parents=True, exist_ok=True)
 
-    mnt = get_mountpoint_for_dev(devnode)
-    if not mnt:
-        r = run_cmd(["udisksctl", "mount", "-o", "noatime", "-b", devnode, "--no-user-interaction"], timeout=30)
-        if r.returncode != 0:
-            r = run_cmd(["udisksctl", "mount", "-b", devnode, "--no-user-interaction"], timeout=30)
-        mnt = get_mountpoint_for_dev(devnode)
-        if not mnt:
-            fallback_dir = Path("/media/hifi") / kname
-            fallback_dir.mkdir(parents=True, exist_ok=True)
-            opts = "rw,nofail,noatime"
-            if fstype in ("vfat", "fat32", "exfat", "ntfs", "ntfs3"):
-                opts = "rw,nofail,noatime,uid=0,gid=29,umask=000"
-            mres = run_cmd(["mount", "-o", opts, devnode, str(fallback_dir)], timeout=30)
-            if mres.returncode != 0:
-                raise RuntimeError(mres.stderr or r.stderr or "No se pudo montar la partición")
-            mnt = str(fallback_dir)
-
-    if fstype in ("ext4", "ext3", "ext2", "btrfs", "xfs", "f2fs"):
-        run_cmd(["chmod", "a+rX", mnt])
-
     folder_name = sanitize_label(node.get("label"), kname)
     target = DISKS_DIR / folder_name
     if target.exists() and is_mountpoint(target):
@@ -174,16 +154,34 @@ def mount_partition(kname: str, do_rescan=True, silent_skip=False):
         if existing_src and existing_src != devnode:
             target = DISKS_DIR / f"{folder_name}_{kname}"
     target.mkdir(parents=True, exist_ok=True)
+
     existing_targets = [x.strip() for x in run_cmd(["findmnt", "-n", "-o", "TARGET", devnode]).stdout.splitlines() if x.strip()]
-    if str(target) not in existing_targets and not is_mountpoint(target):
-        bres = run_cmd(["mount", "--bind", mnt, str(target)])
-        if bres.returncode != 0:
-            raise RuntimeError(bres.stderr or "Error al vincular en biblioteca")
+    if str(target) in existing_targets:
+        mnt = str(target)
+    elif not existing_targets:
+        opts = "rw,nosuid,nodev,noatime"
+        if fstype in ("vfat", "fat32", "exfat", "ntfs", "ntfs3"):
+            opts = "rw,nosuid,nodev,noatime,uid=0,gid=29,umask=000"
+        mres = run_cmd(["mount", "-o", opts, devnode, str(target)], timeout=30)
+        if mres.returncode != 0:
+            mres = run_cmd(["mount", "-o", "rw,noatime", devnode, str(target)], timeout=30)
+            if mres.returncode != 0:
+                raise RuntimeError((mres.stderr or "No se pudo montar la partición").strip())
+        mnt = str(target)
+    else:
+        mnt = existing_targets[0]
+        if not is_mountpoint(target):
+            bres = run_cmd(["mount", "--bind", mnt, str(target)])
+            if bres.returncode != 0:
+                raise RuntimeError(bres.stderr or "Error al vincular en biblioteca")
+
+    if fstype in ("ext4", "ext3", "ext2", "btrfs", "xfs", "f2fs"):
+        run_cmd(["chmod", "a+rX", str(target)])
 
     usb_bound = False
     is_usb = (parent.get("tran") or "").lower() == "usb"
     if is_usb and not is_mountpoint(USB_DIR):
-        if run_cmd(["mount", "--bind", mnt, str(USB_DIR)]).returncode == 0:
+        if run_cmd(["mount", "--bind", str(target), str(USB_DIR)]).returncode == 0:
             usb_bound = True
 
     state_file = STATE_DIR / f"{kname}.json"
@@ -247,13 +245,14 @@ def unmount_partition(kname: str, cleanup_only=False, do_rescan=True):
                     pass
 
     if not cleanup_only and Path(devnode).exists():
-        r = run_cmd(["udisksctl", "unmount", "-b", devnode, "--no-user-interaction"], timeout=20)
-        rem = run_cmd(["findmnt", "-n", "-o", "TARGET", devnode]).stdout.splitlines()
+        rem = [m.strip() for m in run_cmd(["findmnt", "-n", "-o", "TARGET", devnode]).stdout.splitlines() if m.strip()]
+        last_err = ""
         for mp in rem:
-            if mp.strip():
-                run_cmd(["umount", mp.strip()])
+            ur = run_cmd(["umount", mp], timeout=20)
+            if ur.returncode != 0:
+                last_err = (ur.stderr or "").strip()
         if get_mountpoint_for_dev(devnode):
-            raise RuntimeError(r.stderr or "El disco sigue en uso; detén la reproducción antes de expulsarlo")
+            raise RuntimeError(last_err or "El disco sigue en uso; detén la reproducción antes de expulsarlo")
 
     if state_file.exists():
         state_file.unlink()

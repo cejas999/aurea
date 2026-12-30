@@ -345,9 +345,19 @@ def main():
         time.sleep(0.5)
 
     from_usb = is_running_from_usb()
+    if not from_usb:
+        # Installed system: wait briefly if network IP is just coming up, draw final Ready Dashboard once,
+        # and exit cleanly! With RemainAfterExit=yes, tty1 keeps the dashboard displayed using 0 MB RAM & 0% CPU.
+        for _ in range(6):
+            if get_ips() or get_hotspot_active():
+                break
+            time.sleep(1.0)
+        draw_ready_screen(False)
+        return
+
     last_refresh = 0.0
 
-    # Ready Dashboard loop: updates IP/DAC every 6s, listens for ENTER on Live USB
+    # Live USB mode only: updates IP/DAC every 6s and listens for ENTER to launch interactive disk installer
     while True:
         now = time.monotonic()
         if now - last_refresh >= 6.0:

@@ -1,0 +1,10 @@
+[Unit]
+Description=CamillaGUI On-Demand Socket Proxy (stops after 10 min idle)
+Requires=camillagui.service camillagui-proxy.socket
+After=camillagui.service camillagui-proxy.socket
+
+[Service]
+Type=notify
+ExecStartPre=/bin/sh -c 'PATH=/usr/sbin:/usr/bin:/sbin:/bin; i=0; while [ $i -lt 40 ]; do ss -tln | grep -q ":5006 " && exit 0; i=$((i+1)); sleep 0.15; done; exit 1'
+ExecStart=/lib/systemd/systemd-socket-proxyd --exit-idle-time=10min 127.0.0.1:5006
+PrivateTmp=yes

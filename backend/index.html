@@ -910,6 +910,8 @@ const ALL_TABS = Object.keys(PAGE_META);
 if (window.self !== window.top || new URLSearchParams(window.location.search).get('embed') === '1') {
   document.body.classList.add('embedded');
 }
+// When preloaded inside the hidden #aurea-overlay iframe, stay completely idle (0% CPU) until opened!
+let overlayVisible = !document.body.classList.contains('embedded');
 
 let currentTab = 'sources';
 let selectedSsid = null;
@@ -946,8 +948,14 @@ window.addEventListener('keydown', e => {
 
 window.addEventListener('message', e => {
   const msg = e.data || {};
-  if (msg.type === 'aurea-navigate' && msg.tab) {
+  if (msg.type === 'aurea-visibility') {
+    const wasHidden = !overlayVisible;
+    overlayVisible = Boolean(msg.visible);
+    if (overlayVisible && wasHidden) refresh();
+  } else if (msg.type === 'aurea-navigate' && msg.tab) {
+    overlayVisible = true;
     switchTab(msg.tab);
+    refresh();
   }
 });
 
@@ -1699,7 +1707,7 @@ function renderUpdates(data) {
       <div class="row" style="justify-content:space-between">
         <div>
           <div class="item-main">AUREA Reference OS (OTA) ${aurea.update_available ? `<span class="pill gold">v${esc(aurea.latest)} disponible</span>` : '<span class="pill ok">AL DÍA</span>'}</div>
-          <div class="item-sub">${aurea.error ? esc(aurea.error) : `Instalada: v${esc(aurea.installed || '1.5.0')} · Última oficial: v${esc(aurea.latest || aurea.installed || '1.5.0')} · Actualiza interfaz, panel y scripts sin tocar tus ajustes ni tu música.`}${aurea.update_available && aurea.notes ? `<div style="margin-top:4px;color:var(--accent);font-weight:600">✦ ${esc(aurea.notes)}</div>` : ''}</div>
+          <div class="item-sub">${aurea.error ? esc(aurea.error) : `Instalada: v${esc(aurea.installed || '1.5.1')} · Última oficial: v${esc(aurea.latest || aurea.installed || '1.5.1')} · Actualiza interfaz, panel y scripts sin tocar tus ajustes ni tu música.`}${aurea.update_available && aurea.notes ? `<div style="margin-top:4px;color:var(--accent);font-weight:600">✦ ${esc(aurea.notes)}</div>` : ''}</div>
         </div>
         <div class="row" style="gap:6px">
           ${aurea.update_available && !job.running ? `<button class="btn small primary" onclick="installUpdate('aurea')">Actualizar AUREA</button>` : ''}
@@ -1799,7 +1807,7 @@ function onMetricsToggle() {
 }
 
 async function refresh() {
-  if (document.hidden) return;
+  if (document.hidden || !overlayVisible) return;
   try {
     const r = await fetch('/signal/api/status' + (wantsSystemMetrics() ? '?metrics=1' : ''));
     const d = await r.json();
@@ -1911,7 +1919,7 @@ async function refresh() {
     if (upEl) upEl.textContent = 'Activo: ' + (si.uptime || '—');
 
     document.getElementById('sysGrid').innerHTML = `
-      <div><div class="stat-k">Versión Sistema</div><div class="stat-v">AUREA Reference v${esc(si.aurea_version || '1.4.0')}</div></div>
+      <div><div class="stat-k">Versión Sistema</div><div class="stat-v">AUREA Reference v${esc(si.aurea_version || '1.5.1')}</div></div>
       <div><div class="stat-k">Kernel Tiempo Real</div><div class="stat-v">${esc(si.kernel)}</div></div>
       <div><div class="stat-k">Energía Bus USB</div><div class="stat-v">${si.usb_autosuspend === '-1' ? 'Siempre Activo (-1)' : esc(si.usb_autosuspend || 'N/A')}</div></div>
       <div><div class="stat-k">Transporte & Buffer</div><div class="stat-v">RAM Play ${si.ram_play_mb || 128} MB · 44.1 kHz</div></div>
