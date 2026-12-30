@@ -1,7 +1,23 @@
 #!/bin/bash
-# AUREA Hi-Fi Performance, USB Always-On & Deterministic RT IRQ Hierarchy
-for gov in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do
-  [ -w "$gov" ] && echo performance > "$gov" || true
+# AUREA Hi-Fi Cool & Low-Power Adaptive Scaling, USB Always-On & Deterministic RT IRQ Hierarchy
+for cpu in /sys/devices/system/cpu/cpu*/cpufreq; do
+  [ -d "$cpu" ] || continue
+  avail=$(cat "$cpu/scaling_available_governors" 2>/dev/null || true)
+  if [ -w "$cpu/scaling_governor" ]; then
+    if echo " $avail " | grep -q " schedutil "; then
+      echo schedutil > "$cpu/scaling_governor" || true
+    elif echo " $avail " | grep -q " powersave "; then
+      echo powersave > "$cpu/scaling_governor" || true
+    fi
+  fi
+  if [ -w "$cpu/energy_performance_preference" ]; then
+    epp_avail=$(cat "$cpu/energy_performance_available_preferences" 2>/dev/null || true)
+    if echo " $epp_avail " | grep -q " balance_power "; then
+      echo balance_power > "$cpu/energy_performance_preference" || true
+    elif echo " $epp_avail " | grep -q " balance_performance "; then
+      echo balance_performance > "$cpu/energy_performance_preference" || true
+    fi
+  fi
 done
 for ctrl in /sys/bus/usb/devices/*/power/control; do
   [ -w "$ctrl" ] && echo on > "$ctrl" || true
