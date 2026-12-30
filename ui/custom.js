@@ -316,7 +316,7 @@
       '  <div class="ad-toprow">',
       '    <div class="ad-brand">',
       '      <img src="/signal/aurea-icon.svg" alt="AUREA">',
-      '      <div><div class="ad-wordmark">AUREA</div><div class="ad-tag">AUDIO · v1.5.2</div></div>',
+      '      <div><div class="ad-wordmark">AUREA</div><div class="ad-tag">AUDIO · v1.6.0</div></div>',
       '    </div>',
       '    <button type="button" class="ad-close" id="ad-close-btn" aria-label="Cerrar menú" title="Cerrar menú">' + SVG_CLOSE + '</button>',
       '  </div>',
@@ -799,6 +799,25 @@
     rootStyle.setProperty("--active-color", tok.hex);
     rootStyle.setProperty("--active-nav-btn-color", tok.hex);
     rootStyle.setProperty("--highlight-rgb", tok.rgb);
+
+    var en = app.lang === "en";
+    var navMap = {
+      music: en ? "My Music" : "Mi Música",
+      deezer: "Deezer",
+      apps: en ? "Apps" : "Aplicaciones",
+      sources: en ? "Sources & Disks" : "Fuentes y Discos",
+      playback: en ? "Playback & DSP" : "Reproducción y DSP",
+      dspgui: en ? "DSP Editor" : "Editor DSP",
+      appearance: en ? "Appearance" : "Apariencia",
+      network: en ? "Network & Wi-Fi" : "Red y Wi-Fi",
+      system: en ? "System" : "Sistema",
+      lms: en ? "Advanced LMS Panel" : "Panel Avanzado LMS"
+    };
+    document.querySelectorAll("#aurea-drawer [data-nav]").forEach(function (el) {
+      var k = el.getAttribute("data-nav");
+      var sp = el.querySelector("span");
+      if (sp && navMap[k]) sp.textContent = navMap[k];
+    });
   }
 
   function openDeezerDirect() {

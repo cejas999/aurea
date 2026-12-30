@@ -499,6 +499,14 @@ def run_worker_aurea():
                     if fname == "app.py":
                         need_signal_restart = True
 
+            # 2b. Multi-language i18n JSON packs (/opt/hifi-signal/i18n)
+            i18n_dir = src_root / "backend/i18n"
+            if i18n_dir.is_dir():
+                for s in sorted(i18n_dir.glob("*.json")):
+                    d = Path("/opt/hifi-signal/i18n") / s.name
+                    if _install_file(s, d, 0o644, "audio", "audio"):
+                        updated.append(str(d))
+
             # 3. System scripts (/usr/local/bin and /usr/local/sbin)
             scripts_dir = src_root / "scripts"
             if scripts_dir.is_dir():

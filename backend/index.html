@@ -644,6 +644,19 @@
     <!-- ==================== 3. APARIENCIA ==================== -->
     <div id="panel-appearance" class="panel">
       <div class="glass-card">
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-lbl" id="lblLangTitle">Idioma del Sistema</div>
+            <div class="setting-sub" id="lblLangDesc">Aplica en el panel AUREA, el menú lateral, el asistente y Lyrion Music Server</div>
+          </div>
+          <div id="langGroup" class="seg-group">
+            <button class="seg-btn" data-lang="es" onclick="setAppearance({lang:'es'})">Español</button>
+            <button class="seg-btn" data-lang="en" onclick="setAppearance({lang:'en'})">English</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card">
         <div class="card-head">
           <div class="card-head-left">
             <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 10 10"/></svg></div>
@@ -787,6 +800,14 @@
         </div>
 
         <div id="sysGrid" class="net-subcard" style="margin-bottom:16px"></div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-lbl" id="lblWizardTitle">Asistente de Configuración Inicial</div>
+            <div class="setting-sub" id="lblWizardDesc">Vuelve a ejecutar el asistente guiado (idioma, nombre, DAC, red, discos y Deezer)</div>
+          </div>
+          <a id="btnOpenWizard" class="btn" href="/signal/setup" target="_top">Abrir Asistente</a>
+        </div>
 
         <div class="setting-row">
           <div class="setting-info">
@@ -1012,6 +1033,19 @@ function esc(s) {
 }
 
 /* === APPEARANCE === */
+function applyLangUI(lang) {
+  const isEn = lang === 'en';
+  document.querySelectorAll('#langGroup .seg-btn').forEach(el => {
+    el.classList.toggle('active', el.getAttribute('data-lang') === (isEn ? 'en' : 'es'));
+  });
+  const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+  setTxt('lblLangTitle', isEn ? 'System Language' : 'Idioma del Sistema');
+  setTxt('lblLangDesc', isEn ? 'Applies to AUREA panel, drawer, setup wizard, and Lyrion Music Server' : 'Aplica en el panel AUREA, el menú lateral, el asistente y Lyrion Music Server');
+  setTxt('lblWizardTitle', isEn ? 'First-Run Setup Wizard' : 'Asistente de Configuración Inicial');
+  setTxt('lblWizardDesc', isEn ? 'Re-run the guided setup wizard (language, name, DAC, network, disks & Deezer)' : 'Vuelve a ejecutar el asistente guiado (idioma, nombre, DAC, red, discos y Deezer)');
+  setTxt('btnOpenWizard', isEn ? 'Launch Wizard' : 'Abrir Asistente');
+}
+
 function applyAppearanceLocal(app) {
   if (!app) return;
   currentAppearance = Object.assign({}, currentAppearance, app);
@@ -1025,6 +1059,7 @@ function applyAppearanceLocal(app) {
   document.querySelectorAll('#badgeGroup .seg-btn').forEach(el => {
     el.classList.toggle('active', (el.getAttribute('data-bg') === '1') === Boolean(currentAppearance.show_badge));
   });
+  applyLangUI(currentAppearance.lang || 'es');
 }
 
 async function setAppearance(patch) {

@@ -1,0 +1,114 @@
+{
+  "lang": "es",
+  "nav": {
+    "home": "Inicio",
+    "my_music": "Mi Música",
+    "apps": "Aplicaciones",
+    "deezer": "Deezer",
+    "dsp_editor": "Editor DSP",
+    "advanced_panel": "Panel Avanzado",
+    "settings": "Sistema y Audio",
+    "sources": "Fuentes y Discos",
+    "playback": "Reproducción y DSP",
+    "network": "Red y Wi-Fi",
+    "system": "Sistema",
+    "signal_path": "Ruta de Señal"
+  },
+  "wizard": {
+    "page_title": "AUREA · Asistente de Configuración",
+    "subtitle": "ASISTENTE DE CONFIGURACIÓN INICIAL",
+    "step_label": "Paso {n} de {total}",
+    "skip": "Omitir",
+    "prev": "Anterior",
+    "next": "Siguiente",
+    "finish": "Finalizar",
+    "done_open": "Abrir AUREA",
+    "saving": "Aplicando configuración...",
+    "steps": {
+      "language": "Idioma",
+      "name": "Nombre",
+      "output": "Salida",
+      "network": "Red",
+      "music": "Música",
+      "streaming": "Deezer",
+      "done": "Listo"
+    },
+    "language": {
+      "title": "Selecciona tu idioma",
+      "lead": "Este idioma se aplicará en todo AUREA OS, el panel de control y Lyrion Music Server.",
+      "label_lang": "Idioma de la interfaz",
+      "label_tz": "Zona horaria"
+    },
+    "name": {
+      "title": "Nombra tu dispositivo",
+      "lead": "Elige cómo aparecerá este streamer en tu red local (.local) y en carpetas compartidas (Samba).",
+      "label_name": "Nombre del dispositivo",
+      "hint_prefix": "Acceso web:",
+      "hint_smb": "Carpeta de música:"
+    },
+    "output": {
+      "title": "Salida de audio (DAC)",
+      "lead": "AUREA detecta automáticamente tu DAC USB y fija la ruta en modo Bit-Perfect 16-bit / 44.1 kHz.",
+      "detecting": "Detectando salidas de audio...",
+      "active_dac": "DAC activo:",
+      "no_usb": "No se detectó un DAC USB conectado (se usará salida interna hasta que conectes uno).",
+      "bp_badge": "BIT-PERFECT 44.1 kHz LISTO"
+    },
+    "network": {
+      "title": "Configuración de red",
+      "lead": "Puedes usar cable Ethernet (recomendado) o conectarte a tu red Wi-Fi.",
+      "checking": "Comprobando conexión...",
+      "eth_ok": "Ethernet conectado",
+      "wifi_ok": "Wi-Fi conectado",
+      "scan_btn": "Buscar redes Wi-Fi",
+      "scanning": "Buscando...",
+      "password_placeholder": "Contraseña de Wi-Fi",
+      "connect_btn": "Conectar",
+      "connecting": "Conectando...",
+      "connected_msg": "Conectado a {ssid}",
+      "no_networks": "No se encontraron redes Wi-Fi."
+    },
+    "music": {
+      "title": "Biblioteca de música",
+      "lead": "Los discos USB o SSD conectados aparecen aquí para montarlos en tu biblioteca al instante.",
+      "loading": "Buscando discos conectados...",
+      "no_disks": "No hay discos externos adicionales conectados ahora mismo. También puedes copiar música por Samba.",
+      "mounted": "Montado en biblioteca",
+      "mount_btn": "Montar",
+      "mounting": "Montando...",
+      "refresh_btn": "Actualizar discos"
+    },
+    "streaming": {
+      "title": "Deezer Hi-Fi (Opcional)",
+      "lead": "Pega tu token ARL para reproducir Deezer en calidad CD FLAC 16-bit / 44.1 kHz sin pérdida.",
+      "already_linked": "Cuenta Deezer vinculada (calidad LOSSLESS 16/44.1).",
+      "label_arl": "Token ARL de Deezer",
+      "placeholder_arl": "Pega aquí tu código ARL (opcional)",
+      "link_btn": "Vincular ARL",
+      "linking": "Verificando...",
+      "linked_ok": "Deezer vinculado correctamente.",
+      "skip_note": "Puedes omitir este paso y configurarlo luego desde Fuentes y Discos."
+    },
+    "done": {
+      "title": "¡Todo está listo!",
+      "lead": "Tu streamer Hi-Fi Bit-Perfect quedó configurado y listo para escuchar música exactamente como fue grabada.",
+      "summary_url": "Dirección web",
+      "summary_smb": "Carpeta Samba",
+      "summary_lang": "Idioma",
+      "summary_audio": "Audio",
+      "summary_audio_val": "Bit-Perfect 16-bit / 44.1 kHz · RAM Play"
+    }
+  },
+  "settings": {
+    "tab_sources": "Fuentes",
+    "tab_playback": "Audio",
+    "tab_network": "Red",
+    "tab_system": "Sistema",
+    "tab_signal": "Señal",
+    "language_title": "Idioma del Sistema",
+    "language_desc": "Aplica en el panel AUREA, el menú lateral, el asistente y Lyrion Music Server",
+    "reopen_wizard_title": "Asistente de Configuración Inicial",
+    "reopen_wizard_desc": "Vuelve a ejecutar el asistente guiado (idioma, nombre, DAC, red, discos y Deezer)",
+    "reopen_wizard_btn": "Abrir Asistente"
+  }
+}

@@ -3,499 +3,888 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>AUREA · Configuración Inicial</title>
+  <title>AUREA · Setup Wizard</title>
   <link rel="icon" type="image/svg+xml" href="/signal/aurea-icon.svg">
   <style>
     :root {
       --bg: #080a0f;
-      --card: #11151f;
-      --card-2: #171c28;
-      --border: rgba(229, 192, 123, 0.24);
-      --border-soft: rgba(255, 255, 255, 0.08);
+      --panel: rgba(14, 18, 26, 0.94);
+      --surface: #151a25;
+      --surface-2: #1c2230;
       --accent: #e5c07b;
       --accent-rgb: 229, 192, 123;
+      --accent-dim: rgba(229, 192, 123, 0.14);
       --ok: #54c688;
       --warn: #fbbf24;
       --text: #f3f5f9;
       --muted: #8e9ab0;
+      --border-soft: rgba(255, 255, 255, 0.08);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
     body {
       min-height: 100vh;
       min-height: 100dvh;
-      background: radial-gradient(circle at 50% 0%, rgba(229,192,123,0.10), transparent 55%), var(--bg);
+      background:
+        radial-gradient(circle at 50% -10%, rgba(var(--accent-rgb), 0.14), transparent 52%),
+        radial-gradient(circle at 100% 100%, rgba(84, 198, 136, 0.06), transparent 40%),
+        var(--bg);
       color: var(--text);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px 14px;
+      padding: 18px 14px;
     }
-    .shell {
+
+    /* Volumio-inspired framed wizard container */
+    #wizard-container {
+      position: relative;
       width: 100%;
-      max-width: 560px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 28px 24px 24px;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72);
+      max-width: 820px;
+      min-height: 540px;
+      background: var(--panel);
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(var(--accent-rgb), 0.08);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .wizard-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 24px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      background: rgba(0, 0, 0, 0.28);
     }
     .brand {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 12px;
-      margin-bottom: 18px;
+      gap: 11px;
     }
     .brand img {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid rgba(var(--accent-rgb), 0.35);
     }
     .brand-name {
-      font-size: 22px;
+      font-size: 18px;
       font-weight: 800;
-      letter-spacing: 5px;
+      letter-spacing: 4px;
       color: var(--accent);
       line-height: 1;
     }
     .brand-sub {
-      font-size: 10px;
-      letter-spacing: 2px;
+      font-size: 9px;
+      letter-spacing: 1.6px;
       color: var(--muted);
-      margin-top: 4px;
+      margin-top: 3px;
     }
-    .steps {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 24px;
-    }
-    .step-bar {
-      height: 4px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
-      transition: background .2s ease;
-    }
-    .step-bar.done, .step-bar.active { background: var(--accent); }
-    .pane { display: none; }
-    .pane.active { display: block; }
-    h1 { font-size: 1.3rem; font-weight: 700; margin-bottom: 6px; text-align: center; }
-    .lead { font-size: .88rem; color: var(--muted); text-align: center; margin-bottom: 22px; line-height: 1.45; }
-    .field { margin-bottom: 16px; }
-    label { display: block; font-size: .8rem; font-weight: 600; color: var(--muted); margin-bottom: 7px; letter-spacing: .3px; }
-    .input, select {
-      width: 100%;
-      height: 44px;
-      padding: 0 14px;
-      border-radius: 11px;
+    .lang-mini {
+      display: flex;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--border-soft);
-      background: var(--card-2);
+      border-radius: 8px;
+      padding: 3px;
+    }
+    .lang-mini button {
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+    .lang-mini button.active {
+      background: var(--accent);
+      color: #0b0d12;
+    }
+
+    /* Volumio #wizard-navigator top tab bar */
+    #wizard-navigator {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 10px 16px 0;
+      border-bottom: 1px solid var(--border-soft);
+      background: rgba(0, 0, 0, 0.2);
+    }
+    .btn-navigator {
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      padding: 10px 13px;
+      cursor: pointer;
+      transition: color .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .btn-navigator:hover {
       color: var(--text);
-      font-size: .95rem;
-      outline: none;
+      background: rgba(255, 255, 255, 0.03);
     }
-    .input:focus, select:focus { border-color: var(--accent); }
-    .preview {
-      margin-top: 8px;
-      font-size: .8rem;
+    .btn-navigator.selected {
+      color: var(--accent);
+      background: rgba(var(--accent-rgb), 0.10);
+      border-bottom: 2px solid var(--accent);
+    }
+    .btn-navigator.completed {
+      color: var(--ok);
+    }
+
+    /* Body */
+    .wizard-body {
+      flex: 1;
+      padding: 28px 34px 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .pane { display: none; animation: fadeIn .18s ease; }
+    .pane.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    h1 {
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .lead {
+      text-align: center;
+      font-size: 0.92rem;
       color: var(--muted);
-      background: rgba(255,255,255,0.03);
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border-soft);
+      max-width: 560px;
+      margin: 0 auto 24px;
       line-height: 1.5;
     }
-    .preview b { color: var(--accent); }
-    .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .choice {
-      padding: 16px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border-soft);
-      background: var(--card-2);
+
+    .form-box {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .field { margin-bottom: 16px; }
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      margin-bottom: 7px;
+    }
+    .input, select {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       color: var(--text);
-      font-size: .95rem;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color .15s ease;
+    }
+    .input:focus, select:focus { border-color: var(--accent); }
+
+    .lang-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .lang-card {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 12px;
+      padding: 18px 16px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: all .16s ease;
+    }
+    .lang-card:hover { border-color: rgba(var(--accent-rgb), 0.45); background: var(--surface-2); }
+    .lang-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.25);
+    }
+    .lang-card .code { font-size: 1.15rem; font-weight: 800; letter-spacing: 2px; color: var(--accent); }
+    .lang-card .name { font-size: 0.95rem; font-weight: 600; }
+
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .info-card.ok { border-color: rgba(84, 198, 136, 0.45); background: rgba(84, 198, 136, 0.08); }
+    .info-card.accent { border-color: rgba(var(--accent-rgb), 0.45); background: var(--accent-dim); }
+    .info-main { font-size: 0.94rem; font-weight: 600; }
+    .info-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .pill.ok { background: rgba(84, 198, 136, 0.2); color: var(--ok); }
+    .pill.gold { background: rgba(var(--accent-rgb), 0.2); color: var(--accent); }
+
+    .list { display: flex; flex-direction: column; gap: 8px; max-height: 210px; overflow-y: auto; margin-top: 10px; }
+    .row-inline { display: flex; gap: 8px; margin-top: 10px; }
+    .btn-sm {
+      background: var(--surface-2);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
-      text-align: center;
-      transition: border-color .15s, background .15s;
+      white-space: nowrap;
     }
-    .choice.selected {
-      border-color: var(--accent);
-      background: rgba(var(--accent-rgb), 0.14);
-      color: var(--accent);
-    }
-    .info-box {
-      padding: 14px;
-      border-radius: 12px;
-      background: var(--card-2);
-      border: 1px solid var(--border-soft);
-      margin-bottom: 14px;
-      font-size: .88rem;
-      line-height: 1.45;
-    }
-    .info-box .pill {
-      display: inline-block;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: .72rem;
-      font-weight: 700;
-      background: rgba(84,198,136,0.16);
-      color: var(--ok);
-      margin-left: 6px;
-    }
-    .info-box .pill.warn { background: rgba(251,191,36,0.16); color: var(--warn); }
-    .wifi-list { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; margin-bottom: 10px; }
-    .wifi-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
+    .btn-sm.primary { background: var(--accent); color: #0b0d12; border-color: var(--accent); }
+    .btn-sm:disabled { opacity: 0.5; cursor: wait; }
+
+    .hint-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px dashed rgba(var(--accent-rgb), 0.3);
       border-radius: 10px;
-      border: 1px solid var(--border-soft);
-      background: var(--card-2);
-      color: var(--text);
-      cursor: pointer;
-      font-size: .88rem;
+      padding: 11px 14px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.55;
     }
-    .wifi-item.selected { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.12); }
-    .nav {
+    .hint-box b { color: var(--accent); }
+
+    .congrats {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .congrats img {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      border: 1px solid rgba(var(--accent-rgb), 0.45);
+      margin-bottom: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    /* Volumio bottom #status-bar + #button-bar */
+    .wizard-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-top: 24px;
-      padding-top: 16px;
+      gap: 12px;
+      padding: 14px 24px;
       border-top: 1px solid var(--border-soft);
+      background: rgba(0, 0, 0, 0.35);
+    }
+    #status-bar {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+    }
+    #button-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
     .btn {
-      height: 44px;
-      padding: 0 20px;
-      border-radius: 999px;
-      border: 1px solid var(--border-soft);
-      background: var(--card-2);
-      color: var(--text);
-      font-size: .9rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn.primary {
-      background: var(--accent);
-      color: #080a0f;
-      border-color: var(--accent);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 9px;
+      padding: 10px 18px;
+      font-size: 0.86rem;
       font-weight: 700;
-    }
-    .btn:disabled { opacity: .5; cursor: default; }
-    .msg {
-      margin-top: 12px;
-      font-size: .84rem;
-      text-align: center;
-      color: var(--ok);
-      min-height: 20px;
-    }
-    .msg.err { color: #fca5a5; }
-    .skip-link {
-      display: block;
-      text-align: center;
-      margin-top: 14px;
-      font-size: .8rem;
-      color: var(--muted);
       cursor: pointer;
-      background: none;
-      border: none;
-      width: 100%;
+      transition: all .15s ease;
     }
-    .skip-link:hover { color: var(--accent); }
+    .btn-skip { background: transparent; color: var(--warn); border-color: rgba(251, 191, 36, 0.35); }
+    .btn-skip:hover { background: rgba(251, 191, 36, 0.12); }
+    .btn-prev { background: var(--surface-2); color: var(--text); }
+    .btn-prev:hover { border-color: rgba(255, 255, 255, 0.3); }
+    .btn-next { background: var(--accent); color: #0b0d12; border-color: var(--accent); }
+    .btn-next:hover { filter: brightness(1.06); }
+    .btn-done { background: var(--ok); color: #07130c; border-color: var(--ok); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #171d29;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      display: none;
+      z-index: 99;
+    }
+
+    @media (max-width: 680px) {
+      body { padding: 10px 8px; }
+      #wizard-container { min-height: calc(100dvh - 20px); border-radius: 12px; }
+      #wizard-navigator { display: none; }
+      .wizard-body { padding: 20px 18px; }
+      .wizard-header { padding: 14px 16px; }
+      .wizard-footer { padding: 12px 14px; flex-wrap: wrap; }
+      #button-bar { width: 100%; justify-content: flex-end; }
+      .summary-grid, .lang-grid { grid-template-columns: 1fr; }
+      h1 { font-size: 1.3rem; }
+    }
   </style>
 </head>
 <body>
-  <div class="shell">
-    <div class="brand">
-      <img src="/signal/aurea-icon.svg" alt="AUREA">
-      <div>
-        <div class="brand-name">AUREA</div>
-        <div class="brand-sub">BIT-PERFECT AUDIO OS</div>
+  <div id="wizard-container">
+    <div class="wizard-header">
+      <div class="brand">
+        <img src="/signal/aurea-icon.svg" alt="AUREA">
+        <div>
+          <div class="brand-name">AUREA</div>
+          <div class="brand-sub" data-i18n="wizard.subtitle">ASISTENTE DE CONFIGURACIÓN INICIAL</div>
+        </div>
+      </div>
+      <div class="lang-mini">
+        <button id="miniEs" type="button" onclick="selectLang('es')">ES</button>
+        <button id="miniEn" type="button" onclick="selectLang('en')">EN</button>
       </div>
     </div>
 
-    <div class="steps">
-      <div class="step-bar active" id="sb1"></div>
-      <div class="step-bar" id="sb2"></div>
-      <div class="step-bar" id="sb3"></div>
-      <div class="step-bar" id="sb4"></div>
-    </div>
+    <!-- Volumio-style horizontal tab navigator -->
+    <div id="wizard-navigator"></div>
 
-    <!-- Step 1: Language & Timezone -->
-    <section class="pane active" id="pane1">
-      <h1 id="t1_title">Bienvenido a AUREA</h1>
-      <p class="lead" id="t1_lead">Configura tu streamer en 30 segundos. Podrás cambiar estos ajustes cuando quieras.</p>
-      <div class="field">
-        <label id="t1_lang">Idioma del sistema</label>
-        <div class="choice-grid">
-          <button type="button" class="choice selected" data-lang="es" onclick="pickLang('es')">Español</button>
-          <button type="button" class="choice" data-lang="en" onclick="pickLang('en')">English</button>
-        </div>
-      </div>
-      <div class="field">
-        <label id="t1_tz">Zona horaria</label>
-        <select id="tzSelect">
-          <option value="America/Bogota">América / Bogotá (UTC-5)</option>
-          <option value="America/Mexico_City">América / Ciudad de México (UTC-6)</option>
-          <option value="America/New_York">América / Nueva York (EST)</option>
-          <option value="America/Argentina/Buenos_Aires">América / Buenos Aires (UTC-3)</option>
-          <option value="America/Santiago">América / Santiago (UTC-3/4)</option>
-          <option value="America/Lima">América / Lima (UTC-5)</option>
-          <option value="Europe/Madrid">Europa / Madrid (CET)</option>
-          <option value="Europe/London">Europa / Londres (GMT)</option>
-          <option value="UTC">UTC</option>
-        </select>
-      </div>
-    </section>
-
-    <!-- Step 2: Hostname -->
-    <section class="pane" id="pane2">
-      <h1 id="t2_title">Nombre del dispositivo</h1>
-      <p class="lead" id="t2_lead">Este nombre identifica tu streamer en tu red local y para copiar música.</p>
-      <div class="field">
-        <label id="t2_lbl">Nombre en red (solo letras, números y guiones)</label>
-        <input id="hostInput" class="input" type="text" value="streamer" maxlength="32" oninput="updateHostPreview()">
-        <div class="preview" id="hostPreview">
-          Web: <b>http://streamer.local</b><br>
-          Carpeta de música: <b>\\streamer\musica</b>
-        </div>
-      </div>
-    </section>
-
-    <!-- Step 3: Network -->
-    <section class="pane" id="pane3">
-      <h1 id="t3_title">Conexión de red</h1>
-      <p class="lead" id="t3_lead">Ethernet ofrece la mayor estabilidad. Si usas Wi-Fi, selecciona tu red.</p>
-      <div id="netSummary" class="info-box">Consultando estado de red...</div>
-      <div id="wifiBox">
-        <div class="wifi-list" id="wifiList"></div>
-        <div id="wifiPassWrap" style="display:none;margin-bottom:10px">
-          <div style="display:flex;gap:8px">
-            <input id="wifiPass" class="input" type="password" placeholder="Contraseña Wi-Fi">
-            <button type="button" class="btn primary" onclick="connectSelectedWifi()" id="btnWifiConn">Conectar</button>
+    <div class="wizard-body">
+      <!-- STEP 1: LANGUAGE -->
+      <section class="pane active" data-step="0">
+        <h1 data-i18n="wizard.language.title">Selecciona tu idioma</h1>
+        <p class="lead" data-i18n="wizard.language.lead"></p>
+        <div class="form-box">
+          <div class="lang-grid">
+            <button type="button" class="lang-card" id="cardEs" onclick="selectLang('es')">
+              <span class="code">ES</span>
+              <span class="name">Español</span>
+            </button>
+            <button type="button" class="lang-card" id="cardEn" onclick="selectLang('en')">
+              <span class="code">EN</span>
+              <span class="name">English</span>
+            </button>
+          </div>
+          <div class="field">
+            <label for="tzSelect" data-i18n="wizard.language.label_tz"></label>
+            <select id="tzSelect">
+              <option value="America/Bogota">America/Bogota (UTC-5)</option>
+              <option value="America/Mexico_City">America/Mexico_City (UTC-6)</option>
+              <option value="America/Lima">America/Lima (UTC-5)</option>
+              <option value="America/Santiago">America/Santiago</option>
+              <option value="America/Argentina/Buenos_Aires">America/Buenos_Aires (UTC-3)</option>
+              <option value="America/New_York">America/New_York (EST/EDT)</option>
+              <option value="America/Los_Angeles">America/Los_Angeles (PST/PDT)</option>
+              <option value="Europe/Madrid">Europe/Madrid (CET/CEST)</option>
+              <option value="Europe/London">Europe/London (GMT/BST)</option>
+              <option value="UTC">UTC</option>
+            </select>
           </div>
         </div>
-        <button type="button" class="btn" style="width:100%;height:38px;font-size:.82rem" onclick="loadNet(true)" id="btnScanWifi">Buscar redes Wi-Fi</button>
-      </div>
-    </section>
+      </section>
 
-    <!-- Step 4: DAC & Deezer -->
-    <section class="pane" id="pane4">
-      <h1 id="t4_title">DAC y Streaming Hi-Fi</h1>
-      <p class="lead" id="t4_lead">Todo listo para reproducción 100% Bit-Perfect a 16-bit / 44.1 kHz.</p>
-      <div id="dacSummary" class="info-box">Detectando DAC USB...</div>
-      <div class="field">
-        <label id="t4_arl">Deezer Hi-Fi (opcional — pega tu código ARL)</label>
-        <input id="arlInput" class="input" type="password" placeholder="Puedes omitirlo y vincularlo después">
-      </div>
-    </section>
+      <!-- STEP 2: DEVICE NAME -->
+      <section class="pane" data-step="1">
+        <h1 data-i18n="wizard.name.title">Nombra tu dispositivo</h1>
+        <p class="lead" data-i18n="wizard.name.lead"></p>
+        <div class="form-box">
+          <div class="field">
+            <label for="hostInput" data-i18n="wizard.name.label_name"></label>
+            <input id="hostInput" class="input" type="text" value="streamer" maxlength="32" oninput="updateHostPreview()">
+          </div>
+          <div class="hint-box">
+            <div><span data-i18n="wizard.name.hint_prefix"></span> <b id="previewUrl">http://streamer.local</b></div>
+            <div><span data-i18n="wizard.name.hint_smb"></span> <b id="previewSmb">\\streamer\musica</b></div>
+          </div>
+        </div>
+      </section>
 
-    <div class="msg" id="msg"></div>
+      <!-- STEP 3: AUDIO OUTPUT / DAC -->
+      <section class="pane" data-step="2">
+        <h1 data-i18n="wizard.output.title">Salida de audio (DAC)</h1>
+        <p class="lead" data-i18n="wizard.output.lead"></p>
+        <div class="form-box">
+          <div id="dacList">
+            <div class="info-card"><div class="info-main" data-i18n="wizard.output.detecting"></div></div>
+          </div>
+          <div class="info-card accent">
+            <div>
+              <div class="info-main">Bit-Perfect 16-bit / 44.1 kHz</div>
+              <div class="info-sub">Squeezelite RAM Play → ALSA Loopback → CamillaDSP 0.0 dB</div>
+            </div>
+            <span class="pill gold" data-i18n="wizard.output.bp_badge"></span>
+          </div>
+        </div>
+      </section>
 
-    <div class="nav">
-      <button type="button" class="btn" id="btnBack" onclick="go(-1)" style="visibility:hidden">Atrás</button>
-      <button type="button" class="btn primary" id="btnNext" onclick="go(1)">Siguiente</button>
+      <!-- STEP 4: NETWORK -->
+      <section class="pane" data-step="3">
+        <h1 data-i18n="wizard.network.title">Configuración de red</h1>
+        <p class="lead" data-i18n="wizard.network.lead"></p>
+        <div class="form-box">
+          <div id="netSummary" class="info-card">
+            <div class="info-main" data-i18n="wizard.network.checking"></div>
+          </div>
+          <button type="button" class="btn-sm primary" id="scanWifiBtn" onclick="scanWifi()" data-i18n="wizard.network.scan_btn"></button>
+          <div id="wifiList" class="list"></div>
+          <div id="wifiPassRow" class="row-inline" style="display:none;">
+            <input id="wifiPass" class="input" type="password" style="padding:9px 12px;" placeholder="">
+            <button type="button" class="btn-sm primary" onclick="connectWifi()" data-i18n="wizard.network.connect_btn"></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 5: MUSIC DISKS -->
+      <section class="pane" data-step="4">
+        <h1 data-i18n="wizard.music.title">Biblioteca de música</h1>
+        <p class="lead" data-i18n="wizard.music.lead"></p>
+        <div class="form-box">
+          <button type="button" class="btn-sm" onclick="loadDisks()" data-i18n="wizard.music.refresh_btn"></button>
+          <div id="diskList" class="list" style="margin-top:12px;">
+            <div class="info-card"><div class="info-sub" data-i18n="wizard.music.loading"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 6: DEEZER HI-FI -->
+      <section class="pane" data-step="5">
+        <h1 data-i18n="wizard.streaming.title">Deezer Hi-Fi (Opcional)</h1>
+        <p class="lead" data-i18n="wizard.streaming.lead"></p>
+        <div class="form-box">
+          <div id="deezerStatus" class="info-card" style="display:none;">
+            <div class="info-main" data-i18n="wizard.streaming.already_linked"></div>
+            <span class="pill ok">LOSSLESS</span>
+          </div>
+          <div class="field">
+            <label for="arlInput" data-i18n="wizard.streaming.label_arl"></label>
+            <input id="arlInput" class="input" type="text" autocomplete="off">
+          </div>
+          <div class="row-inline" style="justify-content:space-between; align-items:center;">
+            <span style="font-size:0.78rem; color:var(--muted);" data-i18n="wizard.streaming.skip_note"></span>
+            <button type="button" class="btn-sm primary" id="linkArlBtn" onclick="linkDeezer()" data-i18n="wizard.streaming.link_btn"></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 7: DONE -->
+      <section class="pane" data-step="6">
+        <div class="congrats">
+          <img src="/signal/aurea-icon.svg" alt="AUREA">
+          <h1 data-i18n="wizard.done.title">¡Todo está listo!</h1>
+          <p class="lead" data-i18n="wizard.done.lead" style="margin-bottom:14px;"></p>
+        </div>
+        <div class="summary-grid">
+          <div class="info-card">
+            <div><div class="info-sub" data-i18n="wizard.done.summary_url"></div><div class="info-main" id="sumUrl">http://streamer.local</div></div>
+          </div>
+          <div class="info-card">
+            <div><div class="info-sub" data-i18n="wizard.done.summary_smb"></div><div class="info-main" id="sumSmb">\\streamer\musica</div></div>
+          </div>
+          <div class="info-card">
+            <div><div class="info-sub" data-i18n="wizard.done.summary_lang"></div><div class="info-main" id="sumLang">Español</div></div>
+          </div>
+          <div class="info-card ok">
+            <div><div class="info-sub" data-i18n="wizard.done.summary_audio"></div><div class="info-main" data-i18n="wizard.done.summary_audio_val"></div></div>
+          </div>
+        </div>
+      </section>
     </div>
-    <button type="button" class="skip-link" onclick="finishSetup(true)" id="btnSkip">Omitir y abrir AUREA directamente</button>
+
+    <!-- Volumio-style bottom status + button bar -->
+    <div class="wizard-footer">
+      <div id="status-bar">Paso 1 de 7</div>
+      <div id="button-bar">
+        <button type="button" class="btn btn-skip" id="btnSkip" onclick="skipWizard()">Omitir</button>
+        <button type="button" class="btn btn-prev" id="btnPrev" onclick="prevStep()" style="display:none;">Anterior</button>
+        <button type="button" class="btn btn-next" id="btnNext" onclick="nextStep()">Siguiente</button>
+      </div>
+    </div>
   </div>
 
-<script>
-const I18N = {
-  es: {
-    t1_title: 'Bienvenido a AUREA', t1_lead: 'Configura tu streamer en 30 segundos. Podrás cambiar estos ajustes cuando quieras.',
-    t1_lang: 'Idioma del sistema', t1_tz: 'Zona horaria',
-    t2_title: 'Nombre del dispositivo', t2_lead: 'Este nombre identifica tu streamer en tu red local y para copiar música.',
-    t2_lbl: 'Nombre en red (solo letras, números y guiones)',
-    t3_title: 'Conexión de red', t3_lead: 'Ethernet ofrece la mayor estabilidad. Si usas Wi-Fi, selecciona tu red.',
-    t4_title: 'DAC y Streaming Hi-Fi', t4_lead: 'Todo listo para reproducción 100% Bit-Perfect a 16-bit / 44.1 kHz.',
-    t4_arl: 'Deezer Hi-Fi (opcional — pega tu código ARL)',
-    back: 'Atrás', next: 'Siguiente', finish: 'Finalizar y abrir AUREA', skip: 'Omitir y abrir AUREA directamente',
-    scan: 'Buscar redes Wi-Fi', connect: 'Conectar'
-  },
-  en: {
-    t1_title: 'Welcome to AUREA', t1_lead: 'Set up your streamer in 30 seconds. You can change any setting later.',
-    t1_lang: 'System language', t1_tz: 'Time zone',
-    t2_title: 'Device name', t2_lead: 'This name identifies your streamer on your local network and music share.',
-    t2_lbl: 'Network hostname (letters, numbers, hyphens)',
-    t3_title: 'Network connection', t3_lead: 'Ethernet gives the best stability. If using Wi-Fi, select your network.',
-    t4_title: 'DAC & Hi-Fi Streaming', t4_lead: 'Ready for 100% Bit-Perfect 16-bit / 44.1 kHz playback.',
-    t4_arl: 'Deezer Hi-Fi (optional — paste your ARL token)',
-    back: 'Back', next: 'Next', finish: 'Finish & open AUREA', skip: 'Skip and open AUREA',
-    scan: 'Scan Wi-Fi networks', connect: 'Connect'
-  }
-};
+  <div id="toast" class="toast"></div>
 
-let step = 1;
-let lang = 'es';
-let selSsid = '';
+  <script>
+    const STEP_KEYS = ['language', 'name', 'output', 'network', 'music', 'streaming', 'done'];
+    let curStep = 0;
+    let curLang = 'es';
+    let dict = {};
+    let selectedSsid = '';
+    let finalUrl = '/';
 
-function cleanHost(v) {
-  return (v || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'streamer';
-}
-
-function updateHostPreview() {
-  const h = cleanHost(document.getElementById('hostInput').value);
-  document.getElementById('hostPreview').innerHTML =
-    `Web: <b>http://${h}.local</b><br>${lang === 'en' ? 'Music share' : 'Carpeta de música'}: <b>\\\\${h}\\musica</b>`;
-}
-
-function pickLang(l) {
-  lang = l;
-  document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('selected', b.dataset.lang === l));
-  const d = I18N[l];
-  for (const k of ['t1_title','t1_lead','t1_lang','t1_tz','t2_title','t2_lead','t2_lbl','t3_title','t3_lead','t4_title','t4_lead','t4_arl']) {
-    const el = document.getElementById(k);
-    if (el) el.textContent = d[k];
-  }
-  document.getElementById('btnBack').textContent = d.back;
-  document.getElementById('btnNext').textContent = step === 4 ? d.finish : d.next;
-  document.getElementById('btnSkip').textContent = d.skip;
-  document.getElementById('btnScanWifi').textContent = d.scan;
-  document.getElementById('btnWifiConn').textContent = d.connect;
-  updateHostPreview();
-}
-
-function setMsg(txt, err) {
-  const m = document.getElementById('msg');
-  m.textContent = txt || '';
-  m.className = 'msg' + (err ? ' err' : '');
-}
-
-function renderStep() {
-  for (let i = 1; i <= 4; i++) {
-    document.getElementById('pane' + i).classList.toggle('active', i === step);
-    const sb = document.getElementById('sb' + i);
-    sb.className = 'step-bar' + (i <= step ? ' active' : '');
-  }
-  document.getElementById('btnBack').style.visibility = step === 1 ? 'hidden' : 'visible';
-  document.getElementById('btnNext').textContent = step === 4 ? I18N[lang].finish : I18N[lang].next;
-  setMsg('');
-  if (step === 3) loadNet(false);
-  if (step === 4) loadDac();
-}
-
-function go(delta) {
-  if (step === 4 && delta > 0) {
-    finishSetup(false);
-    return;
-  }
-  step = Math.max(1, Math.min(4, step + delta));
-  renderStep();
-}
-
-async function loadNet(rescan) {
-  const box = document.getElementById('netSummary');
-  const list = document.getElementById('wifiList');
-  try {
-    const r = await fetch('/signal/api/wifi?rescan=' + (rescan ? '1' : '0'));
-    const d = await r.json();
-    const eth = d.eth_details || {};
-    box.innerHTML = eth.connected
-      ? `Ethernet: <b>${eth.iface || 'LAN'}</b> <span class="pill">Conectado</span><br>IP: <b>${(d.ips || []).join(', ')}</b>`
-      : `Ethernet: Desconectado · Wi-Fi: <b>${d.wifi || 'Sin conectar'}</b>`;
-    const nets = d.networks || [];
-    list.innerHTML = nets.length
-      ? nets.slice(0, 10).map(n => `<div class="wifi-item ${selSsid === n.ssid ? 'selected' : ''}" onclick="selectWifi('${String(n.ssid).replace(/'/g, "\\'")}')"><span>${n.ssid}${n.in_use ? ' ✓' : ''}</span><span style="color:var(--muted)">${n.signal}%</span></div>`).join('')
-      : `<div style="font-size:.82rem;color:var(--muted);padding:6px">No se detectaron redes Wi-Fi.</div>`;
-  } catch (e) {
-    box.textContent = 'No se pudo consultar la red.';
-  }
-}
-
-function selectWifi(ssid) {
-  selSsid = ssid;
-  document.querySelectorAll('.wifi-item').forEach(el => el.classList.toggle('selected', el.textContent.startsWith(ssid)));
-  document.getElementById('wifiPassWrap').style.display = 'block';
-  document.getElementById('wifiPass').focus();
-}
-
-async function connectSelectedWifi() {
-  if (!selSsid) return;
-  const password = document.getElementById('wifiPass').value || '';
-  setMsg('Conectando a ' + selSsid + '...');
-  try {
-    const r = await fetch('/signal/api/wifi/connect', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({ ssid: selSsid, password })
-    });
-    const d = await r.json();
-    setMsg(d.ok ? ('Conectado a ' + selSsid) : (d.error || 'Error'), !d.ok);
-    if (d.ok) setTimeout(() => loadNet(false), 1800);
-  } catch (e) {
-    setMsg('Error conectando Wi-Fi', true);
-  }
-}
-
-async function loadDac() {
-  const el = document.getElementById('dacSummary');
-  try {
-    const r = await fetch('/signal/api/status');
-    const d = await r.json();
-    const dac = d.dac || {};
-    if (dac.card_id) {
-      el.innerHTML = `DAC USB: <b>${dac.name}</b> <span class="pill">44.1 kHz Bit-Perfect</span>`;
-    } else {
-      el.innerHTML = `DAC USB: En espera de conexión <span class="pill warn">Plug & Play</span>`;
+    function t(path, vars) {
+      let cur = dict;
+      for (const k of path.split('.')) {
+        if (cur && Object.prototype.hasOwnProperty.call(cur, k)) cur = cur[k];
+        else return path;
+      }
+      if (typeof cur !== 'string') return path;
+      if (vars) {
+        for (const [k, v] of Object.entries(vars)) cur = cur.replace('{' + k + '}', v);
+      }
+      return cur;
     }
-  } catch (e) {
-    el.textContent = 'Motor Bit-Perfect listo.';
-  }
-}
 
-async function finishSetup(skipArl) {
-  const btn = document.getElementById('btnNext');
-  btn.disabled = true;
-  setMsg(lang === 'en' ? 'Saving configuration...' : 'Guardando configuración...');
-  const arl = skipArl ? '' : (document.getElementById('arlInput').value || '').trim();
-  const host = cleanHost(document.getElementById('hostInput').value);
-  const tz = document.getElementById('tzSelect').value;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = 'none'; }, 3000);
+    }
 
-  try {
-    if (arl) {
-      const dr = await fetch('/signal/api/deezer/arl', {
-        method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ arl })
+    function applyTranslations() {
+      document.documentElement.lang = curLang;
+      document.title = t('wizard.page_title');
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const val = t(el.getAttribute('data-i18n'));
+        if (val && val !== el.getAttribute('data-i18n')) el.textContent = val;
       });
-      const dd = await dr.json();
-      if (!dd.ok && !dd.configured) {
-        setMsg(dd.error || 'ARL inválido (puedes vincularlo luego)', true);
+      const wp = document.getElementById('wifiPass');
+      if (wp) wp.placeholder = t('wizard.network.password_placeholder');
+      const arl = document.getElementById('arlInput');
+      if (arl) arl.placeholder = t('wizard.streaming.placeholder_arl');
+      document.getElementById('cardEs').classList.toggle('selected', curLang === 'es');
+      document.getElementById('cardEn').classList.toggle('selected', curLang === 'en');
+      document.getElementById('miniEs').classList.toggle('active', curLang === 'es');
+      document.getElementById('miniEn').classList.toggle('active', curLang === 'en');
+      renderNav();
+      renderFooter();
+      updateSummary();
+    }
+
+    async function loadLang(lang) {
+      const l = (lang === 'en') ? 'en' : 'es';
+      curLang = l;
+      try {
+        const r = await fetch('/signal/i18n/' + l + '.json', { cache: 'no-store' });
+        dict = await r.json();
+      } catch (e) {}
+      applyTranslations();
+    }
+
+    async function selectLang(lang) {
+      await loadLang(lang);
+      try {
+        await fetch('/signal/api/appearance', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ lang: curLang }),
+        });
+      } catch (e) {}
+    }
+
+    function renderNav() {
+      const nav = document.getElementById('wizard-navigator');
+      nav.innerHTML = STEP_KEYS.map((key, idx) => {
+        const cls = ['btn-navigator'];
+        if (idx === curStep) cls.push('selected');
+        else if (idx < curStep) cls.push('completed');
+        return `<button type="button" class="${cls.join(' ')}" onclick="gotoStep(${idx})">${t('wizard.steps.' + key)}</button>`;
+      }).join('');
+    }
+
+    function renderFooter() {
+      document.getElementById('status-bar').textContent = t('wizard.step_label', { n: curStep + 1, total: STEP_KEYS.length });
+      const btnPrev = document.getElementById('btnPrev');
+      const btnSkip = document.getElementById('btnSkip');
+      const btnNext = document.getElementById('btnNext');
+      btnPrev.textContent = t('wizard.prev');
+      btnSkip.textContent = t('wizard.skip');
+      btnPrev.style.display = curStep > 0 ? '' : 'none';
+      btnSkip.style.display = curStep < STEP_KEYS.length - 1 ? '' : 'none';
+      if (curStep === STEP_KEYS.length - 1) {
+        btnNext.textContent = t('wizard.done_open');
+        btnNext.className = 'btn btn-done';
+      } else if (curStep === STEP_KEYS.length - 2) {
+        btnNext.textContent = t('wizard.finish');
+        btnNext.className = 'btn btn-next';
+      } else {
+        btnNext.textContent = t('wizard.next');
+        btnNext.className = 'btn btn-next';
       }
     }
-    const r = await fetch('/signal/api/setup/apply', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({ hostname: host, language: lang, timezone: tz })
-    });
-    const d = await r.json();
-    if (d.ok) {
-      setMsg(lang === 'en' ? 'All set! Opening AUREA...' : '¡Listo! Abriendo AUREA...');
-      const target = d.hostname_changed ? (d.url + '/') : '/';
-      setTimeout(() => { window.location.href = target; }, 900);
-    } else {
-      setMsg(d.error || 'Error guardando ajustes', true);
-      btn.disabled = false;
-    }
-  } catch (e) {
-    setMsg('Error de conexión', true);
-    btn.disabled = false;
-  }
-}
 
-// Prefill current status
-fetch('/signal/api/setup').then(r => r.json()).then(d => {
-  if (d && d.ok) {
-    if (d.hostname) document.getElementById('hostInput').value = d.hostname;
-    if (d.timezone) document.getElementById('tzSelect').value = d.timezone;
-    if (d.language === 'en' || d.language === 'es') pickLang(d.language);
-    updateHostPreview();
-  }
-}).catch(() => {});
-</script>
+    function gotoStep(idx) {
+      if (idx < 0 || idx >= STEP_KEYS.length) return;
+      curStep = idx;
+      document.querySelectorAll('.pane').forEach(p => p.classList.toggle('active', Number(p.dataset.step) === curStep));
+      renderNav();
+      renderFooter();
+      if (curStep === 2) loadDacs();
+      if (curStep === 3) loadNetStatus();
+      if (curStep === 4) loadDisks();
+      if (curStep === 5) loadDeezer();
+      if (curStep === 6) updateSummary();
+    }
+
+    function prevStep() { gotoStep(curStep - 1); }
+
+    async function nextStep() {
+      if (curStep === STEP_KEYS.length - 2) {
+        await applySetup();
+        gotoStep(STEP_KEYS.length - 1);
+        return;
+      }
+      if (curStep === STEP_KEYS.length - 1) {
+        window.location.href = '/';
+        return;
+      }
+      gotoStep(curStep + 1);
+    }
+
+    async function skipWizard() {
+      await applySetup(true);
+      window.location.href = '/';
+    }
+
+    function sanitizeHost(v) {
+      return (v || 'streamer').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'streamer';
+    }
+    function updateHostPreview() {
+      const h = sanitizeHost(document.getElementById('hostInput').value);
+      document.getElementById('previewUrl').textContent = 'http://' + h + '.local';
+      document.getElementById('previewSmb').textContent = '\\\\' + h + '\\musica';
+    }
+    function updateSummary() {
+      const h = sanitizeHost(document.getElementById('hostInput').value);
+      document.getElementById('sumUrl').textContent = 'http://' + h + '.local';
+      document.getElementById('sumSmb').textContent = '\\\\' + h + '\\musica';
+      document.getElementById('sumLang').textContent = curLang === 'en' ? 'English' : 'Español';
+    }
+
+    async function applySetup(silent) {
+      const btnNext = document.getElementById('btnNext');
+      if (!silent) { btnNext.disabled = true; btnNext.textContent = t('wizard.saving'); }
+      try {
+        const r = await fetch('/signal/api/setup/apply', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            hostname: sanitizeHost(document.getElementById('hostInput').value),
+            language: curLang,
+            timezone: document.getElementById('tzSelect').value,
+          }),
+        });
+        const d = await r.json();
+        if (d.url) finalUrl = d.url;
+      } catch (e) {}
+      if (!silent) btnNext.disabled = false;
+    }
+
+    async function loadDacs() {
+      const box = document.getElementById('dacList');
+      try {
+        const r = await fetch('/signal/api/status');
+        const d = await r.json();
+        const dacs = d.dacs || [];
+        const activeDev = (d.camilladsp && d.camilladsp.playback_device) || '';
+        const usb = dacs.filter(x => x.is_usb || /usb/i.test(x.driver || ''));
+        if (!dacs.length || !usb.length) {
+          box.innerHTML = `<div class="info-card"><div class="info-sub">${t('wizard.output.no_usb')}</div></div>`;
+          return;
+        }
+        box.innerHTML = dacs.map(x => {
+          const act = activeDev.includes(x.card_id || x.id || '__none__');
+          return `<div class="info-card ${act ? 'ok' : ''}">
+            <div>
+              <div class="info-main">${x.longname || x.name || x.card_id}</div>
+              <div class="info-sub">${x.device || ('hw:' + (x.card_id || x.index) + ',0')}</div>
+            </div>
+            ${act ? `<span class="pill ok">${t('wizard.output.active_dac').replace(':','')}</span>` : ''}
+          </div>`;
+        }).join('');
+      } catch (e) {}
+    }
+
+    async function loadNetStatus() {
+      const box = document.getElementById('netSummary');
+      try {
+        const r = await fetch('/signal/api/wifi?scan=0');
+        const d = await r.json();
+        if (d.ethernet && d.ethernet.connected) {
+          box.className = 'info-card ok';
+          box.innerHTML = `<div><div class="info-main">${t('wizard.network.eth_ok')}</div><div class="info-sub">${d.ethernet.ip || ''}</div></div><span class="pill ok">LAN</span>`;
+        } else if (d.wifi && d.wifi.connected) {
+          box.className = 'info-card ok';
+          box.innerHTML = `<div><div class="info-main">${t('wizard.network.wifi_ok')}: ${d.wifi.ssid || ''}</div><div class="info-sub">${d.wifi.ip || ''}</div></div><span class="pill ok">WI-FI</span>`;
+        } else {
+          box.className = 'info-card';
+          box.innerHTML = `<div class="info-sub">${t('wizard.network.no_networks')}</div>`;
+        }
+      } catch (e) {}
+    }
+
+    async function scanWifi() {
+      const btn = document.getElementById('scanWifiBtn');
+      const list = document.getElementById('wifiList');
+      btn.disabled = true;
+      btn.textContent = t('wizard.network.scanning');
+      try {
+        const r = await fetch('/signal/api/wifi?scan=1');
+        const d = await r.json();
+        const nets = d.networks || [];
+        if (!nets.length) {
+          list.innerHTML = `<div class="info-card"><div class="info-sub">${t('wizard.network.no_networks')}</div></div>`;
+        } else {
+          list.innerHTML = nets.map(n => `
+            <button type="button" class="info-card" style="width:100%;cursor:pointer;text-align:left;color:var(--text);" onclick="pickWifi('${String(n.ssid).replace(/'/g, "\\'")}')">
+              <div><div class="info-main">${n.ssid}</div><div class="info-sub">${n.security || 'WPA'} · ${n.signal || 0}%</div></div>
+              ${n.in_use ? '<span class="pill ok">OK</span>' : ''}
+            </button>`).join('');
+        }
+      } catch (e) {}
+      btn.disabled = false;
+      btn.textContent = t('wizard.network.scan_btn');
+    }
+
+    function pickWifi(ssid) {
+      selectedSsid = ssid;
+      document.getElementById('wifiPassRow').style.display = 'flex';
+      document.getElementById('wifiPass').focus();
+    }
+
+    async function connectWifi() {
+      if (!selectedSsid) return;
+      showToast(t('wizard.network.connecting'));
+      try {
+        const r = await fetch('/signal/api/wifi/connect', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ssid: selectedSsid, password: document.getElementById('wifiPass').value }),
+        });
+        const d = await r.json();
+        if (d.ok) {
+          showToast(t('wizard.network.connected_msg', { ssid: selectedSsid }));
+          document.getElementById('wifiPassRow').style.display = 'none';
+          loadNetStatus();
+        } else showToast(d.error || 'Error');
+      } catch (e) {}
+    }
+
+    async function loadDisks() {
+      const box = document.getElementById('diskList');
+      try {
+        const r = await fetch('/signal/api/disks');
+        const d = await r.json();
+        const parts = d.partitions || [];
+        if (!parts.length) {
+          box.innerHTML = `<div class="info-card"><div class="info-sub">${t('wizard.music.no_disks')}</div></div>`;
+          return;
+        }
+        box.innerHTML = parts.map(p => `
+          <div class="info-card ${p.mounted_in_library ? 'ok' : ''}">
+            <div>
+              <div class="info-main">${p.label || p.kname} (${p.size})</div>
+              <div class="info-sub">${p.fstype} · ${p.library_path || p.kname}</div>
+            </div>
+            ${p.mounted_in_library
+              ? `<span class="pill ok">${t('wizard.music.mounted')}</span>`
+              : `<button type="button" class="btn-sm primary" onclick="mountDisk('${p.kname}')">${t('wizard.music.mount_btn')}</button>`}
+          </div>`).join('');
+      } catch (e) {}
+    }
+
+    async function mountDisk(kname) {
+      showToast(t('wizard.music.mounting'));
+      try {
+        const r = await fetch('/signal/api/disks/mount', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ kname }),
+        });
+        const d = await r.json();
+        if (d.ok) loadDisks();
+      } catch (e) {}
+    }
+
+    async function loadDeezer() {
+      try {
+        const r = await fetch('/signal/api/deezer');
+        const d = await r.json();
+        document.getElementById('deezerStatus').style.display = d.configured ? 'flex' : 'none';
+      } catch (e) {}
+    }
+
+    async function linkDeezer() {
+      const arl = document.getElementById('arlInput').value.trim();
+      if (!arl) return;
+      const btn = document.getElementById('linkArlBtn');
+      btn.disabled = true;
+      btn.textContent = t('wizard.streaming.linking');
+      try {
+        const r = await fetch('/signal/api/deezer/arl', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ arl }),
+        });
+        const d = await r.json();
+        if (d.ok) {
+          showToast(t('wizard.streaming.linked_ok'));
+          document.getElementById('arlInput').value = '';
+          loadDeezer();
+        } else showToast(d.error || 'Error');
+      } catch (e) {}
+      btn.disabled = false;
+      btn.textContent = t('wizard.streaming.link_btn');
+    }
+
+    (async function init() {
+      let startLang = 'es';
+      try {
+        const r = await fetch('/signal/api/setup');
+        const d = await r.json();
+        if (d.language) startLang = d.language;
+        if (d.hostname) document.getElementById('hostInput').value = d.hostname;
+        if (d.timezone) document.getElementById('tzSelect').value = d.timezone;
+        updateHostPreview();
+      } catch (e) {}
+      await loadLang(startLang);
+    })();
+  </script>
 </body>
 </html>

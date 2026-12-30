@@ -1116,6 +1116,7 @@ def load_appearance() -> dict:
         "accent": "gold",
         "backdrop": "vivid",
         "show_badge": True,
+        "lang": "es",
     }
     if APPEARANCE_FILE.is_file():
         try:
@@ -1126,9 +1127,21 @@ def load_appearance() -> dict:
                 defaults["backdrop"] = data["backdrop"]
             if isinstance(data.get("show_badge"), bool):
                 defaults["show_badge"] = data["show_badge"]
+            if data.get("lang") in ("es", "en"):
+                defaults["lang"] = data["lang"]
         except Exception:
             pass
     return defaults
+
+
+async def sync_lms_language(lang: str):
+    lms_lang = "EN" if lang == "en" else "ES"
+    try:
+        session = _get_http_session()
+        async with session.post(LMS_URL, json={"id": 1, "method": "slim.request", "params": ["-", ["pref", "language", lms_lang]]}):
+            pass
+    except Exception:
+        pass
 
 
 async def api_appearance_get(request):
@@ -1144,8 +1157,14 @@ async def api_appearance_set(request):
         cur["backdrop"] = body["backdrop"]
     if isinstance(body.get("show_badge"), bool):
         cur["show_badge"] = body["show_badge"]
+    lang_changed = False
+    if body.get("lang") in ("es", "en"):
+        lang_changed = body["lang"] != cur.get("lang")
+        cur["lang"] = body["lang"]
     APPEARANCE_FILE.write_text(json.dumps(cur, ensure_ascii=False, indent=2), encoding="utf-8")
     _invalidate_status_cache()
+    if lang_changed:
+        await sync_lms_language(cur["lang"])
     return web.json_response({"ok": True, "appearance": cur})
 
 
@@ -1537,9 +1556,27 @@ async def api_setup_apply(request):
         )
         if rc != 0:
             return web.json_response({"ok": False, "error": err or out or "Error aplicando setup"}, status=500)
-        return web.json_response(json.loads(out))
+        res = json.loads(out)
+        lang = res.get("language")
+        if lang in ("es", "en"):
+            cur = load_appearance()
+            cur["lang"] = lang
+            APPEARANCE_FILE.write_text(json.dumps(cur, ensure_ascii=False, indent=2), encoding="utf-8")
+            _invalidate_status_cache()
+            await sync_lms_language(lang)
+        return web.json_response(res)
     except Exception as e:
         return web.json_response({"ok": False, "error": str(e)}, status=500)
+
+
+async def api_i18n(request):
+    lang = request.match_info.get("lang", "es")
+    if lang not in ("es", "en"):
+        lang = "es"
+    p = Path(f"/opt/hifi-signal/i18n/{lang}.json")
+    if not p.is_file():
+        p = Path("/opt/hifi-signal/i18n/es.json")
+    return web.FileResponse(str(p), headers={"Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-cache"})
 
 
 async def setup_page(request):
@@ -1587,6 +1624,7 @@ app.router.add_get("/manifest.json", pwa_manifest)
 app.router.add_get("/signal/manifest.json", pwa_manifest)
 app.router.add_get("/sw.js", pwa_sw)
 app.router.add_get("/signal/sw.js", pwa_sw)
+app.router.add_get("/signal/i18n/{lang}.json", api_i18n)
 app.router.add_get("/signal/aurea-icon.svg", aurea_icon)
 app.router.add_get("/signal/aurea-icon-192.png", aurea_icon_192)
 app.router.add_get("/signal/aurea-icon-512.png", aurea_icon_512)

@@ -2,7 +2,7 @@
 export LC_ALL=C LANG=C
 set -euo pipefail
 
-VERSION="${1:-v1.5.1}"
+VERSION="${1:-v1.6.0}"
 OUT_DIR="${2:-/mnt/musica/discos/MUSICA/AUREA-Imagen-Maestra}"
 XZ_LEVEL="${3:-6}"
 WORK_DIR="/var/tmp/aurea-img-build"
@@ -42,6 +42,8 @@ RSYNC_EXCLUDES=(
   --exclude='/etc/NetworkManager/system-connections/*'
   --exclude='/var/lib/NetworkManager/*.lease'
   --exclude='/etc/ssh/ssh_host_*'
+  --exclude='/etc/ssl/aurea/*'
+  --exclude='/var/www/aurea-ca.crt'
   --exclude='/etc/aurea-firstboot-pending'
   --exclude='/swapfile'
   --exclude='*.bak-aurea'
@@ -180,6 +182,87 @@ if p.is_file():
 PY
 chown squeezeboxserver:nogroup "${MNT}/var/lib/squeezeboxserver/prefs/server.prefs"
 
+# Reset Nginx site inside image to clean factory HTTP-only (no per-host SSL certs) with AUREA PWA routes
+cat > "${MNT}/etc/nginx/sites-available/streamer" <<'EOF'
+upstream lms_backend {
+    server 127.0.0.1:9000;
+    keepalive 16;
+}
+
+upstream signal_backend {
+    server 127.0.0.1:5055;
+    keepalive 8;
+}
+
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+
+    client_max_body_size 64m;
+
+    location = /manifest.json {
+        proxy_pass http://signal_backend/signal/manifest.json;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header Connection "";
+    }
+    location = /material/material.webmanifest {
+        proxy_pass http://signal_backend/signal/manifest.json;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header Connection "";
+    }
+    location = /sw.js {
+        proxy_pass http://signal_backend/sw.js;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header Connection "";
+    }
+
+    location /signal {
+        proxy_pass http://signal_backend;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Connection "";
+        proxy_buffering off;
+    }
+
+    location = /dsp {
+        return 302 /gui/index.html;
+    }
+    location = /dsp/ {
+        return 302 /gui/index.html;
+    }
+    location ~ ^/(gui|api|config|coeff)(/|$) {
+        proxy_pass http://127.0.0.1:5005;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_buffering off;
+    }
+
+    location / {
+        proxy_pass http://lms_backend;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_read_timeout 3600s;
+        proxy_buffering off;
+    }
+}
+EOF
+rm -f "${MNT}/etc/nginx/sites-available/streamer.bak-http"
+
 # Reset CamillaDSP active config to generic stereo_default_44k.yml (hw:0,0 -> auto-DAC adapts on boot)
 rm -f "${MNT}/etc/camilladsp/aurea_ui.json" "${MNT}/etc/aurea-setup.json"
 cat > "${MNT}/etc/camilladsp/dac_profiles.yml" <<'EOF'
@@ -269,6 +352,9 @@ grep -q "usbcore.autosuspend=-1" "${MNT}/boot/grub/grub.cfg" || { echo "ERROR: u
 [ -x "${MNT}/usr/local/bin/hifi-cleanup.sh" ] || { echo "ERROR: hifi-cleanup.sh missing!"; exit 1; }
 [ -x "${MNT}/usr/local/bin/aurea-hda-unmute.sh" ] || { echo "ERROR: aurea-hda-unmute.sh missing!"; exit 1; }
 [ -f "${MNT}/opt/hifi-signal/manifest.json" ] || { echo "ERROR: manifest.json missing!"; exit 1; }
+[ -f "${MNT}/opt/hifi-signal/sw.js" ] || { echo "ERROR: sw.js missing!"; exit 1; }
+[ -f "${MNT}/opt/hifi-signal/i18n/es.json" ] || { echo "ERROR: i18n/es.json missing!"; exit 1; }
+[ -f "${MNT}/opt/hifi-signal/i18n/en.json" ] || { echo "ERROR: i18n/en.json missing!"; exit 1; }
 grep -q "Ignoring invalid user.getArl response" "${MNT}/var/lib/squeezeboxserver/cache/InstalledPlugins/Plugins/Deezer/API/Async.pm" || { echo "ERROR: Deezer ARL guard missing!"; exit 1; }
 grep -q "quality: LOSSLESS" "${MNT}/var/lib/squeezeboxserver/prefs/plugin/deezer.prefs" || { echo "ERROR: Deezer quality not LOSSLESS!"; exit 1; }
 grep -q "DontStopTheMusic: enabled" "${MNT}/var/lib/squeezeboxserver/prefs/plugin/state.prefs" || { echo "ERROR: DontStopTheMusic not enabled!"; exit 1; }

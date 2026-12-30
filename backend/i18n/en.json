@@ -1,0 +1,114 @@
+{
+  "lang": "en",
+  "nav": {
+    "home": "Home",
+    "my_music": "My Music",
+    "apps": "Apps",
+    "deezer": "Deezer",
+    "dsp_editor": "DSP Editor",
+    "advanced_panel": "Advanced Panel",
+    "settings": "System & Audio",
+    "sources": "Sources & Disks",
+    "playback": "Playback & DSP",
+    "network": "Network & Wi-Fi",
+    "system": "System",
+    "signal_path": "Signal Path"
+  },
+  "wizard": {
+    "page_title": "AUREA · Setup Wizard",
+    "subtitle": "FIRST-RUN SETUP WIZARD",
+    "step_label": "Step {n} of {total}",
+    "skip": "Skip",
+    "prev": "Previous",
+    "next": "Next",
+    "finish": "Done",
+    "done_open": "Open AUREA",
+    "saving": "Applying settings...",
+    "steps": {
+      "language": "Language",
+      "name": "Name",
+      "output": "Output",
+      "network": "Network",
+      "music": "Music",
+      "streaming": "Deezer",
+      "done": "Done"
+    },
+    "language": {
+      "title": "Select your language",
+      "lead": "This language will be applied across AUREA OS, the control panel, and Lyrion Music Server.",
+      "label_lang": "Interface language",
+      "label_tz": "Time zone"
+    },
+    "name": {
+      "title": "Name your device",
+      "lead": "Choose how this streamer appears on your local network (.local) and Samba shared folders.",
+      "label_name": "Device name",
+      "hint_prefix": "Web access:",
+      "hint_smb": "Music folder:"
+    },
+    "output": {
+      "title": "Audio output (DAC)",
+      "lead": "AUREA automatically detects your USB DAC and locks the signal path to Bit-Perfect 16-bit / 44.1 kHz.",
+      "detecting": "Detecting audio outputs...",
+      "active_dac": "Active DAC:",
+      "no_usb": "No USB DAC detected (internal output will be used until you plug one in).",
+      "bp_badge": "BIT-PERFECT 44.1 kHz READY"
+    },
+    "network": {
+      "title": "Network settings",
+      "lead": "Use wired Ethernet (recommended) or connect to your Wi-Fi network.",
+      "checking": "Checking connection...",
+      "eth_ok": "Ethernet connected",
+      "wifi_ok": "Wi-Fi connected",
+      "scan_btn": "Scan Wi-Fi networks",
+      "scanning": "Scanning...",
+      "password_placeholder": "Wi-Fi password",
+      "connect_btn": "Connect",
+      "connecting": "Connecting...",
+      "connected_msg": "Connected to {ssid}",
+      "no_networks": "No Wi-Fi networks found."
+    },
+    "music": {
+      "title": "Music library",
+      "lead": "Connected USB drives or SSDs appear here so you can mount them directly into your library.",
+      "loading": "Checking connected drives...",
+      "no_disks": "No extra external drives are connected right now. You can also copy music over Samba.",
+      "mounted": "Mounted in library",
+      "mount_btn": "Mount",
+      "mounting": "Mounting...",
+      "refresh_btn": "Refresh drives"
+    },
+    "streaming": {
+      "title": "Deezer Hi-Fi (Optional)",
+      "lead": "Paste your ARL token to stream Deezer in lossless CD quality FLAC 16-bit / 44.1 kHz.",
+      "already_linked": "Deezer account linked (LOSSLESS 16/44.1 quality).",
+      "label_arl": "Deezer ARL token",
+      "placeholder_arl": "Paste your ARL token here (optional)",
+      "link_btn": "Link ARL",
+      "linking": "Verifying...",
+      "linked_ok": "Deezer linked successfully.",
+      "skip_note": "You can skip this step and set it up later under Sources & Disks."
+    },
+    "done": {
+      "title": "Congratulations!",
+      "lead": "Your Bit-Perfect Hi-Fi streamer is configured and ready to play music exactly as it was recorded.",
+      "summary_url": "Web address",
+      "summary_smb": "Samba folder",
+      "summary_lang": "Language",
+      "summary_audio": "Audio",
+      "summary_audio_val": "Bit-Perfect 16-bit / 44.1 kHz · RAM Play"
+    }
+  },
+  "settings": {
+    "tab_sources": "Sources",
+    "tab_playback": "Audio",
+    "tab_network": "Network",
+    "tab_system": "System",
+    "tab_signal": "Signal",
+    "language_title": "System Language",
+    "language_desc": "Applies to AUREA panel, drawer, setup wizard, and Lyrion Music Server",
+    "reopen_wizard_title": "First-Run Setup Wizard",
+    "reopen_wizard_desc": "Re-run the guided setup wizard (language, name, DAC, network, disks & Deezer)",
+    "reopen_wizard_btn": "Launch Wizard"
+  }
+}
