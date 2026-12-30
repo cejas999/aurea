@@ -21,10 +21,10 @@ window.AUREA_SITE_CONFIG = {
     releaseUrl: "https://github.com/cejas999/aurea/releases/tag/v1.6.0"
   },
 
-  // Enlaces de apoyo / donaciones (reemplaza las URLs por tus cuentas reales)
+  // Enlaces de apoyo / donaciones
   donations: {
     buyMeACoffee: "https://buymeacoffee.com/aureahifi",
-    paypal: "https://paypal.me/aureahifi",
+    paypal: "https://www.paypal.com/donate/?business=mauricioramirezvallejo%40gmail.com&no_recurring=0&item_name=AUREA+OS+Hi-Fi+Open-Source+Support&currency_code=USD",
     githubSponsors: "https://github.com/sponsors/cejas999"
   }
 };
