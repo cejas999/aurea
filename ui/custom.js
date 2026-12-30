@@ -42,8 +42,11 @@
         document.head.appendChild(lnk);
       }
       // PWA manifest & PNG touch icons for reliable Android/iOS home screen installation
-      if (!document.querySelector('link[rel="manifest"]')) {
-        var mf = document.createElement("link");
+      var mf = document.querySelector('link[rel="manifest"]');
+      if (mf) {
+        mf.href = "/signal/manifest.json";
+      } else {
+        mf = document.createElement("link");
         mf.rel = "manifest";
         mf.href = "/signal/manifest.json";
         document.head.appendChild(mf);
