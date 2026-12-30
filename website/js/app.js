@@ -16,7 +16,7 @@
   let currentSha256 = (CFG.fallbackRelease && CFG.fallbackRelease.sha256) || "";
 
   const SHOWCASE_MEDIA = {
-    desktop: { src: "assets/img/home-desktop.png?v=161", url: "https://streamer.local", mobile: false },
+    desktop: { src: "assets/img/home-desktop.png?v=162", url: "https://streamer.local", mobile: false },
     wizard:  { src: "assets/img/setup-wizard-v16.png?v=161", url: "https://streamer.local/signal/setup", mobile: false },
     mobile:  { src: "assets/img/home-mobile.png?v=161", url: "https://streamer.local", mobile: true },
     cleanup: { src: "assets/img/system-cleanup.png?v=161", url: "https://streamer.local/signal#system", mobile: false }
