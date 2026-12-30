@@ -17,6 +17,10 @@ done
 if [ -w /sys/module/snd_hda_intel/parameters/power_save ]; then
   echo 0 > /sys/module/snd_hda_intel/parameters/power_save || true
 fi
+# Auto-unmute onboard HDA Intel/Realtek outputs (never touches USB DACs)
+if [ -x /usr/local/bin/aurea-hda-unmute.sh ]; then
+  /usr/local/bin/aurea-hda-unmute.sh || true
+fi
 # Prioritize USB controller IRQ threads (FF 75) above CamillaDSP (FF 60) and Squeezelite (FF 50)
 if [ -x /usr/bin/chrt ]; then
   ps -eo pid=,comm= | awk '$2 ~ /^irq\/.*(xhci|ehci)/ {print $1}' | while read -r pid; do

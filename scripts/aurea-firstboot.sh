@@ -22,6 +22,13 @@ if [ -n "$ROOT_DEV" ] && [ -b "$ROOT_DEV" ]; then
   fi
 fi
 
+# 1b. Clean FAT dirty bit on EFI boot partition if present (inspired by Volumio x86 initramfs)
+EFI_DEV=$(findmnt -no SOURCE /boot/efi 2>/dev/null || true)
+if [ -n "$EFI_DEV" ] && [ -b "$EFI_DEV" ] && command -v fsck.fat >/dev/null 2>&1; then
+  echo "Checking EFI boot partition $EFI_DEV..."
+  fsck.fat -a -w "$EFI_DEV" >/dev/null 2>&1 || true
+fi
+
 # 2. Regenerate unique SSH host keys if missing
 if ! ls /etc/ssh/ssh_host_*_key >/dev/null 2>&1; then
   echo "Generating unique SSH host keys..."

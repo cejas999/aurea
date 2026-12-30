@@ -413,6 +413,92 @@ def list_disks():
     }))
 
 
+def _ensure_safe_part(kname: str) -> str:
+    k = (kname or "").strip()
+    if not re.match(r"^(sd[a-z]+\d*|nvme\d+n\d+p\d+|mmcblk\d+p\d+|vd[a-z]+\d*)$", k):
+        raise RuntimeError(f"Partición inválida: {k}")
+    os_disk = get_os_disk_name()
+    if os_disk and k.startswith(os_disk):
+        raise RuntimeError("No se permite modificar el disco del sistema operativo.")
+    dev = f"/dev/{k}"
+    if not os.path.exists(dev):
+        raise RuntimeError(f"No existe el dispositivo {dev}")
+    return dev
+
+
+def _get_fstype(dev: str) -> str:
+    r = run_cmd(["blkid", "-o", "value", "-s", "TYPE", dev])
+    return (r.stdout or "").strip().lower()
+
+
+def check_or_repair_partition(kname: str, repair: bool = False) -> dict:
+    dev = _ensure_safe_part(kname)
+    fs = _get_fstype(dev)
+    if fs not in ("ext4", "ext3", "ext2", "vfat", "fat32", "exfat", "ntfs", "ntfs3"):
+        raise RuntimeError(f"Sistema de archivos no soportado para fsck: {fs or 'desconocido'}")
+
+    was_mounted = any(mp.strip().startswith("/mnt/musica/") for mp in run_cmd(["findmnt", "-n", "-o", "TARGET", dev]).stdout.splitlines())
+    if was_mounted:
+        unmount_partition(kname, cleanup_only=False, do_rescan=False)
+
+    try:
+        if fs in ("ext4", "ext3", "ext2"):
+            cmd = ["e2fsck", "-f", "-y" if repair else "-n", dev]
+        elif fs in ("vfat", "fat32"):
+            cmd = ["fsck.fat", "-a" if repair else "-n", dev]
+        elif fs == "exfat":
+            cmd = ["fsck.exfat", "-a" if repair else "-n", dev]
+        else:
+            cmd = ["ntfsfix", dev] if repair else ["ntfsfix", "-n", dev]
+        r = run_cmd(cmd, timeout=180)
+        summary = ((r.stdout or "") + "\n" + (r.stderr or "")).strip().splitlines()
+        clean = r.returncode == 0
+        msg = "Partición limpia (Clean)" if clean else ("Errores reparados" if repair and r.returncode == 1 else "Se detectaron errores (Dirty)")
+    finally:
+        if was_mounted:
+            mount_partition(kname, do_rescan=True, silent_skip=True)
+
+    return {
+        "kname": kname,
+        "fstype": fs,
+        "clean": clean,
+        "repaired": bool(repair),
+        "message": msg,
+        "details": " | ".join(summary[-3:])[:260],
+    }
+
+
+def set_partition_label(kname: str, new_label: str) -> dict:
+    dev = _ensure_safe_part(kname)
+    fs = _get_fstype(dev)
+    lbl = sanitize_label(new_label, "")
+    if not lbl:
+        raise RuntimeError("Etiqueta inválida (usa solo letras, números, guión o guión bajo).")
+
+    was_mounted = any(mp.strip().startswith("/mnt/musica/") for mp in run_cmd(["findmnt", "-n", "-o", "TARGET", dev]).stdout.splitlines())
+    if was_mounted:
+        unmount_partition(kname, cleanup_only=False, do_rescan=False)
+
+    try:
+        if fs in ("ext4", "ext3", "ext2"):
+            r = run_cmd(["e2label", dev, lbl[:16]])
+        elif fs in ("vfat", "fat32"):
+            r = run_cmd(["fatlabel", dev, lbl[:11].upper()])
+        elif fs == "exfat":
+            r = run_cmd(["exfatlabel", dev, lbl[:15]])
+        elif fs in ("ntfs", "ntfs3"):
+            r = run_cmd(["ntfslabel", dev, lbl[:32]])
+        else:
+            raise RuntimeError(f"No se soporta renombrar {fs}")
+        if r.returncode != 0:
+            raise RuntimeError((r.stderr or r.stdout or "Error cambiando etiqueta").strip())
+    finally:
+        if was_mounted:
+            mount_partition(kname, do_rescan=True, silent_skip=True)
+
+    return {"kname": kname, "label": lbl, "message": f"Etiqueta actualizada a '{lbl}'"}
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "list"
     try:
@@ -432,6 +518,12 @@ if __name__ == "__main__":
         elif cmd == "cleanup" and len(sys.argv) >= 3:
             unmount_partition(sys.argv[2], cleanup_only=True, do_rescan=True)
             print(json.dumps({"ok": True}))
+        elif cmd == "check" and len(sys.argv) >= 3:
+            print(json.dumps({"ok": True, **check_or_repair_partition(sys.argv[2], repair=False)}))
+        elif cmd == "repair" and len(sys.argv) >= 3:
+            print(json.dumps({"ok": True, **check_or_repair_partition(sys.argv[2], repair=True)}))
+        elif cmd == "label" and len(sys.argv) >= 4:
+            print(json.dumps({"ok": True, **set_partition_label(sys.argv[2], sys.argv[3])}))
         elif cmd == "format" and len(sys.argv) >= 3:
             lbl = sys.argv[3] if len(sys.argv) >= 4 else "Musica"
             res = format_blank_disk(sys.argv[2], lbl)

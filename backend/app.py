@@ -490,18 +490,69 @@ async def bitperfect_enforcer_loop(app_ref):
         await asyncio.sleep(30 if locked_once else 5)
 
 
+async def playback_watchdog_loop(app_ref):
+    # Lightweight playback & ALSA watchdog (inspired by volumio-stream-watchdog).
+    # NEVER touches CamillaDSP configs or mixer volumes. Only reissues play if LMS reports
+    # "play" while both track position and Loopback playback hw_params stay frozen for >= 24s.
+    last_time = None
+    last_title = ""
+    stalled_ticks = 0
+    while True:
+        try:
+            async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=3)) as session:
+                async with session.post(LMS_URL, json={"id": 1, "method": "slim.request", "params": ["-", ["players", 0, 10]]}) as r:
+                    players = ((await r.json()).get("result") or {}).get("players_loop") or []
+                local = next(
+                    (p for p in players if str(p.get("ip", "")).startswith("127.0.0.1") or p.get("name") in ("AUREA", "Streamer")),
+                    None,
+                )
+                if local:
+                    pid = local["playerid"]
+                    async with session.post(LMS_URL, json={"id": 2, "method": "slim.request", "params": [pid, ["status", "-", 1, "tags:u"]]}) as r:
+                        sres = (await r.json()).get("result") or {}
+                    mode = sres.get("mode", "stop")
+                    cur_time = float(sres.get("time") or 0)
+                    cur_title = str(sres.get("current_title") or "")
+                    loop_hw = parse_hw_params("/proc/asound/Loopback/pcm0p/sub0/hw_params")
+                    if mode == "play":
+                        stalled = (
+                            last_time is not None
+                            and cur_title == last_title
+                            and abs(cur_time - last_time) < 0.05
+                            and not loop_hw.get("open")
+                        )
+                        if stalled:
+                            stalled_ticks += 1
+                            if stalled_ticks >= 4:
+                                await session.post(LMS_URL, json={"id": 3, "method": "slim.request", "params": [pid, ["play"]]})
+                                stalled_ticks = 0
+                        else:
+                            stalled_ticks = 0
+                        last_time = cur_time
+                        last_title = cur_title
+                    else:
+                        last_time = None
+                        last_title = ""
+                        stalled_ticks = 0
+        except Exception:
+            pass
+        await asyncio.sleep(6)
+
+
 async def start_background_tasks(app_ref):
     app_ref["bp_task"] = asyncio.create_task(bitperfect_enforcer_loop(app_ref))
+    app_ref["wd_task"] = asyncio.create_task(playback_watchdog_loop(app_ref))
 
 
 async def cleanup_background_tasks(app_ref):
-    t = app_ref.get("bp_task")
-    if t:
-        t.cancel()
-        try:
-            await t
-        except asyncio.CancelledError:
-            pass
+    for key in ("bp_task", "wd_task"):
+        t = app_ref.get(key)
+        if t:
+            t.cancel()
+            try:
+                await t
+            except asyncio.CancelledError:
+                pass
 
 
 async def get_lms_status() -> dict:
@@ -873,6 +924,33 @@ async def api_disks_format(request):
         return web.json_response({"ok": False, "error": str(e)}, status=500)
 
 
+async def api_disks_check(request):
+    body = await request.json()
+    kname = (body.get("kname") or "").strip()
+    repair = bool(body.get("repair"))
+    try:
+        cmd = "repair" if repair else "check"
+        rc, out, err = await asyncio.to_thread(run_helper, DISKS_HELPER, cmd, kname, timeout=190)
+        if rc != 0:
+            return web.json_response({"ok": False, "error": err or out or "Error verificando disco"}, status=400)
+        return web.json_response(json.loads(out))
+    except Exception as e:
+        return web.json_response({"ok": False, "error": str(e)}, status=500)
+
+
+async def api_disks_label(request):
+    body = await request.json()
+    kname = (body.get("kname") or "").strip()
+    label = (body.get("label") or "").strip()
+    try:
+        rc, out, err = await asyncio.to_thread(run_helper, DISKS_HELPER, "label", kname, label, timeout=30)
+        if rc != 0:
+            return web.json_response({"ok": False, "error": err or out or "Error cambiando etiqueta"}, status=400)
+        return web.json_response(json.loads(out))
+    except Exception as e:
+        return web.json_response({"ok": False, "error": str(e)}, status=500)
+
+
 async def api_updates_status(request):
     try:
         rc, out, err = run_helper(UPDATES_HELPER, "status", timeout=10)
@@ -896,7 +974,7 @@ async def api_updates_check(request):
 async def api_updates_install(request):
     body = await request.json()
     target = (body.get("target") or "").strip()
-    if target not in ("aurea", "apt", "lms"):
+    if target not in ("aurea", "rollback", "apt", "lms"):
         return web.json_response({"ok": False, "error": "Objetivo de actualización inválido"}, status=400)
     try:
         rc, out, err = run_helper(UPDATES_HELPER, f"upgrade-{target}", timeout=15)
@@ -1077,12 +1155,26 @@ async def api_home_data(request):
                 albs = (((await r.json()).get("result") or {}).get("albums_loop")) or []
             for a in albs:
                 aid = a.get("artwork_track_id")
+                src_lbl = "FLAC"
+                try:
+                    async with session.post(LMS_URL, json={"id": 4, "method": "slim.request", "params": ["-", ["tracks", 0, 1, f"album_id:{a.get('id')}", "tags:u"]]}) as tr:
+                        tloop = (((await tr.json()).get("result") or {}).get("titles_loop")) or []
+                    turl = (tloop[0].get("url") or "") if tloop else ""
+                    if "/MUSICA/Variada/" in turl:
+                        src_lbl = "Variada"
+                    elif "/MUSICA/Musica/" in turl:
+                        src_lbl = "Música"
+                    elif turl.startswith("deezer://"):
+                        src_lbl = "Deezer"
+                except Exception:
+                    pass
                 out["recent_albums"].append({
                     "id": a.get("id"),
                     "album": a.get("album") or "",
                     "artist": a.get("artist") or "",
                     "artist_id": a.get("artist_id"),
                     "year": a.get("year") or "",
+                    "source_label": src_lbl,
                     "artwork": f"/music/{aid}/cover_300x300_o.jpg" if aid else "/signal/aurea-icon.svg",
                 })
     except Exception as e:
@@ -1411,13 +1503,29 @@ async def aurea_icon(request):
     return web.FileResponse("/opt/hifi-signal/aurea-icon.svg", headers={"Content-Type": "image/svg+xml"})
 
 
+async def aurea_icon_192(request):
+    return web.FileResponse("/opt/hifi-signal/aurea-icon-192.png", headers={"Content-Type": "image/png"})
+
+
+async def aurea_icon_512(request):
+    return web.FileResponse("/opt/hifi-signal/aurea-icon-512.png", headers={"Content-Type": "image/png"})
+
+
+async def pwa_manifest(request):
+    return web.FileResponse("/opt/hifi-signal/manifest.json", headers={"Content-Type": "application/manifest+json"})
+
+
 app = web.Application()
 app.on_startup.append(start_background_tasks)
 app.on_cleanup.append(cleanup_background_tasks)
 app.router.add_get("/", index)
 app.router.add_get("/signal", index)
 app.router.add_get("/signal/", index)
+app.router.add_get("/manifest.json", pwa_manifest)
+app.router.add_get("/signal/manifest.json", pwa_manifest)
 app.router.add_get("/signal/aurea-icon.svg", aurea_icon)
+app.router.add_get("/signal/aurea-icon-192.png", aurea_icon_192)
+app.router.add_get("/signal/aurea-icon-512.png", aurea_icon_512)
 app.router.add_get("/signal/setup", setup_page)
 app.router.add_get("/signal/api/setup", api_setup_status)
 app.router.add_post("/signal/api/setup/apply", api_setup_apply)
@@ -1434,6 +1542,8 @@ app.router.add_post("/signal/api/disks/mount", api_disks_mount)
 app.router.add_post("/signal/api/disks/unmount", api_disks_unmount)
 app.router.add_post("/signal/api/disks/automount", api_disks_automount)
 app.router.add_post("/signal/api/disks/format", api_disks_format)
+app.router.add_post("/signal/api/disks/check", api_disks_check)
+app.router.add_post("/signal/api/disks/label", api_disks_label)
 app.router.add_get("/signal/api/appearance", api_appearance_get)
 app.router.add_post("/signal/api/appearance", api_appearance_set)
 app.router.add_get("/signal/api/home", api_home_data)

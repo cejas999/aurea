@@ -1185,6 +1185,15 @@ async function selectDac(device) {
 async function doAction(action) {
   const res = await postJson('/signal/api/action', {action});
   showToast(res.message || res.error || 'Ejecutado');
+  if (action === 'reboot' || action === 'restart_audio') {
+    const label = action === 'reboot' ? 'Reiniciando Mini PC · Reconectando con AUREA...' : 'Reiniciando motor de audio Bit-Perfect...';
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'aurea-wait', message: label, delay: action === 'reboot' ? 5000 : 2500 }, '*');
+        return;
+      }
+    } catch (e) {}
+  }
   setTimeout(() => { refresh(); if (currentTab === 'sources') loadLibrary(); }, 1800);
 }
 function confirmAction(action, msg) {
@@ -1218,7 +1227,9 @@ async function loadDisks() {
             </div>
             <div class="item-sub">${esc(p.model)} (/dev/${esc(p.kname)}) · ${esc(p.size)}${p.fsavail ? ' · Libre: ' + esc(p.fsavail) : ''}${p.library_path ? ' · ' + esc(p.library_path) : ''}</div>
           </div>
-          <div>
+          <div class="row" style="gap:6px">
+            ${p.supported ? `<button class="btn small" onclick="checkDisk('${esc(p.kname)}',false)" title="Verificar integridad">Verificar</button>` : ''}
+            ${p.supported ? `<button class="btn small" onclick="renameDiskLabel('${esc(p.kname)}','${esc(p.label).replace(/'/g, "\\'")}')" title="Cambiar etiqueta">Etiqueta</button>` : ''}
             ${p.mounted_in_library
               ? `<button class="btn small danger" onclick="unmountDisk('${esc(p.kname)}')">Expulsar seguro</button>`
               : (p.supported ? `<button class="btn small primary" onclick="mountDisk('${esc(p.kname)}')">Montar en Música</button>` : '<span class="pill warn">Sin formato</span>')}
@@ -1266,6 +1277,30 @@ async function formatDisk(kname) {
   if (!lbl || !window.confirm('¿Confirmas formatear /dev/' + kname + ' como "' + lbl + '"?')) return;
   showToast('Formateando /dev/' + kname + '...');
   const res = await postJson('/signal/api/disks/format', {kname, label: lbl});
+  showToast(res.ok ? res.message : 'Error: ' + res.error);
+  loadDisks();
+}
+async function checkDisk(kname, repair) {
+  const msg = repair
+    ? 'Se desmontará temporalmente /dev/' + kname + ' para reparar errores del sistema de archivos (fsck).'
+    : 'Verificando integridad de /dev/' + kname + ' (puede tardar unos segundos)...';
+  showToast(msg);
+  const res = await postJson('/signal/api/disks/check', {kname, repair});
+  if (res.ok) {
+    if (!res.clean && !repair && window.confirm(`${res.message}\n\n${res.details || ''}\n\n¿Deseas reparar esta partición ahora?`)) {
+      return checkDisk(kname, true);
+    }
+    showToast(`${res.message} (/dev/${kname})`);
+  } else {
+    showToast('Error: ' + res.error);
+  }
+  loadDisks();
+}
+async function renameDiskLabel(kname, currentLabel) {
+  const lbl = window.prompt('Nueva etiqueta para /dev/' + kname + ':', currentLabel || 'Musica');
+  if (!lbl || lbl.trim() === currentLabel) return;
+  showToast('Actualizando etiqueta...');
+  const res = await postJson('/signal/api/disks/label', {kname, label: lbl.trim()});
   showToast(res.ok ? res.message : 'Error: ' + res.error);
   loadDisks();
 }
@@ -1664,9 +1699,12 @@ function renderUpdates(data) {
       <div class="row" style="justify-content:space-between">
         <div>
           <div class="item-main">AUREA Reference OS (OTA) ${aurea.update_available ? `<span class="pill gold">v${esc(aurea.latest)} disponible</span>` : '<span class="pill ok">AL DÍA</span>'}</div>
-          <div class="item-sub">${aurea.error ? esc(aurea.error) : `Instalada: v${esc(aurea.installed || '1.4.4')} · Última oficial: v${esc(aurea.latest || aurea.installed || '1.4.4')} · Actualiza interfaz, panel y scripts sin tocar tus ajustes ni tu música.`}${aurea.update_available && aurea.notes ? `<div style="margin-top:4px;color:var(--accent);font-weight:600">✦ ${esc(aurea.notes)}</div>` : ''}</div>
+          <div class="item-sub">${aurea.error ? esc(aurea.error) : `Instalada: v${esc(aurea.installed || '1.5.0')} · Última oficial: v${esc(aurea.latest || aurea.installed || '1.5.0')} · Actualiza interfaz, panel y scripts sin tocar tus ajustes ni tu música.`}${aurea.update_available && aurea.notes ? `<div style="margin-top:4px;color:var(--accent);font-weight:600">✦ ${esc(aurea.notes)}</div>` : ''}</div>
         </div>
-        ${aurea.update_available && !job.running ? `<button class="btn small primary" onclick="installUpdate('aurea')">Actualizar AUREA</button>` : ''}
+        <div class="row" style="gap:6px">
+          ${aurea.update_available && !job.running ? `<button class="btn small primary" onclick="installUpdate('aurea')">Actualizar AUREA</button>` : ''}
+          ${(data.rollback && data.rollback.backup_available && !job.running) ? `<button class="btn small" onclick="installUpdate('rollback')">Revertir${data.rollback.prev_version ? ' a v' + esc(data.rollback.prev_version) : ''}</button>` : ''}
+        </div>
       </div>
     </div>`;
   const pkgHtml = (apt.packages && apt.packages.length)
@@ -1736,9 +1774,11 @@ async function checkUpdates() {
 async function installUpdate(target) {
   const msg = target === 'aurea'
     ? '¿Actualizar AUREA OS (OTA) ahora? Se actualizará la interfaz, el panel y los scripts preservando intactos tu Wi-Fi, Deezer, música y filtros DSP.'
-    : (target === 'apt'
-      ? '¿Instalar las actualizaciones de Debian 12 ahora? Se conservarán intactas todas las configuraciones de AUREA.'
-      : '¿Descargar (con verificación MD5) e instalar la nueva versión estable de Lyrion Music Server?');
+    : (target === 'rollback'
+      ? '¿Revertir AUREA OS al respaldo anterior guardado? Se conservarán intactos tu Wi-Fi, Deezer, música y filtros DSP.'
+      : (target === 'apt'
+        ? '¿Instalar las actualizaciones de Debian 12 ahora? Se conservarán intactas todas las configuraciones de AUREA.'
+        : '¿Descargar (con verificación MD5) e instalar la nueva versión estable de Lyrion Music Server?'));
   if (!window.confirm(msg)) return;
   const res = await postJson('/signal/api/updates/install', {target});
   showToast(res.ok ? res.message : ('Error: ' + res.error));

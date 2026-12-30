@@ -218,6 +218,18 @@ def check_updates() -> dict:
     return res
 
 
+def get_rollback_info() -> dict:
+    backup_dir = Path("/var/backups/aurea-ota-prev")
+    ver_file = backup_dir / "version"
+    has_files = backup_dir.is_dir() and any(
+        (backup_dir / n).is_file() for n in ("custom.js", "index.html", "app.py")
+    )
+    prev_ver = ""
+    if ver_file.is_file():
+        prev_ver = ver_file.read_text(encoding="utf-8", errors="ignore").strip().lstrip("vV")
+    return {"backup_available": bool(has_files), "prev_version": prev_ver}
+
+
 def get_status() -> dict:
     job = read_job_status()
     cached = None
@@ -231,6 +243,7 @@ def get_status() -> dict:
         "checked": cached is not None,
         "cache": cached,
         "reboot_required": Path("/var/run/reboot-required").exists(),
+        "rollback": get_rollback_info(),
         "job": job,
     }
 
@@ -255,6 +268,7 @@ def spawn_worker(target: str):
     )
     msg_map = {
         "aurea": "Descargando e instalando actualización OTA de AUREA OS (preservando tus ajustes)...",
+        "rollback": "Revirtiendo a la versión anterior de AUREA OS...",
         "apt": "Instalando actualizaciones de Debian (manteniendo configuración AUREA)...",
         "lms": "Descargando e instalando Lyrion Music Server...",
     }
@@ -440,10 +454,13 @@ def run_worker_aurea():
             # Backup current live files for safe rollback
             shutil.rmtree(backup_dir, ignore_errors=True)
             backup_dir.mkdir(parents=True, exist_ok=True)
+            (backup_dir / "version").write_text(get_installed_aurea() + "\n", encoding="utf-8")
             for p in [
                 Path("/opt/hifi-signal/app.py"),
                 Path("/opt/hifi-signal/index.html"),
                 Path("/var/lib/squeezeboxserver/prefs/material-skin/custom.js"),
+                Path("/var/lib/squeezeboxserver/prefs/material-skin/css/desktop.css"),
+                Path("/var/lib/squeezeboxserver/prefs/material-skin/css/mobile.css"),
                 Path("/etc/default/lyrionmusicserver"),
             ]:
                 if p.is_file():
@@ -474,7 +491,7 @@ def run_worker_aurea():
                     updated.append(str(d))
 
             # 2. Backend web app (/opt/hifi-signal)
-            for fname in ("app.py", "index.html", "setup.html", "aurea-icon.svg"):
+            for fname in ("app.py", "index.html", "setup.html", "aurea-icon.svg", "aurea-icon-192.png", "aurea-icon-512.png", "manifest.json"):
                 s = src_root / "backend" / fname
                 d = Path("/opt/hifi-signal") / fname
                 if s.is_file() and _install_file(s, d, 0o644, "audio", "audio"):
@@ -565,22 +582,86 @@ def run_worker_aurea():
         write_job_status({"running": False, "pid": None, "target": "aurea", "state": "error", "message": str(e)})
 
 
+def run_worker_rollback():
+    backup_dir = Path("/var/backups/aurea-ota-prev")
+    try:
+        if not backup_dir.is_dir():
+            raise RuntimeError("No hay ningún respaldo OTA anterior disponible.")
+        prev_ver = "anterior"
+        if (backup_dir / "version").is_file():
+            prev_ver = (backup_dir / "version").read_text(encoding="utf-8", errors="ignore").strip().lstrip("vV") or "anterior"
+
+        restore_map = [
+            (backup_dir / "custom.js", Path("/var/lib/squeezeboxserver/prefs/material-skin/custom.js"), 0o644, "squeezeboxserver", "nogroup"),
+            (backup_dir / "desktop.css", Path("/var/lib/squeezeboxserver/prefs/material-skin/css/desktop.css"), 0o644, "squeezeboxserver", "nogroup"),
+            (backup_dir / "mobile.css", Path("/var/lib/squeezeboxserver/prefs/material-skin/css/mobile.css"), 0o644, "squeezeboxserver", "nogroup"),
+            (backup_dir / "app.py", Path("/opt/hifi-signal/app.py"), 0o644, "audio", "audio"),
+            (backup_dir / "index.html", Path("/opt/hifi-signal/index.html"), 0o644, "audio", "audio"),
+            (backup_dir / "lyrionmusicserver", Path("/etc/default/lyrionmusicserver"), 0o644, "root", "root"),
+        ]
+        restored = []
+        need_signal = False
+        need_lms = False
+        for src, dst, mode, user, group in restore_map:
+            if src.is_file():
+                _install_file(src, dst, mode, user, group)
+                restored.append(str(dst))
+                if dst.name == "app.py":
+                    need_signal = True
+                if dst.name == "lyrionmusicserver":
+                    need_lms = True
+
+        if prev_ver != "anterior":
+            AUREA_VERSION_FILE.write_text(prev_ver + "\n", encoding="utf-8")
+            os.chmod(AUREA_VERSION_FILE, 0o644)
+
+        with LOG_FILE.open("a", encoding="utf-8") as log:
+            log.write(f"Restaurados {len(restored)} archivo(s) a v{prev_ver}.\n")
+        if need_lms:
+            run_cmd(["systemctl", "restart", "lyrionmusicserver.service"], timeout=45)
+        check_updates()
+        write_job_status({
+            "running": False,
+            "pid": None,
+            "target": "aurea",
+            "state": "done",
+            "message": f"Rollback completado a v{prev_ver} ({len(restored)} archivos). Recarga la página.",
+        })
+        if need_signal:
+            subprocess.Popen(
+                ["/bin/sh", "-c", "sleep 2 && systemctl restart hifi-signal.service"],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=True,
+            )
+    except Exception as e:
+        with LOG_FILE.open("a", encoding="utf-8") as log:
+            log.write(f"\nERROR ROLLBACK: {e}\n")
+        write_job_status({"running": False, "pid": None, "target": "rollback", "state": "error", "message": str(e)})
+
+
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "status"
     if cmd == "status":
         print(json.dumps(get_status(), ensure_ascii=False))
     elif cmd == "check":
         res = check_updates()
+        res["rollback"] = get_rollback_info()
         res["job"] = read_job_status()
         print(json.dumps(res, ensure_ascii=False))
     elif cmd == "upgrade-aurea":
         spawn_worker("aurea")
+    elif cmd == "upgrade-rollback":
+        spawn_worker("rollback")
     elif cmd == "upgrade-apt":
         spawn_worker("apt")
     elif cmd == "upgrade-lms":
         spawn_worker("lms")
     elif cmd == "_worker_aurea":
         run_worker_aurea()
+    elif cmd == "_worker_rollback":
+        run_worker_rollback()
     elif cmd == "_worker_apt":
         run_worker_apt()
     elif cmd == "_worker_lms":

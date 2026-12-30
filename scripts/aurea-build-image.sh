@@ -218,6 +218,20 @@ volume:
 EOF
 chown -R audio:audio "${MNT}/etc/camilladsp"
 
+# Configure dpkg inside image to skip docs/manpages & prune unused docs/man (saves ~80-120 MB)
+mkdir -p "${MNT}/etc/dpkg/dpkg.cfg.d"
+cat > "${MNT}/etc/dpkg/dpkg.cfg.d/01_nodoc" <<'EOF'
+path-exclude /usr/share/doc/*
+path-include /usr/share/doc/*/copyright
+path-exclude /usr/share/man/*
+path-exclude /usr/share/groff/*
+path-exclude /usr/share/info/*
+path-exclude /usr/share/lintian/*
+path-exclude /usr/share/linda/*
+EOF
+find "${MNT}/usr/share/man" "${MNT}/usr/share/info" "${MNT}/usr/share/groff" "${MNT}/usr/share/lintian" -type f -delete 2>/dev/null || true
+find "${MNT}/usr/share/doc" -type f ! -name 'copyright' -delete 2>/dev/null || true
+
 # Mark image for one-time first-boot auto-expand + SSH keygen
 touch "${MNT}/etc/aurea-firstboot-pending"
 
@@ -250,6 +264,8 @@ grep -q "usbcore.autosuspend=-1" "${MNT}/boot/grub/grub.cfg" || { echo "ERROR: u
 [ -x "${MNT}/usr/local/sbin/aurea-setup.sh" ] || { echo "ERROR: aurea-setup.sh missing!"; exit 1; }
 [ -f "${MNT}/opt/hifi-signal/setup.html" ] || { echo "ERROR: setup.html missing!"; exit 1; }
 [ -x "${MNT}/usr/local/bin/hifi-cleanup.sh" ] || { echo "ERROR: hifi-cleanup.sh missing!"; exit 1; }
+[ -x "${MNT}/usr/local/bin/aurea-hda-unmute.sh" ] || { echo "ERROR: aurea-hda-unmute.sh missing!"; exit 1; }
+[ -f "${MNT}/opt/hifi-signal/manifest.json" ] || { echo "ERROR: manifest.json missing!"; exit 1; }
 grep -q "Ignoring invalid user.getArl response" "${MNT}/var/lib/squeezeboxserver/cache/InstalledPlugins/Plugins/Deezer/API/Async.pm" || { echo "ERROR: Deezer ARL guard missing!"; exit 1; }
 grep -q "quality: LOSSLESS" "${MNT}/var/lib/squeezeboxserver/prefs/plugin/deezer.prefs" || { echo "ERROR: Deezer quality not LOSSLESS!"; exit 1; }
 grep -q "DontStopTheMusic: enabled" "${MNT}/var/lib/squeezeboxserver/prefs/plugin/state.prefs" || { echo "ERROR: DontStopTheMusic not enabled!"; exit 1; }

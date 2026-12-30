@@ -41,7 +41,37 @@
         lnk.href = "/signal/aurea-icon.svg";
         document.head.appendChild(lnk);
       }
+      // PWA manifest & PNG touch icons for reliable Android/iOS home screen installation
+      if (!document.querySelector('link[rel="manifest"]')) {
+        var mf = document.createElement("link");
+        mf.rel = "manifest";
+        mf.href = "/signal/manifest.json";
+        document.head.appendChild(mf);
+      }
+      var touch = document.querySelector('link[rel="apple-touch-icon"]');
+      if (touch) touch.href = "/signal/aurea-icon-192.png";
+      else {
+        var ti = document.createElement("link");
+        ti.rel = "apple-touch-icon";
+        ti.href = "/signal/aurea-icon-192.png";
+        document.head.appendChild(ti);
+      }
+      var tc = document.querySelector('meta[name="theme-color"]');
+      if (tc) tc.content = "#0b0d12";
     } catch (e) {}
+  }
+
+  var lastFavMode = "";
+  function updateDynamicFavicon(mode) {
+    if (mode === lastFavMode) return;
+    lastFavMode = mode;
+    var href = "/signal/aurea-icon.svg";
+    if (mode === "play") {
+      href = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="16" fill="#0c0e12" stroke="#e5c07b" stroke-width="3"/><polygon points="24,18 48,32 24,46" fill="#e5c07b"/></svg>');
+    } else if (mode === "pause") {
+      href = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="16" fill="#0c0e12" stroke="#54c688" stroke-width="3"/><rect x="21" y="18" width="8" height="28" rx="2" fill="#54c688"/><rect x="35" y="18" width="8" height="28" rx="2" fill="#54c688"/></svg>');
+    }
+    document.querySelectorAll('link[rel="icon"],link[rel="shortcut icon"]').forEach(function (el) { el.href = href; });
   }
 
   function applyCleanPrefs() {
@@ -144,9 +174,17 @@
       ".ahs-sec-title{font-size:.92rem;font-weight:700;color:#fff;letter-spacing:.2px;}",
       ".ahs-sec-link{background:none;border:none;color:var(--aurea-accent,#e5c07b);font-size:.8rem;font-weight:600;cursor:pointer;}",
       ".ahs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:12px;}",
-      ".ahs-card{background:#12161f;border:1px solid rgba(255,255,255,0.065);border-radius:12px;padding:8px;cursor:pointer;transition:border-color .14s,background .14s;min-width:0;}",
+      ".ahs-card{position:relative;background:#12161f;border:1px solid rgba(255,255,255,0.065);border-radius:12px;padding:8px;cursor:pointer;transition:border-color .14s,background .14s;min-width:0;}",
       ".ahs-card:hover{background:#181e2b;border-color:rgba(var(--aurea-accent-rgb,229,192,123),0.48);}",
-      ".ahs-card img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;display:block;background:#1a202e;}",
+      ".ahs-art-wrap{position:relative;width:100%;aspect-ratio:1/1;}",
+      ".ahs-card img{width:100%;height:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;display:block;background:#1a202e;}",
+      ".ahs-badge{position:absolute;top:6px;left:6px;padding:2px 7px;border-radius:999px;background:rgba(11,13,18,0.84);border:1px solid rgba(255,255,255,0.16);color:#e7ecf4;font-size:10px;font-weight:700;letter-spacing:.4px;pointer-events:none;}",
+      ".ahs-play-fab{position:absolute;right:7px;bottom:7px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(var(--aurea-accent-rgb,229,192,123),0.55);background:rgba(11,13,18,0.88);color:var(--aurea-accent,#e5c07b);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,0.55);padding:0;transition:transform .12s ease,background .12s ease;}",
+      ".ahs-play-fab:hover,.ahs-play-fab:active{background:var(--aurea-accent,#e5c07b);color:#080a0f;transform:scale(1.06);}",
+      "#aurea-wait-scrim{position:fixed;inset:0;z-index:3000;background:rgba(8,10,14,0.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#f3f5f9;font-family:'Inter',-apple-system,sans-serif;text-align:center;padding:24px;}",
+      "#aurea-wait-scrim.open{display:flex;}",
+      ".aws-spin{width:42px;height:42px;border-radius:50%;border:3px solid rgba(var(--aurea-accent-rgb,229,192,123),0.2);border-top-color:var(--aurea-accent,#e5c07b);animation:aureaSpin .8s linear infinite;}",
+      "@keyframes aureaSpin{to{transform:rotate(360deg);}}",
       ".ahs-card-t{font-size:.8rem;font-weight:600;color:#f1f4f9;margin-top:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}",
       ".ahs-card-s{font-size:.72rem;color:#8e9ab0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px;}",
       "@media (max-width:1100px){.ahs-grid{grid-template-columns:repeat(4,1fr);}}",
@@ -272,7 +310,7 @@
       '  <div class="ad-toprow">',
       '    <div class="ad-brand">',
       '      <img src="/signal/aurea-icon.svg" alt="AUREA">',
-      '      <div><div class="ad-wordmark">AUREA</div><div class="ad-tag">AUDIO · v1.4.4</div></div>',
+      '      <div><div class="ad-wordmark">AUREA</div><div class="ad-tag">AUDIO · v1.5.0</div></div>',
       '    </div>',
       '    <button type="button" class="ad-close" id="ad-close-btn" aria-label="Cerrar menú" title="Cerrar menú">' + SVG_CLOSE + '</button>',
       '  </div>',
@@ -365,6 +403,11 @@
       '  </div>',
       '</div>'
     ].join("\n");
+    var waitScrim = document.createElement("div");
+    waitScrim.id = "aurea-wait-scrim";
+    waitScrim.innerHTML = '<div class="aws-spin"></div><div id="aws-msg" style="font-size:1rem;font-weight:600">Reconectando con AUREA...</div><div style="font-size:.82rem;color:#8e9ab0">La pantalla se recargará automáticamente</div>';
+    document.body.appendChild(waitScrim);
+
     pm.onclick = function (e) { if (e.target === pm) pm.classList.remove("open"); };
     document.body.appendChild(pm);
 
@@ -499,8 +542,26 @@
         applyAppearance(msg.appearance);
       } else if (msg.type === "aurea-library") {
         syncMaterialLibrary(msg.id, msg.name);
+      } else if (msg.type === "aurea-wait") {
+        showWaitScrim(msg.message, msg.delay || 2500);
       }
     });
+  }
+
+  function showWaitScrim(msg, delayMs) {
+    var sc = document.getElementById("aurea-wait-scrim");
+    var m = document.getElementById("aws-msg");
+    if (m && msg) m.textContent = msg;
+    if (sc) sc.classList.add("open");
+    var poll = function () {
+      fetch("/signal/api/status", { cache: "no-store" }).then(function (r) {
+        if (r.ok) window.location.reload();
+        else setTimeout(poll, 1500);
+      }).catch(function () {
+        setTimeout(poll, 1500);
+      });
+    };
+    setTimeout(poll, delayMs || 2500);
   }
 
   function highlightDrawerNav(key) {
@@ -773,8 +834,15 @@
       var badgeTxt = now ? (escHtml(now.source) + " · " + escHtml(now.samplesize || "16") + "-bit / 44.1 kHz " + escHtml(now.type || "FLAC")) : "BIT-PERFECT · 16-BIT / 44.1 KHZ";
 
       var albumsHtml = (d.recent_albums || []).map(function (a) {
+        var badge = a.source_label ? '<span class="ahs-badge">' + escHtml(a.source_label) + '</span>' : '';
         return '<div class="ahs-card" data-album-id="' + escHtml(a.id) + '" data-album-title="' + escHtml(a.album) + '">' +
-          '<img src="' + escHtml(a.artwork) + '" loading="lazy" alt="">' +
+          '<div class="ahs-art-wrap">' +
+            '<img src="' + escHtml(a.artwork) + '" loading="lazy" alt="">' +
+            badge +
+            '<button type="button" class="ahs-play-fab" data-play-album="' + escHtml(a.id) + '" title="Reproducir álbum" aria-label="Reproducir álbum">' +
+              '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><polygon points="7,4 20,12 7,20"/></svg>' +
+            '</button>' +
+          '</div>' +
           '<div class="ahs-card-t">' + escHtml(a.album) + '</div>' +
           '<div class="ahs-card-s">' + escHtml(a.artist) + (a.year ? ' · ' + escHtml(a.year) : '') + '</div>' +
         '</div>';
@@ -789,6 +857,21 @@
 
       var allBtn = document.getElementById("ahs-all-music");
       if (allBtn) allBtn.onclick = function () { openBrowseShortcut("top:/mm"); };
+      stage.querySelectorAll(".ahs-play-fab").forEach(function (pb) {
+        pb.onclick = function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          var aid = pb.getAttribute("data-play-album");
+          if (!aid) return;
+          fetch("/signal/api/home/control", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ cmd: "play_album", album_id: Number(aid) })
+          }).then(function () {
+            try { if (typeof bus !== "undefined") bus.$emit("showMessage", "Reproduciendo álbum"); } catch (err) {}
+          }).catch(function () {});
+        };
+      });
       stage.querySelectorAll(".ahs-card").forEach(function (card) {
         card.onclick = function () {
           var aid = card.getAttribute("data-album-id");
@@ -949,6 +1032,7 @@
     fetch("/signal/api/status").then(function (r) { return r.json(); }).then(function (d) {
       if (!d) return;
       if (d.appearance) applyAppearance(d.appearance);
+      if (d.lms && d.lms.mode) updateDynamicFavicon(d.lms.mode);
 
       var pill = document.getElementById("aurea-signal-pill");
       if (pill) {
