@@ -13,7 +13,12 @@
 
 <p align="center">
   <b>Sistema operativo Hi-Fi de referencia</b> construido sobre <b>Debian 12 (Bookworm) PREEMPT_RT</b>.<br/>
-  100% <b>Bit-Perfect</b>, ultra rápido, silencioso, clonable y compatible con cualquier PC o Mini PC x86_64.
+  100% <b>Bit-Perfect</b>, multiidioma (<b>Español / English</b>), ultra liviano, silencioso, clonable y compatible con cualquier PC o Mini PC x86_64.
+</p>
+
+<p align="center">
+  <a href="docs/MANUAL_ES.md"><img src="https://img.shields.io/badge/📘_Manual_Completo-Español-e5c07b?style=for-the-badge&labelColor=0d1117" alt="Manual Español"/></a>
+  <a href="docs/MANUAL_EN.md"><img src="https://img.shields.io/badge/📘_Complete_Manual-English-38e8ff?style=for-the-badge&labelColor=0d1117" alt="English Manual"/></a>
 </p>
 
 ---
@@ -47,7 +52,9 @@
 - 📱 **Experiencia móvil de referencia**: barra inferior de navegación para una mano, subbarra `Mi Música` en 2 filas sin recortes y panel de Ajustes con 5 pestañas siempre visibles.
 - 🖥️ **Pantalla de carga silenciosa en `tty1`**: barra de progreso en vivo, panel con IP/DAC/Samba e **instalador interactivo con tecla `ENTER`** al arrancar desde USB Live.
 - 🧙‍♂️ **Asistente Web de Primer Arranque (4 pasos)**: configura idioma, zona horaria, nombre `.local`, Wi-Fi y Deezer en 30 segundos desde el celular o PC.
-- 📦 **Imagen maestra diminuta (~585 MB comprimida)**: se graba directo en USB sin descomprimir y se autoexpande al 100% del SSD/NVMe/eMMC destino.
+- 📦 **Imagen maestra diminuta (`544 MB` comprimida)**: se graba directo en USB sin descomprimir y se autoexpande al 100% del SSD/NVMe/eMMC destino.
+- 🌐 **Multiidioma (`Español` / `English`)** sincronizado con **Lyrion Music Server**, panel de control, menú lateral y **Asistente Inicial de 7 pasos estilo Volumio**.
+- 📱 **PWA instalable en Android y escritorio** con iconos PNG (`192×192` / `512×512`) y Service Worker pass-through (`/sw.js`).
 
 ---
 
@@ -148,9 +155,9 @@ Optimizaciones adicionales incluidas:
 
 ## 🚀 Instalación rápida en 3 pasos
 
-1. **Descarga la imagen** desde [Releases → `v1.4.4`](https://github.com/cejas999/aurea/releases/tag/v1.4.4):
-   - `AUREA-v1.4.4-x86_64.img.xz` (**583 MB** comprimida · `2.77 GiB` sin comprimir)
-   - SHA-256: `52a501e6dacfd175b9f4d6c31534f636ce9e31de39016d6237510bed2a5d6ff6`
+1. **Descarga la imagen** desde [Releases → `v1.6.0`](https://github.com/cejas999/aurea/releases/tag/v1.6.0):
+   - `AUREA-v1.6.0-x86_64.img.xz` (**544 MB** comprimida · `2.77 GiB` sin comprimir)
+   - SHA-256: `17be94897fcf2dcf9177112b3c956651abcef1f3cc19c417ab46b0b30c80a084`
 2. **Grábala en una memoria USB (≥ 8 GB)** directamente *(sin descomprimir)* con **BalenaEtcher** o **Rufus**.
 3. **Arranca el PC destino desde la USB**:
    - Verás la pantalla silenciosa **`AUREA OS`** con barra de progreso en vivo.
@@ -159,14 +166,17 @@ Optimizaciones adicionales incluidas:
 
 ---
 
-## 🧙‍♂️ Asistente Web de Configuración Inicial
+## 🧙‍♂️ Asistente Web de Configuración Inicial (7 pasos · estilo Volumio)
 
-En el primer arranque de cualquier instalación nueva, AUREA abre automáticamente **`/signal/setup`** (4 pasos, ~30 s):
+En el primer arranque de cualquier instalación nueva, AUREA abre automáticamente **`/signal/setup`** (también puedes reabrirlo desde **Sistema → Abrir Asistente**):
 
-1. 🌍 **Idioma y zona horaria**: Español / English + zona horaria.
+1. 🌍 **Idioma y zona horaria**: cambia instantáneamente entre **Español** / **English** (sincronizado con LMS).
 2. 🏷️ **Nombre del dispositivo**: actualiza `http://<nombre>.local` (mDNS) y `\\<nombre>\musica` (Samba).
-3. 📶 **Conexión de red**: verifica Ethernet o te permite elegir y conectar tu red Wi-Fi.
-4. 🎧 **DAC y Deezer Hi-Fi (opcional)**: confirma tu DAC USB a `44.1 kHz Bit-Perfect` y permite vincular tu token ARL.
+3. 🎧 **Salida de audio (DAC)**: detecta tu DAC USB y confirma el modo **Bit-Perfect 16/44.1**.
+4. 📶 **Red y Wi-Fi**: verifica Ethernet o te permite escanear y conectar tu Wi-Fi.
+5. 💾 **Biblioteca de música**: detecta discos USB/SSD externos para montarlos en 1 clic.
+6. 🎵 **Deezer Hi-Fi (opcional)**: vincula tu token ARL en calidad `LOSSLESS` 16/44.1.
+7. ✅ **Listo**: resumen de accesos (URL, Samba, idioma, estado Bit-Perfect) y botón **Abrir AUREA**.
 
 ---
 
@@ -204,8 +214,11 @@ aurea/
 ├── backend/
 │   ├── app.py                   # API aiohttp (:5055) + guardián Bit-Perfect 24/7
 │   ├── index.html               # Panel AUREA Reference Audio (5 pestañas)
-│   ├── setup.html               # Asistente Web de Configuración Inicial (4 pasos)
-│   └── aurea-icon.svg           # Icono vectorial oficial
+│   ├── setup.html               # Asistente guiado estilo Volumio (7 pasos, ES/EN)
+│   ├── manifest.json            # Manifiesto PWA oficial (iconos any + maskable)
+│   ├── sw.js                    # Service Worker pass-through (sin caché obsoleto)
+│   ├── i18n/                    # Paquetes multiidioma (es.json, en.json)
+│   └── aurea-icon*.{svg,png}    # Iconos vectoriales y PNG PWA (192 / 512)
 ├── ui/
 │   ├── custom.js                # Shell AUREA v1.2 sobre Material Skin
 │   └── aurea.css                # Tema obsidiana rápido (60 fps) con acentos dinámicos
@@ -224,9 +237,12 @@ aurea/
 │   ├── hifi-wifi.sh             # Gestor Wi-Fi / Ethernet con compatibilidad Realtek
 │   ├── hifi-updates.sh          # Comprobador/actualizador APT, LMS y CamillaDSP
 │   └── auto-hotspot.sh          # Punto de acceso de respaldo Streamer-Setup
-├── systemd/                     # Servicios, timers y drop-in wait-online (10 s)
-├── config/                      # ALSA, Nginx, Samba, sysctl, limits, modprobe, udev, CamillaDSP
-└── docs/images/                 # Banner SVG y capturas verificadas
+├── systemd/                     # Servicios, timers, camillagui-proxy.socket y wait-online
+├── config/                      # ALSA, Nginx, Samba, sysctl, journald volátil, modprobe, udev, CamillaDSP
+└── docs/
+    ├── MANUAL_ES.md             # Manual completo de usuario (Español)
+    ├── MANUAL_EN.md             # Complete user manual (English)
+    └── images/                  # Banner SVG y capturas verificadas
 ```
 
 ---
