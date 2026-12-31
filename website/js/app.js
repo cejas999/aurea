@@ -226,7 +226,6 @@
       const el = document.getElementById(id);
       if (el && url) el.href = url;
     };
-    bind("linkBmc", d.buyMeACoffee);
     bind("linkPaypal", d.paypal);
     bind("linkSponsors", d.githubSponsors);
   }

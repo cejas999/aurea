@@ -227,7 +227,7 @@ window.AUREA_I18N = {
     support: {
       kicker: "APOYA EL PROYECTO",
       title: "100 % gratuito y Open-Source. Impulsado por audiófilos.",
-      lead: "AUREA OS es y seguirá siendo libre de suscripciones. Si disfrutas escuchando tu música con él y deseas apoyar su desarrollo, nuevas pruebas de hardware y hosting de aureahifi.com, puedes invitarnos un café.",
+      lead: "AUREA OS es y seguirá siendo libre de suscripciones. Si disfrutas escuchando tu música con él y deseas apoyar su desarrollo, nuevas pruebas de hardware y el alojamiento de aureahifi.com, cualquier contribución impulsa directamente el proyecto.",
       c1_title: "Buy Me a Coffee",
       c1_desc: "Apoyo rápido con un café simbólico para mantener el proyecto activo.",
       c1_cta: "Invitar un café",
@@ -481,7 +481,7 @@ window.AUREA_I18N = {
     support: {
       kicker: "SUPPORT THE PROJECT",
       title: "100% free & Open-Source. Community-powered.",
-      lead: "AUREA OS is and will remain free of subscriptions. If you love listening to your music with it and want to support development, hardware testing, and hosting for aureahifi.com, you can buy us a coffee.",
+      lead: "AUREA OS is and will remain free of subscriptions. If you love listening to your music with it and want to support development, hardware testing, and hosting for aureahifi.com, every contribution directly powers the project.",
       c1_title: "Buy Me a Coffee",
       c1_desc: "Quick symbolic coffee to keep development moving forward.",
       c1_cta: "Buy a coffee",

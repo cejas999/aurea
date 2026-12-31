@@ -23,7 +23,6 @@ window.AUREA_SITE_CONFIG = {
 
   // Enlaces de apoyo / donaciones
   donations: {
-    buyMeACoffee: "https://buymeacoffee.com/aureahifi",
     paypal: "https://www.paypal.com/donate/?business=mauricioramirezvallejo%40gmail.com&no_recurring=0&item_name=AUREA+OS+Hi-Fi+Open-Source+Support&currency_code=USD",
     githubSponsors: "https://github.com/sponsors/cejas999"
   }
