@@ -1078,7 +1078,7 @@
       if (pill) {
         pill.className = d.grade || "STANDBY";
         if (d.grade === "BIT_PERFECT") {
-          pill.innerHTML = '<span class="sdot"></span><span class="stxt-short">✦ BIT-PERFECT</span><span class="stxt-long"> · 44.1 kHz</span>';
+          pill.innerHTML = '<span class="sdot"></span><span class="stxt-short">BIT-PERFECT</span><span class="stxt-long"> · 100% PURO</span>';
         } else if (d.grade === "ENHANCED") {
           pill.innerHTML = '<span class="sdot"></span><span class="stxt-short">✦ DSP 64-BIT</span><span class="stxt-long"> · 44.1 kHz</span>';
         } else if (d.grade === "WARNING") {
