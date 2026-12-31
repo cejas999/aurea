@@ -553,9 +553,9 @@ section.band {
   border-radius: var(--radius-lg);
   overflow: hidden;
   border: 1px solid rgba(var(--accent-rgb), 0.34);
-  background: #06080d;
+  background: #050608;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.72), 0 0 50px rgba(var(--accent-rgb), 0.08);
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
 }
 .hardware-feature img {
   width: 100%;
