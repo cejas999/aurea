@@ -327,8 +327,12 @@ mount --bind /sys "${MNT}/sys"
 mount --bind /run "${MNT}/run"
 
 chroot "$MNT" /bin/bash -euo pipefail -c "
-  systemctl disable camillagui.service udisks2.service dpkg-db-backup.timer man-db.timer apt-daily.timer apt-daily-upgrade.timer 2>/dev/null || true
-  systemctl enable camillagui-proxy.socket 2>/dev/null || true
+  if [ -f /usr/local/share/aurea/initramfs-aurea-early ]; then
+    install -m 0755 /usr/local/share/aurea/initramfs-aurea-early /etc/initramfs-tools/scripts/init-top/00-aurea-early
+  fi
+  systemctl disable camillagui.service udisks2.service dpkg-db-backup.timer man-db.timer apt-daily.timer apt-daily-upgrade.timer getty@tty1.service 2>/dev/null || true
+  systemctl enable camillagui-proxy.socket aurea-splash.service 2>/dev/null || true
+  update-initramfs -u || true
   grub-install --target=x86_64-efi --efi-directory=/boot/efi --removable --no-nvram
   grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=aurea --no-nvram
   if [ -d /usr/lib/grub/i386-pc ]; then
@@ -342,6 +346,8 @@ IMG_ROOT_UUID=$(blkid -s UUID -o value "${LOOP}p3")
 echo "Image root UUID: $IMG_ROOT_UUID"
 grep -q "$IMG_ROOT_UUID" "${MNT}/boot/grub/grub.cfg" || { echo "ERROR: grub.cfg UUID mismatch!"; exit 1; }
 grep -q "usbcore.autosuspend=-1" "${MNT}/boot/grub/grub.cfg" || { echo "ERROR: usbcore.autosuspend=-1 missing!"; exit 1; }
+grep -q "console=tty3" "${MNT}/boot/grub/grub.cfg" || { echo "ERROR: console=tty3 silent boot missing!"; exit 1; }
+[ -x "${MNT}/etc/initramfs-tools/scripts/init-top/00-aurea-early" ] || { echo "ERROR: 00-aurea-early initramfs splash missing!"; exit 1; }
 [ -f "${MNT}/boot/efi/EFI/BOOT/BOOTX64.EFI" ] || { echo "ERROR: BOOTX64.EFI missing!"; exit 1; }
 [ -d "${MNT}/boot/grub/i386-pc" ] || { echo "ERROR: Legacy BIOS GRUB modules missing!"; exit 1; }
 [ -x "${MNT}/usr/local/sbin/aurea-install-disk.sh" ] || { echo "ERROR: aurea-install-disk.sh missing!"; exit 1; }
@@ -422,9 +428,12 @@ NOVEDADES EN AUREA ${VERSION}:
   Reproduccion y DSP.
 - Lyrion Music Server 9.1.1 afinado (--quiet --nosb1slimp3sync) + dbhighmem
   adaptativo automatico segun la RAM del PC.
-- Pantalla de carga silenciosa AUREA OS en tty1 con barra de progreso en vivo,
-  panel de estado (IP, DAC, carpeta de musica) e instalador interactivo con
-  tecla ENTER cuando arrancas desde memoria USB.
+- Arranque 100% silencioso desde el segundo 0 en USB Live (sin mensajes de
+  kernel, fsck ni mdadm), barra de progreso con porcentaje en vivo y pantalla
+  limpia de estado (URL, IP y DAC). Al instalar en disco interno, pasa directo
+  al login estandar de Linux sin mostrar la pantalla Live USB.
+- Ventana flotante interactiva con porcentaje real, pasos restantes y registro
+  tecnico tanto para el Instalador a Disco Interno como para las Actualizaciones.
 - Asistente Web de Configuracion Inicial (4 pasos) en el primer arranque:
   idioma, zona horaria, nombre del dispositivo (.local + Samba), Wi-Fi y
   DAC / Deezer Hi-Fi opcional.

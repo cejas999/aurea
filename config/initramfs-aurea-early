@@ -1,0 +1,21 @@
+#!/bin/sh
+# AUREA OS Early Initramfs Splash on tty1 (hides all early boot flicker from second 0)
+PREREQ=""
+prereqs() {
+    echo "$PREREQ"
+}
+case "$1" in
+    prereqs)
+        prereqs
+        exit 0
+        ;;
+esac
+
+if [ -w /dev/tty1 ]; then
+    printf '\033[2J\033[H\033[?25l\n\n\n\n\n\n\n\n' > /dev/tty1 2>/dev/null || true
+    printf '                           \033[1;33mA U R E A   O S\033[0m\n\n' > /dev/tty1 2>/dev/null || true
+    printf '                    \033[90mB I T - P E R F E C T   A U D I O\033[0m\n\n\n' > /dev/tty1 2>/dev/null || true
+    printf '               \033[33m===\033[90m-----------------------------------------\033[0m   \033[97m5%%\033[0m\n\n' > /dev/tty1 2>/dev/null || true
+    printf '                      \033[97mIniciando sistema AUREA OS...\033[0m\n' > /dev/tty1 2>/dev/null || true
+fi
+exit 0

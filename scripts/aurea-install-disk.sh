@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -87,7 +88,17 @@ def pid_alive(pid) -> bool:
 
 
 def read_job() -> dict:
-    job = {"running": False, "target": None, "state": "idle", "step": "", "message": "", "log_tail": []}
+    job = {
+        "running": False,
+        "target": None,
+        "state": "idle",
+        "step": "",
+        "step_idx": 0,
+        "total_steps": 6,
+        "percent": 0,
+        "message": "",
+        "log_tail": [],
+    }
     if JOB_FILE.is_file():
         try:
             job.update(json.loads(JOB_FILE.read_text(encoding="utf-8")))
@@ -214,6 +225,9 @@ def spawn_install(kname: str):
         "target": kname,
         "state": "running",
         "step": "1/6",
+        "step_idx": 1,
+        "total_steps": 6,
+        "percent": 5,
         "message": f"Preparando /dev/{kname}...",
     })
     print(json.dumps({"ok": True, "message": f"Instalando AUREA en /dev/{kname}..."}))
@@ -266,8 +280,9 @@ def unmount_target_disk(kname: str):
             run_cmd(["swapoff", sw.strip()])
 
     # Release any LVM or mdraid holders residing exclusively on this target disk
-    for cdev in child_devs:
-        run_cmd(["mdadm", "--stop", cdev])
+    if shutil.which("mdadm"):
+        for cdev in child_devs:
+            run_cmd(["mdadm", "--stop", cdev])
     if Path("/sbin/pvs").exists() or Path("/usr/sbin/pvs").exists():
         pvs = run_cmd(["pvs", "--noheadings", "-o", "pv_name,vg_name"]).stdout.splitlines()
         for line in pvs:
@@ -308,15 +323,69 @@ def run_worker(kname: str):
     pid = os.getpid()
     lock_sentinel = Path(f"/run/aurea-installing-{kname}")
 
-    def set_step(step, msg):
-        log_line(f"=== [{step}] {msg} ===")
-        write_job({"running": True, "pid": pid, "target": kname, "state": "running", "step": step, "message": msg})
+    def set_step(step_idx: int, percent: int, msg: str):
+        step = f"{step_idx}/6"
+        log_line(f"=== [{step} · {percent}%] {msg} ===")
+        write_job({
+            "running": True,
+            "pid": pid,
+            "target": kname,
+            "state": "running",
+            "step": step,
+            "step_idx": step_idx,
+            "total_steps": 6,
+            "percent": max(0, min(100, int(percent))),
+            "message": msg,
+        })
+
+    def run_rsync_with_progress(src: str, dst: str):
+        cmd = ["rsync", "-aHAXx", "--numeric-ids", "--info=progress2", "--no-inc-recursive", *RSYNC_EXCLUDES, src, dst]
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=ENV, bufsize=1)
+        last_update = 0.0
+        last_pct = 28
+        buf = ""
+        with LOG_FILE.open("a", encoding="utf-8") as log:
+            while True:
+                ch = proc.stdout.read(1)
+                if not ch:
+                    break
+                if ch in ("\r", "\n"):
+                    line = buf.strip()
+                    buf = ""
+                    if not line:
+                        continue
+                    m = re.search(r"(\d{1,3})%", line)
+                    if m:
+                        rp = max(0, min(100, int(m.group(1))))
+                        mapped = 28 + int(rp * 0.50)  # 28% -> 78%
+                        now = time.monotonic()
+                        if mapped != last_pct and (now - last_update >= 0.8 or rp == 100):
+                            last_pct = mapped
+                            last_update = now
+                            write_job({
+                                "running": True,
+                                "pid": pid,
+                                "target": kname,
+                                "state": "running",
+                                "step": "3/6",
+                                "step_idx": 3,
+                                "total_steps": 6,
+                                "percent": mapped,
+                                "message": f"Copiando sistema AUREA al disco ({rp}% copiado)...",
+                            })
+                    else:
+                        log.write(line + "\n")
+                else:
+                    buf += ch
+        rc = proc.wait(timeout=600)
+        if rc != 0:
+            raise RuntimeError(f"Error copiando el sistema con rsync (código {rc})")
 
     try:
         # Block hifi-disks.sh udev auto-mount on this disk for the entire duration of installation
         lock_sentinel.write_text(str(pid), encoding="utf-8")
 
-        set_step("1/6", f"Limpiando particiones previas y creando tabla GPT híbrida (UEFI + BIOS) en {dev}...")
+        set_step(1, 8, f"Limpiando particiones previas y creando tabla GPT híbrida (UEFI + BIOS) en {dev}...")
         unmount_target_disk(kname)
         run_cmd(["wipefs", "-a", dev])
         run_logged(["sgdisk", "-Z", dev])
@@ -329,7 +398,7 @@ def run_worker(kname: str):
         if not wait_for_block_nodes([part_bios, part_efi, part_root], timeout_s=10.0):
             raise RuntimeError(f"No aparecieron los nodos de partición ({part_efi}, {part_root}) tras particionar {dev}")
 
-        set_step("2/6", f"Formateando {part_efi} (FAT32) y {part_root} (ext4 al 100% del disco)...")
+        set_step(2, 18, f"Formateando {part_efi} (FAT32) y {part_root} (ext4 al 100% del disco)...")
         run_cmd(["wipefs", "-a", part_efi])
         run_cmd(["wipefs", "-a", part_root])
         run_logged(["mkfs.vfat", "-F", "32", "-n", "AUREA_EFI", part_efi])
@@ -341,15 +410,15 @@ def run_worker(kname: str):
         if not root_uuid or not efi_uuid:
             raise RuntimeError("No se pudieron leer los UUID recién creados del disco destino")
 
-        set_step("3/6", "Copiando sistema AUREA al disco elegido (esto toma ~40–90 s)...")
+        set_step(3, 28, "Copiando sistema AUREA al disco elegido (esto toma ~40–90 s)...")
         MNT_DIR.mkdir(parents=True, exist_ok=True)
         run_logged(["mount", "-o", "noatime", part_root, str(MNT_DIR)])
         (MNT_DIR / "boot/efi").mkdir(parents=True, exist_ok=True)
         run_logged(["mount", part_efi, str(MNT_DIR / "boot/efi")])
 
-        run_logged(["rsync", "-aHAXx", "--numeric-ids", *RSYNC_EXCLUDES, "/", f"{MNT_DIR}/"], timeout=600)
+        run_rsync_with_progress("/", f"{MNT_DIR}/")
 
-        set_step("4/6", "Configurando fstab por UUID único, swap adaptativo y arranque universal UEFI + BIOS...")
+        set_step(4, 80, "Configurando UUID único, login directo en consola y arranque universal UEFI + BIOS...")
         for d in (
             "dev", "proc", "sys", "tmp", "run", "media",
             "mnt/musica", "mnt/musica/usb", "mnt/musica/discos",
@@ -411,6 +480,10 @@ def run_worker(kname: str):
         bios_cmd = f"( [ -d /usr/lib/grub/i386-pc ] && grub-install --target=i386-pc --recheck {dev} || true )"
         run_logged([
             "chroot", str(MNT_DIR), "/bin/bash", "-euo", "pipefail", "-c",
+            "rm -f /etc/initramfs-tools/scripts/init-top/00-aurea-early; "
+            "systemctl disable aurea-splash.service 2>/dev/null || true; "
+            "systemctl enable getty@tty1.service 2>/dev/null || true; "
+            "update-initramfs -u || true; "
             "rm -f /etc/ssh/ssh_host_* && ssh-keygen -A && "
             "grub-install --target=x86_64-efi --efi-directory=/boot/efi --removable --no-nvram && "
             f"{nvram_cmd} && "
@@ -418,7 +491,7 @@ def run_worker(kname: str):
             "update-grub"
         ], timeout=180)
 
-        set_step("5/6", "Verificando arranque UEFI + BIOS, fstab y UUID de la partición raíz...")
+        set_step(5, 92, "Verificando arranque UEFI + BIOS, fstab y UUID de la partición raíz...")
         grub_cfg = (MNT_DIR / "boot/grub/grub.cfg").read_text(encoding="utf-8", errors="ignore")
         fstab_txt = (MNT_DIR / "etc/fstab").read_text(encoding="utf-8", errors="ignore")
         if root_uuid not in grub_cfg:
@@ -429,18 +502,24 @@ def run_worker(kname: str):
             raise RuntimeError("Validación fallida: BOOTX64.EFI no fue creado")
         log_line(f"Verificación OK: ROOT_UUID={root_uuid}, EFI_UUID={efi_uuid}, BOOTX64.EFI + BIOS GRUB listos.")
 
-        set_step("6/6", "Sincronizando disco y finalizando...")
+        set_step(6, 97, "Sincronizando disco y finalizando...")
         run_cmd(["sync"])
         cleanup_mnt()
         run_cmd(["sync"])
 
         msg = f"¡AUREA instalado correctamente en {dev}! Pulsa 'Apagar Mini PC', retira la memoria USB y vuelve a encenderlo."
         log_line(msg)
-        write_job({"running": False, "pid": None, "target": kname, "state": "done", "step": "6/6", "message": msg})
+        write_job({
+            "running": False, "pid": None, "target": kname, "state": "done",
+            "step": "6/6", "step_idx": 6, "total_steps": 6, "percent": 100, "message": msg
+        })
     except Exception as e:
         log_line(f"ERROR: {e}")
         cleanup_mnt()
-        write_job({"running": False, "pid": None, "target": kname, "state": "error", "step": "error", "message": str(e)})
+        write_job({
+            "running": False, "pid": None, "target": kname, "state": "error",
+            "step": "error", "step_idx": 0, "total_steps": 6, "percent": 0, "message": str(e)
+        })
     finally:
         try:
             if lock_sentinel.exists():

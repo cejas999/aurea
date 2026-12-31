@@ -53,7 +53,17 @@ def pid_alive(pid) -> bool:
 
 
 def read_job_status() -> dict:
-    job = {"running": False, "target": None, "state": "idle", "message": "", "log_tail": []}
+    job = {
+        "running": False,
+        "target": None,
+        "state": "idle",
+        "step": "",
+        "step_idx": 0,
+        "total_steps": 4,
+        "percent": 0,
+        "message": "",
+        "log_tail": [],
+    }
     if JOB_FILE.is_file():
         try:
             data = json.loads(JOB_FILE.read_text(encoding="utf-8"))
@@ -277,47 +287,76 @@ def spawn_worker(target: str):
         "pid": proc.pid,
         "target": target,
         "state": "running",
+        "step": "1/4",
+        "step_idx": 1,
+        "total_steps": 4,
+        "percent": 8,
         "message": msg_map.get(target, "Actualizando..."),
     })
     print(json.dumps({"ok": True, "message": "Actualización iniciada en segundo plano"}))
 
 
 def run_worker_apt():
+    pid = os.getpid()
+    def upd(step_idx: int, pct: int, msg: str):
+        write_job_status({
+            "running": True, "pid": pid, "target": "apt", "state": "running",
+            "step": f"{step_idx}/4", "step_idx": step_idx, "total_steps": 4,
+            "percent": pct, "message": msg,
+        })
     try:
+        upd(1, 15, "Preparando actualización de paquetes Debian 12...")
+        proc = subprocess.Popen(
+            [
+                "apt-get", "upgrade", "-y",
+                "-o", "Dpkg::Options::=--force-confdef",
+                "-o", "Dpkg::Options::=--force-confold",
+            ],
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=ENV_C, bufsize=1,
+        )
+        pct = 25
         with LOG_FILE.open("a", encoding="utf-8") as log:
-            p = subprocess.run(
-                [
-                    "apt-get",
-                    "upgrade",
-                    "-y",
-                    "-o",
-                    "Dpkg::Options::=--force-confdef",
-                    "-o",
-                    "Dpkg::Options::=--force-confold",
-                ],
-                stdout=log,
-                stderr=subprocess.STDOUT,
-                env=ENV_C,
-                timeout=900,
-            )
-            log.write(f"\n=== Código de salida: {p.returncode} ===\n")
+            for line in proc.stdout:
+                log.write(line)
+                log.flush()
+                s = line.strip()
+                if s.startswith(("Get:", "Fetched")):
+                    pct = min(45, pct + 2)
+                    upd(2, pct, "Descargando paquetes de Debian 12...")
+                elif s.startswith(("Unpacking", "Preparing to unpack")):
+                    pct = min(72, max(48, pct + 2))
+                    upd(3, pct, "Desempaquetando e instalando paquetes...")
+                elif s.startswith(("Setting up", "Processing triggers")):
+                    pct = min(88, max(72, pct + 2))
+                    upd(3, pct, "Configurando paquetes instalados...")
+            rc = proc.wait(timeout=900)
+            log.write(f"\n=== Código de salida: {rc} ===\n")
+        upd(4, 94, "Verificando estado del sistema...")
         check_updates()
-        if p.returncode == 0:
+        if rc == 0:
             msg = "Sistema actualizado correctamente."
             if Path("/var/run/reboot-required").exists():
                 msg += " Se actualizó el kernel: reinicia AUREA cuando puedas."
-            write_job_status({"running": False, "pid": None, "target": "apt", "state": "done", "message": msg})
+            write_job_status({"running": False, "pid": None, "target": "apt", "state": "done", "step": "4/4", "step_idx": 4, "total_steps": 4, "percent": 100, "message": msg})
         else:
-            write_job_status({"running": False, "pid": None, "target": "apt", "state": "error", "message": "Error durante apt-get upgrade. Revisa el registro."})
+            write_job_status({"running": False, "pid": None, "target": "apt", "state": "error", "step": "error", "step_idx": 0, "total_steps": 4, "percent": 0, "message": "Error durante apt-get upgrade. Revisa el registro."})
     except Exception as e:
         with LOG_FILE.open("a", encoding="utf-8") as log:
             log.write(f"\nERROR: {e}\n")
-        write_job_status({"running": False, "pid": None, "target": "apt", "state": "error", "message": str(e)})
+        write_job_status({"running": False, "pid": None, "target": "apt", "state": "error", "step": "error", "step_idx": 0, "total_steps": 4, "percent": 0, "message": str(e)})
 
 
 def run_worker_lms():
     tmp_deb = Path("/tmp/aurea-lms-update.deb")
+    pid = os.getpid()
+    def upd(step_idx: int, pct: int, msg: str):
+        write_job_status({
+            "running": True, "pid": pid, "target": "lms", "state": "running",
+            "step": f"{step_idx}/4", "step_idx": step_idx, "total_steps": 4,
+            "percent": pct, "message": msg,
+        })
     try:
+        upd(1, 10, "Consultando nueva versión en lyrion.org...")
         sdata = fetch_json(LMS_REPO_URL, timeout=15)
         amd64 = (sdata.get("latest") or {}).get("debamd64") or {}
         url = amd64.get("url")
@@ -329,48 +368,53 @@ def run_worker_lms():
         with LOG_FILE.open("a", encoding="utf-8") as log:
             log.write(f"Descargando Lyrion Music Server {ver} ({amd64.get('size', '')})...\n")
             log.flush()
+            upd(2, 18, f"Descargando Lyrion Music Server v{ver}...")
             req = urllib.request.Request(url, headers={"User-Agent": "AUREA-Audio-Streamer/1.0"})
             h = hashlib.md5()
+            downloaded = 0
             with urllib.request.urlopen(req, timeout=180) as resp, tmp_deb.open("wb") as out:
+                total_len = int(resp.headers.get("Content-Length") or 0)
+                last_pct = 18
                 while True:
                     chunk = resp.read(65536)
                     if not chunk:
                         break
                     out.write(chunk)
                     h.update(chunk)
+                    downloaded += len(chunk)
+                    if total_len > 0:
+                        np = 18 + int((downloaded / total_len) * 42)
+                        if np >= last_pct + 4:
+                            last_pct = np
+                            upd(2, min(60, np), f"Descargando Lyrion Music Server v{ver} ({int(downloaded/1048576)} MB)...")
             got_md5 = h.hexdigest().lower()
             if expected_md5 and got_md5 != expected_md5:
                 raise RuntimeError(f"Checksum MD5 no coincide ({got_md5} != {expected_md5})")
             log.write("Checksum MD5 verificado correctamente. Instalando paquete .deb...\n")
             log.flush()
+            upd(3, 68, f"MD5 verificado · Instalando Lyrion Music Server v{ver}...")
             p = subprocess.run(
                 [
-                    "apt-get",
-                    "install",
-                    "-y",
-                    "-o",
-                    "Dpkg::Options::=--force-confdef",
-                    "-o",
-                    "Dpkg::Options::=--force-confold",
+                    "apt-get", "install", "-y",
+                    "-o", "Dpkg::Options::=--force-confdef",
+                    "-o", "Dpkg::Options::=--force-confold",
                     str(tmp_deb),
                 ],
-                stdout=log,
-                stderr=subprocess.STDOUT,
-                env=ENV_C,
-                timeout=300,
+                stdout=log, stderr=subprocess.STDOUT, env=ENV_C, timeout=300,
             )
             log.write(f"\n=== Código de salida: {p.returncode} ===\n")
         tmp_deb.unlink(missing_ok=True)
+        upd(4, 94, "Verificando estado del servicio LMS...")
         check_updates()
         if p.returncode == 0:
-            write_job_status({"running": False, "pid": None, "target": "lms", "state": "done", "message": f"Lyrion Music Server actualizado a v{ver}."})
+            write_job_status({"running": False, "pid": None, "target": "lms", "state": "done", "step": "4/4", "step_idx": 4, "total_steps": 4, "percent": 100, "message": f"Lyrion Music Server actualizado a v{ver}."})
         else:
-            write_job_status({"running": False, "pid": None, "target": "lms", "state": "error", "message": "Error instalando el paquete .deb de LMS."})
+            write_job_status({"running": False, "pid": None, "target": "lms", "state": "error", "step": "error", "step_idx": 0, "total_steps": 4, "percent": 0, "message": "Error instalando el paquete .deb de LMS."})
     except Exception as e:
         tmp_deb.unlink(missing_ok=True)
         with LOG_FILE.open("a", encoding="utf-8") as log:
             log.write(f"\nERROR: {e}\n")
-        write_job_status({"running": False, "pid": None, "target": "lms", "state": "error", "message": str(e)})
+        write_job_status({"running": False, "pid": None, "target": "lms", "state": "error", "step": "error", "step_idx": 0, "total_steps": 4, "percent": 0, "message": str(e)})
 
 
 def _install_file(src: Path, dst: Path, mode: int, user: str, group: str) -> bool:
@@ -397,7 +441,15 @@ def run_worker_aurea():
     tmp_tar = Path("/tmp/aurea-ota.tar.gz")
     tmp_dir = Path("/tmp/aurea-ota-extract")
     backup_dir = Path("/var/backups/aurea-ota-prev")
+    pid = os.getpid()
+    def upd(step_idx: int, pct: int, msg: str):
+        write_job_status({
+            "running": True, "pid": pid, "target": "aurea", "state": "running",
+            "step": f"{step_idx}/4", "step_idx": step_idx, "total_steps": 4,
+            "percent": pct, "message": msg,
+        })
     try:
+        upd(1, 12, "Consultando última versión OTA de AUREA OS en GitHub...")
         adata = fetch_json(AUREA_REPO_URL, timeout=15)
         raw_tag = (adata.get("tag_name") or "").strip()
         ver = raw_tag.lstrip("vV").strip()
@@ -408,6 +460,7 @@ def run_worker_aurea():
         with LOG_FILE.open("a", encoding="utf-8") as log:
             log.write(f"Descargando AUREA OS {raw_tag} desde GitHub...\n")
             log.flush()
+            upd(1, 28, f"Descargando paquete OTA AUREA OS {raw_tag}...")
             req = urllib.request.Request(tar_url, headers={"User-Agent": "AUREA-Audio-Streamer/1.4"})
             with urllib.request.urlopen(req, timeout=120) as resp, tmp_tar.open("wb") as out:
                 while True:
@@ -418,6 +471,7 @@ def run_worker_aurea():
             size_kb = tmp_tar.stat().st_size // 1024
             log.write(f"Paquete OTA descargado ({size_kb} KB). Validando contenido...\n")
             log.flush()
+            upd(2, 48, f"Validando sintaxis ({size_kb} KB) y creando respaldo para Rollback...")
 
             shutil.rmtree(tmp_dir, ignore_errors=True)
             tmp_dir.mkdir(parents=True, exist_ok=True)
@@ -481,6 +535,7 @@ def run_worker_aurea():
             need_signal_restart = False
 
             # 1. UI (Material Skin overlay)
+            upd(3, 68, f"Instalando interfaz, panel y scripts de AUREA v{ver}...")
             ui_targets = [
                 (src_root / "ui/custom.js", Path("/var/lib/squeezeboxserver/prefs/material-skin/custom.js")),
                 (src_root / "ui/aurea.css", Path("/var/lib/squeezeboxserver/prefs/material-skin/css/desktop.css")),
@@ -533,6 +588,15 @@ def run_worker_aurea():
                 updated.append("/etc/systemd/journald.conf.d/hifi-limit.conf")
                 run_cmd(["systemctl", "restart", "systemd-journald.service"], timeout=15)
 
+            early_splash = src_root / "config/initramfs-aurea-early"
+            if early_splash.is_file() and _install_file(early_splash, Path("/usr/local/share/aurea/initramfs-aurea-early"), 0o755, "root", "root"):
+                updated.append("/usr/local/share/aurea/initramfs-aurea-early")
+
+            grub_cfg = src_root / "config/grub-aurea"
+            if grub_cfg.is_file() and _install_file(grub_cfg, Path("/etc/default/grub"), 0o644, "root", "root"):
+                updated.append("/etc/default/grub")
+                run_cmd(["update-grub"], timeout=60)
+
             for sub, dst_base in (("config/modprobe", "/etc/modprobe.d"), ("config/udev", "/etc/udev/rules.d")):
                 sdir = src_root / sub
                 if sdir.is_dir():
@@ -579,12 +643,17 @@ def run_worker_aurea():
 
         tmp_tar.unlink(missing_ok=True)
         shutil.rmtree(tmp_dir, ignore_errors=True)
+        upd(4, 92, "Verificando versión instalada y actualizando caché...")
         check_updates()
         write_job_status({
             "running": False,
             "pid": None,
             "target": "aurea",
             "state": "done",
+            "step": "4/4",
+            "step_idx": 4,
+            "total_steps": 4,
+            "percent": 100,
             "message": f"AUREA OS actualizado a v{ver} ({len(updated)} archivos). Recarga la página para ver los cambios.",
         })
         if need_signal_restart:
@@ -606,13 +675,16 @@ def run_worker_aurea():
 
 def run_worker_rollback():
     backup_dir = Path("/var/backups/aurea-ota-prev")
+    pid = os.getpid()
     try:
+        write_job_status({"running": True, "pid": pid, "target": "rollback", "state": "running", "step": "1/4", "step_idx": 1, "total_steps": 4, "percent": 20, "message": "Verificando respaldo OTA anterior..."})
         if not backup_dir.is_dir():
             raise RuntimeError("No hay ningún respaldo OTA anterior disponible.")
         prev_ver = "anterior"
         if (backup_dir / "version").is_file():
             prev_ver = (backup_dir / "version").read_text(encoding="utf-8", errors="ignore").strip().lstrip("vV") or "anterior"
 
+        write_job_status({"running": True, "pid": pid, "target": "rollback", "state": "running", "step": "2/4", "step_idx": 2, "total_steps": 4, "percent": 55, "message": f"Restaurando archivos de AUREA v{prev_ver}..."})
         restore_map = [
             (backup_dir / "custom.js", Path("/var/lib/squeezeboxserver/prefs/material-skin/custom.js"), 0o644, "squeezeboxserver", "nogroup"),
             (backup_dir / "desktop.css", Path("/var/lib/squeezeboxserver/prefs/material-skin/css/desktop.css"), 0o644, "squeezeboxserver", "nogroup"),
@@ -647,6 +719,10 @@ def run_worker_rollback():
             "pid": None,
             "target": "aurea",
             "state": "done",
+            "step": "4/4",
+            "step_idx": 4,
+            "total_steps": 4,
+            "percent": 100,
             "message": f"Rollback completado a v{prev_ver} ({len(restored)} archivos). Recarga la página.",
         })
         if need_signal:

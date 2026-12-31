@@ -406,9 +406,81 @@
     background: rgba(18, 22, 31, 0.95); backdrop-filter: blur(16px);
     color: #fff; padding: 11px 18px; border-radius: 12px;
     border: 1px solid var(--border-accent); box-shadow: 0 12px 32px rgba(0,0,0,0.5);
-    font-size: 0.84rem; font-weight: 500; display: none; z-index: 99;
+    font-size: 0.84rem; font-weight: 500; display: none; z-index: 350;
     max-width: 90vw; text-align: center;
   }
+
+  /* Floating Progress & Confirmation Modal (Disk Installer & Updates) */
+  .op-backdrop {
+    position: fixed; inset: 0; z-index: 300;
+    background: rgba(5, 7, 12, 0.78);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    display: none; align-items: center; justify-content: center;
+    padding: 18px;
+  }
+  .op-backdrop.open { display: flex; }
+  .op-modal {
+    width: 100%; max-width: 520px; max-height: 90dvh; overflow-y: auto;
+    background: linear-gradient(160deg, #131824 0%, #0b0e15 100%);
+    border: 1px solid rgba(var(--accent-rgb), 0.42);
+    border-radius: 18px; padding: 24px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.82), 0 0 0 1px rgba(255,255,255,0.05);
+    animation: opPop 0.2s ease;
+  }
+  @keyframes opPop { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+  .op-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .op-kicker { font-size: 0.68rem; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+  .op-title { font-size: 1.16rem; font-weight: 700; color: #fff; line-height: 1.25; }
+  .op-close {
+    width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.05); color: var(--muted); cursor: pointer;
+    font-size: 1.1rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .op-close:hover { color: #fff; border-color: rgba(255,255,255,0.28); }
+  .op-pct-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .op-pct-num { font-size: 2rem; font-weight: 800; color: var(--accent); line-height: 1; font-variant-numeric: tabular-nums; }
+  .op-pct-num.done { color: #34d399; }
+  .op-pct-num.err { color: #f87171; }
+  .op-rem { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+  .op-bar-track { height: 10px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-bottom: 12px; }
+  .op-bar-fill {
+    height: 100%; width: 0%; border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), #f5dfb2);
+    transition: width 0.45s ease;
+  }
+  .op-bar-fill.done { background: linear-gradient(90deg, #10b981, #34d399); }
+  .op-bar-fill.err { background: linear-gradient(90deg, #ef4444, #f87171); }
+  .op-msg { font-size: 0.88rem; color: var(--text); margin-bottom: 16px; line-height: 1.45; }
+  .op-steps { display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; }
+  .op-step {
+    display: flex; align-items: center; gap: 10px; padding: 8px 11px;
+    border-radius: 10px; background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.05);
+    font-size: 0.81rem; color: var(--muted);
+  }
+  .op-step.done { color: #d1fae5; border-color: rgba(52,211,153,0.28); background: rgba(52,211,153,0.07); }
+  .op-step.active { color: #fff; font-weight: 600; border-color: rgba(var(--accent-rgb), 0.45); background: rgba(var(--accent-rgb), 0.11); }
+  .op-dot {
+    width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; font-weight: 800; border: 1.5px solid rgba(255,255,255,0.18); color: var(--muted);
+  }
+  .op-step.done .op-dot { background: rgba(52,211,153,0.22); border-color: #34d399; color: #34d399; }
+  .op-step.active .op-dot { background: var(--accent); border-color: var(--accent); color: #0b0e14; }
+  .op-log-det { margin-bottom: 14px; }
+  .op-log-det summary { font-size: 0.76rem; color: var(--muted); cursor: pointer; user-select: none; }
+  .op-log-det pre {
+    margin-top: 8px; max-height: 130px; overflow-y: auto; padding: 10px 12px;
+    border-radius: 10px; background: #07090e; border: 1px solid var(--border);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.72rem;
+    color: #9aa7bd; white-space: pre-wrap; word-break: break-word;
+  }
+  .op-confirm-warn {
+    padding: 12px 14px; border-radius: 12px; margin-bottom: 14px;
+    background: rgba(251,191,36,0.10); border: 1px solid rgba(251,191,36,0.38);
+    font-size: 0.83rem; color: #fde68a; line-height: 1.45;
+  }
+  .op-confirm-warn.danger { background: rgba(248,113,113,0.12); border-color: rgba(248,113,113,0.45); color: #fecaca; }
+  .op-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 
   /* Tablet responsiveness */
   @media (max-width: 900px) {
@@ -915,6 +987,9 @@
     </div>
   </div>
 
+  <div id="aureaOpBackdrop" class="op-backdrop" role="dialog" aria-modal="true">
+    <div id="aureaOpModal" class="op-modal"></div>
+  </div>
   <div id="toast" class="toast"></div>
 
 <script>
@@ -964,7 +1039,14 @@ function closeOverlay() {
 }
 
 window.addEventListener('keydown', e => {
-  if (e.key === 'Escape') closeOverlay();
+  if (e.key === 'Escape') {
+    const bd = document.getElementById('aureaOpBackdrop');
+    if (bd && bd.classList.contains('open')) {
+      closeOpModal(opModalKind !== 'confirm');
+      return;
+    }
+    closeOverlay();
+  }
 });
 
 window.addEventListener('message', e => {
@@ -1003,9 +1085,19 @@ function switchTab(tab) {
   if (tab === 'system') {
     if (wantsSystemMetrics()) refresh();
     fetch('/signal/api/installer/disks').then(r => r.json()).then(d => {
-      if (d && d.ok && d.running_from_usb) {
+      if (!d || !d.ok) return;
+      if (d.job && d.job.running) {
+        installerRanThisSession = true;
+        pollInstallerStatus();
+      } else if (d.running_from_usb) {
         const h = document.getElementById('installerHint');
-        if (h && (!d.job || !d.job.running)) { h.textContent = 'Modo USB Live'; h.className = 'pill gold'; }
+        if (h) { h.textContent = 'Modo USB Live'; h.className = 'pill gold'; }
+      }
+    }).catch(() => {});
+    fetch('/signal/api/updates').then(r => r.json()).then(d => {
+      if (d && d.ok && d.job && d.job.running) {
+        updatesRanThisSession = true;
+        renderUpdates(d);
       }
     }).catch(() => {});
   }
@@ -1570,26 +1662,199 @@ async function runCleanup() {
   }
 }
 
+/* === FLOATING OPERATION MODAL (DISK INSTALLER & UPDATES) === */
+const INSTALLER_STEP_NAMES = [
+  'Particionar disco (GPT híbrido UEFI + BIOS)',
+  'Formatear partición EFI y raíz ext4',
+  'Copiar sistema AUREA OS al disco destino',
+  'Configurar UUID único, login y GRUB',
+  'Verificar arranque y tabla de particiones',
+  'Sincronizar disco y finalizar'
+];
+const UPDATE_STEP_NAMES = {
+  aurea: [
+    'Descargar paquete OTA desde GitHub',
+    'Validar código y crear respaldo Rollback',
+    'Instalar interfaz, panel y scripts AUREA',
+    'Verificar versión y sincronizar servicios'
+  ],
+  rollback: [
+    'Verificar respaldo OTA guardado',
+    'Restaurar archivos de versión anterior',
+    'Reiniciar servicios de AUREA',
+    'Confirmar restauración'
+  ],
+  apt: [
+    'Preparar paquetes de Debian 12',
+    'Descargar actualizaciones seguras',
+    'Instalar y configurar paquetes',
+    'Verificar estado del sistema'
+  ],
+  lms: [
+    'Consultar versión estable en lyrion.org',
+    'Descargar paquete y verificar MD5',
+    'Instalar Lyrion Music Server',
+    'Verificar servicio LMS'
+  ]
+};
+
+let opModalKind = null;
+let opModalDismissed = {};
+let opLastInstallerJob = null;
+let opLastUpdatesData = null;
+
+function openOpModal(html, kind) {
+  opModalKind = kind;
+  const bd = document.getElementById('aureaOpBackdrop');
+  const md = document.getElementById('aureaOpModal');
+  if (md) md.innerHTML = html;
+  if (bd) bd.classList.add('open');
+}
+function closeOpModal(minimize) {
+  if (minimize && opModalKind) opModalDismissed[opModalKind] = true;
+  opModalKind = null;
+  const bd = document.getElementById('aureaOpBackdrop');
+  if (bd) bd.classList.remove('open');
+}
+function reopenInstallerModal() {
+  installerRanThisSession = true;
+  opModalDismissed.installer = false;
+  if (opLastInstallerJob) renderInstallerModal(opLastInstallerJob);
+  else pollInstallerStatus();
+}
+function reopenUpdatesModal() {
+  updatesRanThisSession = true;
+  opModalDismissed.updates = false;
+  if (opLastUpdatesData) renderUpdatesModal(opLastUpdatesData);
+  else loadUpdatesStatus();
+}
+
+function buildStepsHtml(stepNames, stepIdx, isDone, isErr) {
+  return '<div class="op-steps">' + stepNames.map((label, i) => {
+    const n = i + 1;
+    let cls = '';
+    let mark = String(n);
+    if (isDone || n < stepIdx) { cls = 'done'; mark = '✓'; }
+    else if (!isErr && n === stepIdx) { cls = 'active'; mark = '●'; }
+    return `<div class="op-step ${cls}"><span class="op-dot">${mark}</span><span>${esc(label)}</span></div>`;
+  }).join('') + '</div>';
+}
+
+function renderInstallerModal(job) {
+  opLastInstallerJob = job;
+  const isDone = job.state === 'done';
+  const isErr = job.state === 'error';
+  const total = job.total_steps || 6;
+  const idx = isDone ? total : (job.step_idx || (parseInt(String(job.step || '1'), 10) || 1));
+  const pct = isDone ? 100 : (isErr ? (job.percent || 0) : Math.max(4, Math.min(99, job.percent || Math.round((idx / total) * 100))));
+  const rem = Math.max(0, total - idx);
+  const remTxt = isDone ? 'Instalación finalizada' : (isErr ? 'Instalación detenida' : (rem === 0 ? `Paso ${idx}/${total} · Último paso...` : `Paso ${idx}/${total} · Faltan ${rem} paso${rem > 1 ? 's' : ''}`));
+  const logHtml = (job.log_tail && job.log_tail.length)
+    ? `<details class="op-log-det"><summary>Ver registro técnico (${job.log_tail.length} líneas)</summary><pre>${esc(job.log_tail.join('\n'))}</pre></details>`
+    : '';
+  const actions = isDone
+    ? `<button class="btn" onclick="closeOpModal(true)">Cerrar</button><button class="btn danger" onclick="confirmAction('poweroff','¿Apagar ahora para retirar la memoria USB?')">Apagar Mini PC y retirar USB</button>`
+    : (isErr
+      ? `<button class="btn primary" onclick="closeOpModal(true)">Cerrar</button>`
+      : `<button class="btn" onclick="closeOpModal(true)">Minimizar</button>`);
+  openOpModal(`
+    <div class="op-head">
+      <div>
+        <div class="op-kicker">INSTALADOR AUREA OS · DISCO INTERNO</div>
+        <div class="op-title">${isDone ? '¡Instalación completada!' : (isErr ? 'Error de instalación' : 'Instalando en /dev/' + esc(job.target || ''))}</div>
+      </div>
+      <button class="op-close" title="Minimizar" onclick="closeOpModal(true)">×</button>
+    </div>
+    <div class="op-pct-row">
+      <div class="op-pct-num ${isDone ? 'done' : (isErr ? 'err' : '')}">${pct}%</div>
+      <div class="op-rem">${esc(remTxt)}</div>
+    </div>
+    <div class="op-bar-track"><div class="op-bar-fill ${isDone ? 'done' : (isErr ? 'err' : '')}" style="width:${pct}%"></div></div>
+    <div class="op-msg">${esc(job.message || 'Procesando...')}</div>
+    ${buildStepsHtml(INSTALLER_STEP_NAMES, idx, isDone, isErr)}
+    ${logHtml}
+    <div class="op-actions">${actions}</div>
+  `, 'installer');
+}
+
+function renderUpdatesModal(data) {
+  opLastUpdatesData = data;
+  const job = data.job || {};
+  const tgt = job.target || 'aurea';
+  const isDone = job.state === 'done';
+  const isErr = job.state === 'error';
+  const names = UPDATE_STEP_NAMES[tgt] || UPDATE_STEP_NAMES.aurea;
+  const total = job.total_steps || names.length;
+  const idx = isDone ? total : (job.step_idx || 1);
+  const pct = isDone ? 100 : (isErr ? (job.percent || 0) : Math.max(8, Math.min(99, job.percent || Math.round((idx / total) * 100))));
+  const rem = Math.max(0, total - idx);
+  const remTxt = isDone ? 'Actualización completada' : (isErr ? 'Error en actualización' : (rem === 0 ? `Paso ${idx}/${total} · Finalizando...` : `Paso ${idx}/${total} · Faltan ${rem} paso${rem > 1 ? 's' : ''}`));
+  const titleMap = {
+    aurea: isDone ? 'AUREA OS actualizado' : 'Actualizando AUREA OS (OTA)',
+    rollback: isDone ? 'Rollback completado' : 'Revirtiendo versión de AUREA OS',
+    apt: isDone ? 'Debian 12 actualizado' : 'Actualizando Sistema Debian 12',
+    lms: isDone ? 'Lyrion Music Server actualizado' : 'Actualizando Lyrion Music Server'
+  };
+  const logHtml = (job.log_tail && job.log_tail.length)
+    ? `<details class="op-log-det"><summary>Ver registro técnico (${job.log_tail.length} líneas)</summary><pre>${esc(job.log_tail.join('\n'))}</pre></details>`
+    : '';
+  const rebootNeeded = Boolean(data.reboot_required || (data.cache && data.cache.reboot_required));
+  let actions = `<button class="btn" onclick="closeOpModal(true)">Minimizar</button>`;
+  if (isDone) {
+    if (tgt === 'aurea' || tgt === 'rollback') {
+      actions = `<button class="btn" onclick="closeOpModal(true)">Cerrar</button><button class="btn primary" onclick="reloadAfterOta()">Aplicar y recargar AUREA</button>`;
+    } else if (rebootNeeded) {
+      actions = `<button class="btn" onclick="closeOpModal(true)">Cerrar</button><button class="btn danger" onclick="confirmAction('reboot','¿Reiniciar AUREA para activar el nuevo kernel?')">Reiniciar ahora</button>`;
+    } else {
+      actions = `<button class="btn primary" onclick="closeOpModal(true)">Listo</button>`;
+    }
+  } else if (isErr) {
+    actions = `<button class="btn primary" onclick="closeOpModal(true)">Cerrar</button>`;
+  }
+  openOpModal(`
+    <div class="op-head">
+      <div>
+        <div class="op-kicker">ACTUALIZACIONES DEL SISTEMA</div>
+        <div class="op-title">${esc(isErr ? 'Error durante la actualización' : (titleMap[tgt] || 'Actualizando...'))}</div>
+      </div>
+      <button class="op-close" title="Minimizar" onclick="closeOpModal(true)">×</button>
+    </div>
+    <div class="op-pct-row">
+      <div class="op-pct-num ${isDone ? 'done' : (isErr ? 'err' : '')}">${pct}%</div>
+      <div class="op-rem">${esc(remTxt)}</div>
+    </div>
+    <div class="op-bar-track"><div class="op-bar-fill ${isDone ? 'done' : (isErr ? 'err' : '')}" style="width:${pct}%"></div></div>
+    <div class="op-msg">${esc(job.message || 'Procesando...')}</div>
+    ${buildStepsHtml(names, idx, isDone, isErr)}
+    ${logHtml}
+    <div class="op-actions">${actions}</div>
+  `, 'updates');
+}
+
 /* === DISK INSTALLER === */
 let installerPollTimer = null;
+let installerRanThisSession = false;
 function onInstallerToggle() {
   const det = document.getElementById('detInstaller');
   if (det && det.open) loadInstallerDisks();
 }
 function renderInstallerJob(job) {
+  if (job) opLastInstallerJob = job;
   const box = document.getElementById('installerJobBox');
   const hint = document.getElementById('installerHint');
   if (!box) return;
   if (job && job.running) {
-    if (hint) { hint.textContent = 'Instalando ' + (job.step || '') + '...'; hint.className = 'pill warn'; }
+    installerRanThisSession = true;
+    const pct = job.percent || 10;
+    if (hint) { hint.textContent = `Instalando ${pct}%...`; hint.className = 'pill warn'; }
     box.style.display = 'block';
     box.innerHTML = `
       <div class="stat" style="border-color:var(--border-accent)">
-        <div class="stat-k"><span>Instalando en /dev/${esc(job.target)}</span><span class="pill gold">PASO ${esc(job.step || '')}</span></div>
+        <div class="stat-k"><span>Instalando en /dev/${esc(job.target)} (${pct}%)</span><button class="btn small primary" onclick="reopenInstallerModal()">Ver progreso</button></div>
         <div class="stat-v" style="font-size:0.86rem">${esc(job.message || 'Procesando...')}</div>
-        ${job.log_tail && job.log_tail.length ? `<div class="upd-log">${esc(job.log_tail.join('\n'))}</div>` : ''}
       </div>`;
-    if (!installerPollTimer) installerPollTimer = setInterval(pollInstallerStatus, 2000);
+    if (!opModalDismissed.installer) renderInstallerModal(job);
+    if (!installerPollTimer) installerPollTimer = setInterval(pollInstallerStatus, 1400);
   } else {
     if (installerPollTimer) { clearInterval(installerPollTimer); installerPollTimer = null; }
     if (job && (job.state === 'done' || job.state === 'error')) {
@@ -1597,11 +1862,14 @@ function renderInstallerJob(job) {
       box.style.display = 'block';
       box.innerHTML = `
         <div class="stat" style="border-color:${job.state === 'done' ? 'rgba(52,211,153,0.45)' : 'rgba(248,113,113,0.5)'}">
-          <div class="stat-k"><span>${job.state === 'done' ? 'Instalación completada' : 'Error de instalación'}</span><span class="pill ${job.state === 'done' ? 'ok' : 'warn'}">${job.state === 'done' ? 'LISTO' : 'ERROR'}</span></div>
+          <div class="stat-k"><span>${job.state === 'done' ? 'Instalación completada' : 'Error de instalación'}</span><span class="pill ${job.state === 'done' ? 'ok' : 'warn'}">${job.state === 'done' ? '100% LISTO' : 'ERROR'}</span></div>
           <div class="stat-v" style="font-size:0.86rem">${esc(job.message || '')}</div>
-          ${job.state === 'done' ? `<div style="margin-top:10px"><button class="btn danger" onclick="confirmAction('poweroff','¿Apagar ahora para retirar la memoria USB?')">Apagar Mini PC y retirar USB</button></div>` : ''}
-          ${job.log_tail && job.log_tail.length ? `<div class="upd-log">${esc(job.log_tail.join('\n'))}</div>` : ''}
+          <div class="row" style="margin-top:10px">
+            <button class="btn small" onclick="reopenInstallerModal()">Ver detalles</button>
+            ${job.state === 'done' ? `<button class="btn small danger" onclick="confirmAction('poweroff','¿Apagar ahora para retirar la memoria USB?')">Apagar Mini PC y retirar USB</button>` : ''}
+          </div>
         </div>`;
+      if (installerRanThisSession && !opModalDismissed.installer) renderInstallerModal(job);
     } else {
       box.style.display = 'none';
     }
@@ -1639,7 +1907,7 @@ async function loadInstallerDisks() {
       sub.innerHTML = `Ejecutándose actualmente desde <b>/dev/${esc(osd.kname || '?')}</b> (${esc(osd.model || '')} · ${esc(osd.tran || '')} · ${esc(osd.size || '')}). Elige el disco destino:`;
     }
     if (!d.targets || !d.targets.length) {
-      list.innerHTML = '<div class="item-sub">No se detectaron otros discos internos o externos (≥ 8 GB) disponibles como destino.</div>';
+      list.innerHTML = '<div class="item-sub">No se detectaron otros discos internos o externos (≥ 6 GB) disponibles como destino.</div>';
       return;
     }
     list.innerHTML = d.targets.map(t => `
@@ -1658,16 +1926,46 @@ async function loadInstallerDisks() {
     `).join('');
   } catch (e) {}
 }
-async function startDiskInstall(kname, model, size, hasMusic) {
-  const warn = hasMusic ? '\n⚠ ADVERTENCIA: ¡Este disco parece contener música!\n' : '\n';
-  const typed = window.prompt(
-    `ATENCIÓN: Se BORRARÁN TODOS LOS DATOS de ${model} (/dev/${kname} · ${size}) para instalar AUREA.${warn}\nEscribe exactamente "${kname}" para confirmar:`
-  );
-  if (typed === null) return;
-  if (typed.trim() !== kname) { showToast('Confirmación cancelada'); return; }
+function startDiskInstall(kname, model, size, hasMusic) {
+  openOpModal(`
+    <div class="op-head">
+      <div>
+        <div class="op-kicker">CONFIRMAR INSTALACIÓN EN DISCO INTERNO</div>
+        <div class="op-title">${esc(model)} (/dev/${esc(kname)} · ${esc(size)})</div>
+      </div>
+      <button class="op-close" onclick="closeOpModal(false)">×</button>
+    </div>
+    <div class="op-confirm-warn ${hasMusic ? 'danger' : ''}">
+      <b>ATENCIÓN:</b> Se borrarán <b>TODOS los datos</b> de <code>/dev/${esc(kname)}</code> para instalar AUREA OS (arranque híbrido UEFI + BIOS y expansión al 100%).
+      ${hasMusic ? '<br><br><b>⚠ ADVERTENCIA: Este disco parece contener archivos de música.</b>' : ''}
+    </div>
+    <div style="margin-bottom:14px">
+      <div class="item-sub" style="margin-bottom:6px">Escribe exactamente <b style="color:var(--accent)">${esc(kname)}</b> para confirmar:</div>
+      <input id="opConfirmDiskInput" class="input" type="text" placeholder="${esc(kname)}" autocomplete="off" style="width:100%">
+    </div>
+    <div class="op-actions">
+      <button class="btn" onclick="closeOpModal(false)">Cancelar</button>
+      <button class="btn ${hasMusic ? 'danger' : 'primary'}" onclick="confirmDiskInstall('${esc(kname)}')">Confirmar e Instalar</button>
+    </div>
+  `, 'confirm');
+  setTimeout(() => { const el = document.getElementById('opConfirmDiskInput'); if (el) el.focus(); }, 60);
+}
+async function confirmDiskInstall(kname) {
+  const inp = document.getElementById('opConfirmDiskInput');
+  if (!inp || inp.value.trim() !== kname) {
+    showToast(`Escribe exactamente "${kname}" para confirmar`);
+    if (inp) inp.focus();
+    return;
+  }
+  opModalDismissed.installer = false;
+  installerRanThisSession = true;
+  renderInstallerModal({ running: true, target: kname, state: 'running', step: '1/6', step_idx: 1, total_steps: 6, percent: 5, message: `Iniciando instalación en /dev/${kname}...`, log_tail: [] });
   const res = await postJson('/signal/api/installer/start', {kname});
-  showToast(res.ok ? res.message : ('Error: ' + res.error));
-  if (res.ok) setTimeout(pollInstallerStatus, 600);
+  if (!res.ok) {
+    renderInstallerModal({ running: false, target: kname, state: 'error', step: 'error', step_idx: 0, total_steps: 6, percent: 0, message: res.error || 'No se pudo iniciar', log_tail: [] });
+    return;
+  }
+  setTimeout(pollInstallerStatus, 600);
 }
 
 /* === UPDATES === */
@@ -1678,6 +1976,7 @@ function onUpdatesToggle() {
   if (det && det.open) loadUpdatesStatus();
 }
 function renderUpdates(data) {
+  if (data) opLastUpdatesData = data;
   const hint = document.getElementById('updatesHint');
   const atEl = document.getElementById('updatesCheckedAt');
   const jobBox = document.getElementById('updatesJobBox');
@@ -1688,27 +1987,31 @@ function renderUpdates(data) {
 
   if (job.running) {
     updatesRanThisSession = true;
-    if (hint) { hint.textContent = 'Instalando...'; hint.className = 'pill warn'; }
+    const pct = job.percent || 15;
+    if (hint) { hint.textContent = `Actualizando ${pct}%...`; hint.className = 'pill warn'; }
     jobBox.style.display = 'block';
     jobBox.innerHTML = `
       <div class="stat" style="border-color:var(--border-accent)">
-        <div class="stat-k"><span>Actualización en curso</span><span class="pill gold">PROCESANDO</span></div>
+        <div class="stat-k"><span>Actualización en curso (${pct}%)</span><button class="btn small primary" onclick="reopenUpdatesModal()">Ver progreso</button></div>
         <div class="stat-v" style="font-size:0.86rem">${esc(job.message || 'Trabajando...')}</div>
-        ${job.log_tail && job.log_tail.length ? `<div class="upd-log">${esc(job.log_tail.join('\n'))}</div>` : ''}
       </div>`;
-    if (!updatesPollTimer) updatesPollTimer = setInterval(loadUpdatesStatus, 2200);
+    if (!opModalDismissed.updates) renderUpdatesModal(data);
+    if (!updatesPollTimer) updatesPollTimer = setInterval(loadUpdatesStatus, 1600);
   } else {
     if (updatesPollTimer) { clearInterval(updatesPollTimer); updatesPollTimer = null; }
-    // Hide stale previous completed job box when a NEW update is available so the "Actualizar AUREA" button is immediately visible on mobile
     const showJobResult = (job.state === 'error') || (job.state === 'done' && (updatesRanThisSession || availTotal === 0));
     if (showJobResult) {
       jobBox.style.display = 'block';
       jobBox.innerHTML = `
         <div class="stat" style="border-color:${job.state === 'done' ? 'rgba(52,211,153,0.4)' : 'rgba(248,113,113,0.45)'}">
-          <div class="stat-k"><span>Última operación</span><span class="pill ${job.state === 'done' ? 'ok' : 'warn'}">${job.state === 'done' ? 'COMPLETADA' : 'ERROR'}</span></div>
+          <div class="stat-k"><span>Última operación</span><span class="pill ${job.state === 'done' ? 'ok' : 'warn'}">${job.state === 'done' ? '100% COMPLETADA' : 'ERROR'}</span></div>
           <div class="stat-v" style="font-size:0.86rem">${esc(job.message || '')}</div>
-          ${job.state === 'done' && job.target === 'aurea' ? `<div style="margin-top:10px"><button class="btn small primary" onclick="reloadAfterOta()">Aplicar y recargar AUREA</button></div>` : ''}
+          <div class="row" style="margin-top:10px">
+            <button class="btn small" onclick="reopenUpdatesModal()">Ver detalles</button>
+            ${job.state === 'done' && (job.target === 'aurea' || job.target === 'rollback') ? `<button class="btn small primary" onclick="reloadAfterOta()">Aplicar y recargar AUREA</button>` : ''}
+          </div>
         </div>`;
+      if (updatesRanThisSession && !opModalDismissed.updates) renderUpdatesModal(data);
     } else {
       jobBox.style.display = 'none';
     }
@@ -1814,18 +2117,55 @@ async function checkUpdates() {
   } catch (e) { showToast('Error de red comprobando actualizaciones'); }
   finally { if (btn) { btn.disabled = false; btn.textContent = 'Buscar actualizaciones'; } }
 }
-async function installUpdate(target) {
-  const msg = target === 'aurea'
-    ? '¿Actualizar AUREA OS (OTA) ahora? Se actualizará la interfaz, el panel y los scripts preservando intactos tu Wi-Fi, Deezer, música y filtros DSP.'
-    : (target === 'rollback'
-      ? '¿Revertir AUREA OS al respaldo anterior guardado? Se conservarán intactos tu Wi-Fi, Deezer, música y filtros DSP.'
-      : (target === 'apt'
-        ? '¿Instalar las actualizaciones de Debian 12 ahora? Se conservarán intactas todas las configuraciones de AUREA.'
-        : '¿Descargar (con verificación MD5) e instalar la nueva versión estable de Lyrion Music Server?'));
-  if (!window.confirm(msg)) return;
+function installUpdate(target) {
+  const meta = {
+    aurea: {
+      title: 'Actualizar AUREA OS (OTA)',
+      desc: 'Se actualizará la interfaz, el panel de control y los scripts de AUREA desde GitHub preservando intactos tu Wi-Fi, Deezer, música y filtros CamillaDSP.'
+    },
+    rollback: {
+      title: 'Revertir AUREA OS (Rollback)',
+      desc: 'Se restaurará el respaldo OTA guardado anteriormente. Tu Wi-Fi, Deezer, música y filtros DSP permanecerán intactos.'
+    },
+    apt: {
+      title: 'Actualizar Debian 12 (APT)',
+      desc: 'Se instalarán las actualizaciones oficiales de seguridad y sistema de Debian 12 conservando intactas todas las configuraciones de AUREA.'
+    },
+    lms: {
+      title: 'Actualizar Lyrion Music Server',
+      desc: 'Se descargará el paquete estable oficial con verificación MD5 y se instalará sin tocar tu biblioteca ni tus plugins.'
+    }
+  }[target] || { title: 'Actualizar sistema', desc: '¿Deseas iniciar la actualización ahora?' };
+
+  openOpModal(`
+    <div class="op-head">
+      <div>
+        <div class="op-kicker">CONFIRMAR ACTUALIZACIÓN</div>
+        <div class="op-title">${esc(meta.title)}</div>
+      </div>
+      <button class="op-close" onclick="closeOpModal(false)">×</button>
+    </div>
+    <div class="op-msg">${esc(meta.desc)}</div>
+    <div class="op-actions">
+      <button class="btn" onclick="closeOpModal(false)">Cancelar</button>
+      <button class="btn primary" onclick="confirmInstallUpdate('${esc(target)}')">Iniciar actualización</button>
+    </div>
+  `, 'confirm');
+}
+async function confirmInstallUpdate(target) {
+  opModalDismissed.updates = false;
+  updatesRanThisSession = true;
+  renderUpdatesModal({
+    job: { running: true, target, state: 'running', step: '1/4', step_idx: 1, total_steps: 4, percent: 8, message: 'Iniciando actualización en segundo plano...', log_tail: [] }
+  });
   const res = await postJson('/signal/api/updates/install', {target});
-  showToast(res.ok ? res.message : ('Error: ' + res.error));
-  if (res.ok) setTimeout(loadUpdatesStatus, 600);
+  if (!res.ok) {
+    renderUpdatesModal({
+      job: { running: false, target, state: 'error', step: 'error', step_idx: 0, total_steps: 4, percent: 0, message: res.error || 'Error iniciando actualización', log_tail: [] }
+    });
+    return;
+  }
+  setTimeout(loadUpdatesStatus, 600);
 }
 
 /* === TELEMETRY & SIGNAL PATH === */
