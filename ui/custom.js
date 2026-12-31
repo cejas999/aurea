@@ -101,8 +101,9 @@
       "#aurea-brand-btn img{width:18px;height:18px;border-radius:5px;}",
       "#aurea-home-pill{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;margin-left:6px;border-radius:999px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);color:#e7ecf4;font-size:12.5px;font-weight:600;cursor:pointer;transition:background .12s ease,border-color .12s ease;flex-shrink:0;}",
       "#aurea-home-pill:hover{background:rgba(var(--aurea-accent-rgb,229,192,123),0.16);border-color:var(--aurea-accent,#e5c07b);color:var(--aurea-accent,#e5c07b);}",
-      "#aurea-signal-pill{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;margin-right:8px;border-radius:999px;border:1px solid rgba(var(--aurea-accent-rgb,229,192,123),0.4);background:rgba(var(--aurea-accent-rgb,229,192,123),0.1);color:var(--aurea-accent,#e5c07b);font-size:11.5px;font-weight:700;letter-spacing:.5px;cursor:pointer;transition:background .12s ease;white-space:nowrap;flex-shrink:0;}",
-      "#aurea-signal-pill:hover{background:rgba(var(--aurea-accent-rgb,229,192,123),0.2);}",
+      "#aurea-signal-pill{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;margin-right:8px;border-radius:999px;border:1px solid rgba(52,211,153,0.45);background:rgba(52,211,153,0.14);color:#34d399;font-size:11.5px;font-weight:700;letter-spacing:.5px;cursor:pointer;transition:background .12s ease;white-space:nowrap;flex-shrink:0;}",
+      "#aurea-signal-pill:hover{background:rgba(52,211,153,0.22);}",
+      "#aurea-signal-pill.BIT_PERFECT,#aurea-signal-pill.ENHANCED{color:#34d399;border-color:rgba(52,211,153,0.45);background:rgba(52,211,153,0.14);}",
       "#aurea-signal-pill.STANDBY{color:#b0bacb;border-color:rgba(255,255,255,0.14);background:rgba(255,255,255,0.04);}",
       "#aurea-signal-pill.WARNING{color:#fbbf24;border-color:rgba(251,191,36,0.45);background:rgba(251,191,36,0.1);}",
       "#aurea-signal-pill .sdot{width:7px;height:7px;border-radius:50%;background:currentColor;}",
@@ -621,13 +622,13 @@
     ov.classList.remove("mode-bar");
     if (state.overlayMode !== "signal" || !fr.getAttribute("src")) {
       state.overlayMode = "signal";
-      fr.setAttribute("src", "/signal?embed=1#" + state.currentOverlayTab);
+      fr.setAttribute("src", "/signal?embed=1&v=168#" + state.currentOverlayTab);
     } else {
       try {
         fr.contentWindow.postMessage({ type: "aurea-visibility", visible: true }, "*");
         fr.contentWindow.postMessage({ type: "aurea-navigate", tab: state.currentOverlayTab }, "*");
       } catch (e) {
-        fr.setAttribute("src", "/signal?embed=1#" + state.currentOverlayTab);
+        fr.setAttribute("src", "/signal?embed=1&v=168#" + state.currentOverlayTab);
       }
     }
     ov.classList.add("open");
@@ -1080,6 +1081,8 @@
           pill.innerHTML = '<span class="sdot"></span><span class="stxt-short">✦ BIT-PERFECT</span><span class="stxt-long"> · 44.1 kHz</span>';
         } else if (d.grade === "ENHANCED") {
           pill.innerHTML = '<span class="sdot"></span><span class="stxt-short">✦ DSP 64-BIT</span><span class="stxt-long"> · 44.1 kHz</span>';
+        } else if (d.grade === "WARNING") {
+          pill.innerHTML = '<span class="sdot"></span><span class="stxt-short">⚠ REVISAR</span><span class="stxt-long"> · SEÑAL</span>';
         } else {
           pill.innerHTML = '<span class="sdot"></span><span class="stxt-short">44.1 kHz</span><span class="stxt-long"> · LISTO</span>';
         }
@@ -1125,7 +1128,7 @@
       var fr = document.getElementById("aurea-overlay-frame");
       if (fr && !fr.getAttribute("src")) {
         state.overlayMode = "signal";
-        fr.setAttribute("src", "/signal?embed=1#sources");
+        fr.setAttribute("src", "/signal?embed=1&v=168#sources");
       }
     }, 1200);
 
