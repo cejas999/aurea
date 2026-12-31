@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/cejas999/aurea/releases/tag/v1.6.0"><img src="https://img.shields.io/badge/Release-v1.6.0-e5c07b?style=for-the-badge&labelColor=0d1117" alt="Release v1.6.0"/></a>
+  <a href="https://github.com/cejas999/aurea/releases/tag/v1.6.1"><img src="https://img.shields.io/badge/Release-v1.6.1-e5c07b?style=for-the-badge&labelColor=0d1117" alt="Release v1.6.1"/></a>
   <img src="https://img.shields.io/badge/Kernel-6.12%20PREEMPT__RT-54c688?style=for-the-badge&labelColor=0d1117" alt="Kernel PREEMPT_RT"/>
   <img src="https://img.shields.io/badge/Audio-Bit--Perfect%2016%2F44.1-38e8ff?style=for-the-badge&labelColor=0d1117" alt="Bit-Perfect"/>
   <img src="https://img.shields.io/badge/DSP-CamillaDSP%20v4.1.3-c99a4b?style=for-the-badge&labelColor=0d1117" alt="CamillaDSP"/>
@@ -156,14 +156,13 @@ Optimizaciones adicionales incluidas:
 
 ## 🚀 Instalación rápida en 3 pasos
 
-1. **Descarga la imagen** desde [Releases → `v1.6.0`](https://github.com/cejas999/aurea/releases/tag/v1.6.0):
-   - `AUREA-v1.6.0-x86_64.img.xz` (**544 MB** comprimida · `2.77 GiB` sin comprimir)
-   - SHA-256: `17be94897fcf2dcf9177112b3c956651abcef1f3cc19c417ab46b0b30c80a084`
+1. **Descarga la imagen** desde [Releases → `v1.6.1`](https://github.com/cejas999/aurea/releases/tag/v1.6.1):
+   - `AUREA-v1.6.1-x86_64.img.xz` (**545 MB** comprimida · `2.77 GiB` sin comprimir)
+   - SHA-256: `9775f2a98fe987c3584aba13891409f55ca51cfd51ef8118340e1d20419d11e8`
 2. **Grábala en una memoria USB (≥ 8 GB)** directamente *(sin descomprimir)* con **BalenaEtcher** o **Rufus**.
 3. **Arranca el PC destino desde la USB**:
-   - Verás la pantalla silenciosa **`AUREA OS`** con barra de progreso en vivo.
-   - **Con monitor y teclado**: al aparecer `SISTEMA LISTO`, pulsa **`ENTER`**, elige tu SSD/NVMe/eMMC con las flechas, confirma, espera ~1 minuto, retira la USB al apagarse y enciende de nuevo.
-   - **Sin monitor (headless)**: entra a `http://streamer.local` (o vía Wi-Fi de emergencia `Streamer-Setup`) → **`☰ AUREA` → `Sistema` → `Instalar AUREA en Disco Interno`**.
+   - Verás desde el segundo 0 la pantalla silenciosa **`AUREA OS`** con barra de progreso y porcentaje en vivo (`5% → 100%`) sin textos de kernel ni `fsck`, seguida del resumen limpio (`Acceso Web`, `Dirección IP` y `DAC Detectado`).
+   - Entra desde tu celular o PC a `http://streamer.local` (o vía Wi-Fi de respaldo `Streamer-Setup`) → **`☰ AUREA` → `Sistema` → `Instalar AUREA en Disco Interno`**, elige el SSD/NVMe/eMMC, sigue el progreso real en la **ventana flotante**, pulsa **Apagar Mini PC**, retira la USB y enciende (en disco instalado arranca silenciosamente directo al `login:` estándar).
 
 ---
 
@@ -252,7 +251,8 @@ aurea/
 
 | Versión | Destacado |
 |---|---|
-| **`v1.6.0`** ⭐ | **Multiidioma (`Español` / `English`) + Asistente Inicial estilo Volumio + Imagen Maestra actualizada**: nuevo asistente guiado de **7 pasos** (`Idioma · Nombre · Salida · Red · Música · Deezer · Listo`) con barra superior de navegación y pie fijo (`Paso X de 7 · Omitir · Anterior · Siguiente`), cambio de idioma instantáneo sincronizado con **Lyrion Music Server**, botón para reabrir el asistente desde **Sistema** y nueva imagen maestra `AUREA-v1.6.0-x86_64.img.xz` con **todas** las optimizaciones `v1.5.1`–`v1.6.0`. |
+| **`v1.6.1`** ⭐ | **Arranque silencioso desde el segundo 0 + Ventanas flotantes + Ruta de Señal siempre verde**: eliminación de `mdadm`, `GRUB_TIMEOUT=0` + `GRUB_RECORDFAIL_TIMEOUT=0` + `console=tty3`, splash temprano en `initramfs` (`5% → 100%` con pasos restantes) en USB Live, pantalla Live limpia (solo URL, IP y DAC), `login:` directo en discos instalados, ventanas flotantes con progreso real (`rsync` / OTA / APT / LMS) para el instalador y las actualizaciones, y comprobaciones verde esmeralda (`BIT-PERFECT · 100% PURO`) independientes del tema. |
+| **`v1.6.0`** | **Multiidioma (`Español` / `English`) + Asistente Inicial estilo Volumio + Imagen Maestra actualizada**: nuevo asistente guiado de **7 pasos** (`Idioma · Nombre · Salida · Red · Música · Deezer · Listo`) con barra superior de navegación y pie fijo (`Paso X de 7 · Omitir · Anterior · Siguiente`), cambio de idioma instantáneo sincronizado con **Lyrion Music Server**, botón para reabrir el asistente desde **Sistema** y nueva imagen maestra con **todas** las optimizaciones `v1.5.1`–`v1.6.0`. |
 | **`v1.5.2`** | **PWA instalable en Android / escritorio**: manifiesto oficial AUREA con iconos `any` y `maskable` separados (`192×192` y `512×512`), `id: "/"`, Service Worker minimalista (`/sw.js` sin caché obsoleto) e integración OTA automática en `hifi-updates.sh`. |
 | **`v1.5.1`** | **Ultra-Liviano & Aislamiento Hi-Fi RT (sin tocar plugins LMS)**: **0% sondeo del panel oculto** + sesión HTTP persistente y caché en `hifi-signal`, **CamillaGUI bajo demanda por socket (`0 MB` RAM en reposo)**, liberación de RAM de `aurea-splash` y eliminación de `udisks2` (`~100 MB` menos de RAM), **aislamiento adaptativo de núcleos e IRQs USB DAC vs Red/SATA** (`timer_migration=0`), **cero escrituras continuas al SSD** (`journald` volátil en RAM + log DSP en `/run`) y espera limpia `camilladsp -w` cuando el DAC externo está apagado. |
 | **`v1.5.0`** | **Inspirado en Volumio (sin tocar CamillaDSP)**: **Watchdog de reproducción y ALSA**, **reparación (`fsck`) y etiquetado de discos** desde la web, **`sgdisk -e` + `fsck.fat`** al primer arranque, imagen más liviana (`01_nodoc`), **auto-desmuteo HDA Intel/Realtek**, botón **Rollback OTA**, botón **`▶` directo** y etiquetas de origen en álbumes recientes, pantalla **«Reconectando con AUREA...»**, **favicon dinámico Play/Pause** e **iconos PWA PNG (`192×192` y `512×512`)**. |

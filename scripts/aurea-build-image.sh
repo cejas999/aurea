@@ -2,7 +2,7 @@
 export LC_ALL=C LANG=C
 set -euo pipefail
 
-VERSION="${1:-v1.6.0}"
+VERSION="${1:-v1.6.1}"
 OUT_DIR="${2:-/mnt/musica/discos/MUSICA/AUREA-Imagen-Maestra}"
 XZ_LEVEL="${3:-6}"
 WORK_DIR="/var/tmp/aurea-img-build"
