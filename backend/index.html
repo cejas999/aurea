@@ -124,8 +124,8 @@
     background: #141923;
     white-space: nowrap;
   }
-  .badge.BIT_PERFECT { color: var(--accent); border-color: rgba(var(--accent-rgb), 0.45); }
-  .badge.ENHANCED { color: var(--accent); border-color: rgba(var(--accent-rgb), 0.45); }
+  .badge.BIT_PERFECT { color: #34d399; border-color: rgba(52,211,153,0.45); }
+  .badge.ENHANCED { color: #34d399; border-color: rgba(52,211,153,0.45); }
   .badge.STANDBY { color: var(--muted); }
   .badge.WARNING { color: var(--warn); border-color: rgba(251,191,36,0.45); }
   .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
@@ -313,17 +313,17 @@
   .path { position: relative; padding-left: 28px; }
   .path::before {
     content: ""; position: absolute; left: 10px; top: 10px; bottom: 14px;
-    width: 2px; background: linear-gradient(180deg, var(--accent), var(--bp-cyan));
+    width: 2px; background: linear-gradient(180deg, rgba(52,211,153,0.85), rgba(52,211,153,0.35));
   }
   .step { position: relative; margin-bottom: 16px; }
   .step:last-child { margin-bottom: 0; }
   .step-node {
     position: absolute; left: -23px; top: 5px; width: 12px; height: 12px;
-    border-radius: 50%; background: var(--bg-base); border: 2.5px solid var(--bp-cyan);
-    box-shadow: 0 0 10px rgba(56,232,255,0.45);
+    border-radius: 50%; background: var(--bg-base); border: 2.5px solid #34d399;
+    box-shadow: 0 0 10px rgba(52,211,153,0.5);
   }
-  .step.enhanced .step-node { border-color: var(--enhanced); box-shadow: 0 0 10px rgba(183,148,244,0.45); }
-  .step.warn .step-node { border-color: var(--warn); }
+  .step.enhanced .step-node { border-color: #34d399; box-shadow: 0 0 10px rgba(52,211,153,0.5); }
+  .step.warn .step-node { border-color: var(--warn); box-shadow: 0 0 8px rgba(251,191,36,0.45); }
   .step-title { font-size: 0.92rem; font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .step-detail { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
 
@@ -1851,7 +1851,10 @@ async function refresh() {
     const gb = document.getElementById('gradeBadge');
     gb.className = 'badge ' + d.grade;
     document.getElementById('gradeText').textContent = d.grade_label;
-    document.getElementById('modeTag').textContent = (d.lms.mode || 'stop').toUpperCase();
+    const mt = document.getElementById('modeTag');
+    const modeNow = (d.lms.mode || 'stop').toLowerCase();
+    mt.textContent = modeNow.toUpperCase();
+    mt.className = 'pill ' + (modeNow === 'play' ? 'ok' : '');
 
     const tr = d.lms.track;
     if (tr && tr.title) {

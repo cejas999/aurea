@@ -1580,11 +1580,11 @@ async def api_i18n(request):
 
 
 async def setup_page(request):
-    return web.FileResponse("/opt/hifi-signal/setup.html")
+    return web.FileResponse("/opt/hifi-signal/setup.html", headers={"Cache-Control": "no-cache, must-revalidate"})
 
 
 async def index(request):
-    return web.FileResponse("/opt/hifi-signal/index.html")
+    return web.FileResponse("/opt/hifi-signal/index.html", headers={"Cache-Control": "no-cache, must-revalidate"})
 
 
 async def aurea_icon(request):
