@@ -17,7 +17,8 @@
 </p>
 
 <p align="center">
-  <a href="docs/MANUAL_ES.md"><img src="https://img.shields.io/badge/📘_Manual_Completo-Español-e5c07b?style=for-the-badge&labelColor=0d1117" alt="Manual Español"/></a>
+  <a href="https://aureahifi.com"><img src="https://img.shields.io/badge/🌐_Sitio_Oficial-aureahifi.com-e5c07b?style=for-the-badge&labelColor=0d1117" alt="aureahifi.com"/></a>
+  <a href="docs/MANUAL_ES.md"><img src="https://img.shields.io/badge/📘_Manual_Completo-Español-54c688?style=for-the-badge&labelColor=0d1117" alt="Manual Español"/></a>
   <a href="docs/MANUAL_EN.md"><img src="https://img.shields.io/badge/📘_Complete_Manual-English-38e8ff?style=for-the-badge&labelColor=0d1117" alt="English Manual"/></a>
 </p>
 
