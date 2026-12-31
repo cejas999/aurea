@@ -292,7 +292,7 @@
     font-size: 0.69rem; padding: 2px 8px; border-radius: 999px;
     background: rgba(255,255,255,0.08); color: var(--text); font-weight: 700; letter-spacing: 0.3px;
   }
-  .pill.ok { background: rgba(52,211,153,0.16); color: var(--ok); border: 1px solid rgba(52,211,153,0.3); }
+  .pill.ok { background: rgba(52,211,153,0.16); color: #34d399; border: 1px solid rgba(52,211,153,0.35); }
   .pill.bp { background: rgba(var(--accent-rgb), 0.16); color: var(--accent); border: 1px solid rgba(var(--accent-rgb), 0.35); }
   .pill.gold { background: rgba(var(--accent-rgb), 0.18); color: var(--accent); border: 1px solid rgba(var(--accent-rgb), 0.35); }
   .pill.warn { background: rgba(251,191,36,0.16); color: var(--warn); border: 1px solid rgba(251,191,36,0.35); }
@@ -1871,39 +1871,46 @@ async function refresh() {
     }
 
     const steps = [];
+    const rateOk = Boolean(d.checks.rate_44100_locked);
+    const srcOk = Boolean(tr && (!tr.samplesize || String(tr.samplesize) === '16' || String(tr.samplesize) === '24') && rateOk);
     steps.push({
-      cls: '',
+      cls: tr ? (srcOk ? '' : 'warn') : '',
       title: `Fuente: ${tr ? esc(tr.source) : 'AUREA Music Server'}`,
-      pill: tr && tr.type ? `<span class="pill bp">${esc(tr.type)} ${esc(tr.bitrate)}</span>` : '',
+      pill: tr && tr.type ? `<span class="pill ${srcOk ? 'ok' : 'warn'}">${esc(tr.type)} ${esc(tr.bitrate)}</span>` : '',
       detail: tr ? `${esc(tr.samplesize || '16')}-bit / 44.1 kHz · Stream PCM nativo sin transcodificar` : 'En espera de reproducción'
     });
     const volOk = d.checks.volume_fixed_100;
     const rgOk = d.checks.replay_gain_off;
+    const ramMb = d.system?.ram_play_mb || 128;
+    const ramOk = ramMb >= 16;
     steps.push({
-      cls: (volOk && rgOk) ? '' : 'warn',
+      cls: (volOk && rgOk && ramOk) ? '' : 'warn',
       title: `Transporte: Squeezelite (${esc(d.lms.player_name)})`,
-      pill: (volOk ? '<span class="pill ok">Volumen Fijo 100%</span> ' : `<span class="pill warn">Vol. Digital ${d.lms.mixer_volume}%</span> `) + `<span class="pill gold">RAM Play ${d.system?.ram_play_mb || 128} MB</span>`,
+      pill: (volOk ? '<span class="pill ok">Volumen Fijo 100%</span> ' : `<span class="pill warn">Vol. Digital ${d.lms.mixer_volume}%</span> `) +
+            `<span class="pill ${ramOk ? 'ok' : 'warn'}">RAM Play ${ramMb} MB</span>`,
       detail: `Bloqueo estricto 44100 Hz · ReplayGain ${rgOk ? 'OFF' : 'ON'} · Hilo SCHED_FIFO 50 (USB IRQ 75)`
     });
     const lp = d.loopback.playback;
     const lc = d.loopback.capture;
     const lRate = (lp.open ? lp.rate : lc.rate) || '44100 (44100/1)';
     const lFmt = (lp.open ? lp.format : lc.format) || 'S32_LE';
+    const loopOk = rateOk && String(lRate).startsWith('44100');
     steps.push({
-      cls: '',
+      cls: loopOk ? '' : 'warn',
       title: 'Puente ALSA Loopback (Direct HW)',
-      pill: `<span class="pill bp">${esc(lFmt)} · 44.1 kHz</span>`,
+      pill: `<span class="pill ${loopOk ? 'ok' : 'warn'}">${esc(lFmt)} · 44.1 kHz</span>`,
       detail: `Zero-copy · Sin dmix · Sin remuestreo · ${esc(lRate)} · 2 canales`
     });
     const c = d.camilladsp;
     const cOk = d.checks.camilla_unity_0db && d.checks.zero_clips;
+    const syncOk = c.enable_rate_adjust && !c.resampler_active && rateOk;
     steps.push({
       cls: !cOk ? 'warn' : (c.has_dsp_processing ? 'enhanced' : ''),
       title: `Motor DSP: CamillaDSP (${esc(c.active_config_name || 'En espera de DAC')})`,
       pill: (c.has_dsp_processing
-        ? `<span class="pill" style="color:var(--enhanced)">Convolución 64-bit</span>`
-        : `<span class="pill ok">Bit-Exact 0.0 dB</span>`) +
-        (c.enable_rate_adjust && !c.resampler_active ? ' <span class="pill bp">Reloj DAC Sync</span>' : ''),
+        ? `<span class="pill ${cOk ? 'ok' : 'warn'}">Convolución 64-bit</span>`
+        : `<span class="pill ${cOk ? 'ok' : 'warn'}">Bit-Exact 0.0 dB</span>`) +
+        (c.enable_rate_adjust && !c.resampler_active ? ` <span class="pill ${syncOk ? 'ok' : 'warn'}">Reloj DAC Sync</span>` : ''),
       detail: `Estado: ${esc(c.state)} · Carga RT: ${c.processing_load}% · Ganancia: ${c.volume_db} dB · Clips: ${c.clipped_samples}` +
               (c.enable_rate_adjust && !c.resampler_active ? ' · Sincronía Loopback↔DAC sin remuestreo' : '') +
               (c.pipeline_steps.length ? ` · Ruta: ${esc(c.pipeline_steps.join(' → '))}` : '')
@@ -1911,10 +1918,13 @@ async function refresh() {
     const dac = d.dac;
     const hw = dac.hw_params || {};
     const hasRealDac = Boolean(dac.card_id);
+    const dacOk = hasRealDac && rateOk && d.checks.zero_clips && (!hw.open || String(hw.rate || '').startsWith('44100'));
     steps.push({
-      cls: hw.open ? '' : 'warn',
+      cls: (hw.open && dacOk) ? '' : 'warn',
       title: `DAC Hardware: ${hasRealDac ? esc(dac.name) : 'En espera de DAC USB'}`,
-      pill: dac.usb_mode ? `<span class="pill bp">${esc(dac.usb_mode)}</span>` : `<span class="pill">${hasRealDac ? esc(dac.device) : 'Plug & Play 44.1 kHz'}</span>`,
+      pill: dac.usb_mode
+        ? `<span class="pill ${dacOk ? 'ok' : 'warn'}">${esc(dac.usb_mode)}</span>`
+        : `<span class="pill ${dacOk ? 'ok' : 'warn'}">${hasRealDac ? esc(dac.device) : 'Plug & Play 44.1 kHz'}</span>`,
       detail: (hw.open ? `${esc(hw.format)} · ${esc(hw.rate)} · ${esc(hw.channels)} ch` : 'Conecta tu DAC USB o inicia reproducción para bloquear el reloj') +
               (dac.momentary_freq ? ` · Reloj maestro DAC: ${esc(dac.momentary_freq)}` : '') +
               (dac.usb_power ? ` · Energía USB: ${esc(dac.usb_power)}` : '')
