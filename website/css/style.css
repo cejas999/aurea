@@ -539,6 +539,70 @@ section.band {
 }
 
 /* ======================== 1. INTERACTIVE SIGNAL PATH ======================== */
+.signal-hero-split {
+  display: grid;
+  grid-template-columns: 1fr 1.08fr;
+  gap: 38px;
+  align-items: center;
+  margin-bottom: 46px;
+}
+.signal-hero-split .section-head { margin-bottom: 0; }
+
+.hardware-feature {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid rgba(var(--accent-rgb), 0.34);
+  background: #06080d;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.72), 0 0 50px rgba(var(--accent-rgb), 0.08);
+  aspect-ratio: 16 / 10;
+}
+.hardware-feature img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transition: transform 0.8s var(--ease);
+}
+.hardware-feature:hover img { transform: scale(1.03); }
+.hardware-feature::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 52%, rgba(5, 6, 8, 0.88) 100%);
+  pointer-events: none;
+}
+.hw-caption {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 16px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.hw-pill {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  color: var(--accent-2);
+  background: rgba(6, 8, 13, 0.76);
+  border: 1px solid rgba(var(--accent-rgb), 0.38);
+  backdrop-filter: blur(10px);
+  padding: 5px 11px;
+  border-radius: 999px;
+}
+.hw-meta {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-dim);
+  letter-spacing: 0.8px;
+}
+
 .signal-shell {
   display: grid;
   grid-template-columns: 1fr;
@@ -985,14 +1049,54 @@ section.band {
   position: relative;
   border-radius: var(--radius-lg);
   border: 1px solid rgba(var(--accent-rgb), 0.42);
-  background:
-    radial-gradient(ellipse 80% 70% at 50% -10%, rgba(var(--accent-rgb), 0.16), transparent 60%),
-    linear-gradient(160deg, rgba(16, 20, 31, 0.84) 0%, rgba(8, 10, 16, 0.90) 100%);
+  background: linear-gradient(160deg, rgba(16, 20, 31, 0.88) 0%, rgba(8, 10, 16, 0.94) 100%);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  padding: 44px;
+  padding: 0;
+  overflow: hidden;
   margin-bottom: 34px;
   box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65);
+}
+.dl-banner {
+  position: relative;
+  height: 250px;
+  width: 100%;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(var(--accent-rgb), 0.24);
+}
+.dl-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 52%;
+  display: block;
+}
+.dl-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(5, 6, 8, 0.14) 0%, rgba(8, 10, 16, 0.32) 55%, rgba(12, 15, 24, 0.98) 100%),
+    linear-gradient(90deg, rgba(5, 6, 8, 0.55) 0%, transparent 35%, transparent 65%, rgba(5, 6, 8, 0.55) 100%);
+}
+.dl-banner-badge {
+  position: absolute;
+  left: 28px;
+  top: 20px;
+  z-index: 2;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  color: var(--accent-2);
+  background: rgba(5, 6, 8, 0.72);
+  border: 1px solid rgba(var(--accent-rgb), 0.4);
+  backdrop-filter: blur(10px);
+  padding: 6px 13px;
+  border-radius: 999px;
+}
+.dl-inner {
+  padding: 30px 44px 42px;
 }
 .dl-top {
   display: flex;
@@ -1177,6 +1281,7 @@ footer {
 
 /* ======================== RESPONSIVE ======================== */
 @media (max-width: 1024px) {
+  .signal-hero-split { grid-template-columns: 1fr; gap: 26px; }
   .signal-nodes { grid-template-columns: repeat(3, 1fr); }
   .signal-nodes::before { display: none; }
   .signal-inspector, .card-sha { grid-template-columns: 1fr; }
@@ -1193,7 +1298,9 @@ footer {
   .hero-metrics { grid-template-columns: repeat(2, 1fr); }
   .pillars-grid, .steps-3, .support-grid { grid-template-columns: 1fr; }
   .card-6, .card-4 { grid-column: span 12; }
-  .download-box { padding: 26px 20px; }
+  .download-box { padding: 0; }
+  .dl-banner { height: 190px; }
+  .dl-inner { padding: 22px 20px 26px; }
   section.band { padding: 78px 0; }
 }
 

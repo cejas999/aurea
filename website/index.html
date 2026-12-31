@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600;1,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=164">
+  <link rel="stylesheet" href="css/style.css?v=165">
 </head>
 <body>
 
@@ -157,14 +157,23 @@
 
     <!-- ======================== 1. INTERACTIVE SIGNAL PATH ======================== -->
     <section class="band" id="signal">
-      <div class="band-bg bg-rich" aria-hidden="true">
-        <img src="assets/img/bg-okto-dac.jpg?v=163" alt="" loading="lazy">
+      <div class="band-bg bg-soft" aria-hidden="true">
+        <img src="assets/img/bg-okto-dac.jpg?v=165" alt="" loading="lazy">
       </div>
       <div class="container">
-        <div class="section-head reveal">
-          <div class="kicker" data-i18n="signal.kicker">ARQUITECTURA DE REFERENCIA</div>
-          <h2 class="section-title" data-i18n="signal.title">Cada bit protegido desde el almacenamiento hasta tu DAC.</h2>
-          <p class="section-lead" data-i18n="signal.lead">Sin mezcladores del sistema, sin remuestreo oculto, sin atenuación digital accidental. Haz clic en cada etapa de la cadena para inspeccionar la ingeniería en tiempo real.</p>
+        <div class="signal-hero-split reveal">
+          <div class="section-head">
+            <div class="kicker" data-i18n="signal.kicker">ARQUITECTURA DE REFERENCIA</div>
+            <h2 class="section-title" data-i18n="signal.title">Cada bit protegido desde el almacenamiento hasta tu DAC.</h2>
+            <p class="section-lead" data-i18n="signal.lead">Sin mezcladores del sistema, sin remuestreo oculto, sin atenuación digital accidental. Haz clic en cada etapa de la cadena para inspeccionar la ingeniería en tiempo real.</p>
+          </div>
+          <div class="hardware-feature">
+            <img src="assets/img/bg-okto-dac.jpg?v=165" alt="8-Channel Reference Balanced USB DAC (Okto dac8 PRO class)" loading="lazy">
+            <div class="hw-caption">
+              <span class="hw-pill">8-CH BALANCED · OKTO DAC8 PRO READY</span>
+              <span class="hw-meta">USB ASYNC · 64-BIT FIR</span>
+            </div>
+          </div>
         </div>
 
         <div class="signal-shell reveal">
@@ -346,6 +355,11 @@
         </div>
 
         <div class="download-box reveal">
+          <div class="dl-banner">
+            <span class="dl-banner-badge">BALANCED XLR · BIT-PERFECT MASTER IMAGE</span>
+            <img src="assets/img/bg-xlr-connectors.jpg?v=165" alt="Audiophile 24k Gold Balanced XLR Reference Connectors" loading="lazy">
+          </div>
+          <div class="dl-inner">
           <div class="dl-top">
             <div>
               <div class="dl-ver-pill">
@@ -391,6 +405,7 @@
               <code id="dlShaCode">17be94897fcf2dcf9177112b3c956651abcef1f3cc19c417ab46b0b30c80a084</code>
             </div>
             <button type="button" class="btn btn-ghost btn-sm" id="btnCopySha" data-i18n="download.copy_sha">Copiar SHA-256</button>
+          </div>
           </div>
         </div>
 
